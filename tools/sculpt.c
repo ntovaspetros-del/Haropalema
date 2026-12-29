@@ -98,10 +98,19 @@ static void haros(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int A=SD(p,AL,AR),E
  U(cap(b,v(0,.02f,.1f),v(.05f,.05f,.03f),.018f,.018f),HEAD,bn,BONE,.01f);{float s=mx(fabsf(h.y-.056f)-.02f,.085f-h.z);PAINT(mx(s,fabsf(tri(h.x*38)+1)-.38f),0x0d0c0a,BONE);PAINT(mx(fabsf(h.y-.055f)-.005f,.08f-h.z),0x0a0908,BONE);}
  {V q=rx(sub(h,v(0,.16f,-.025f)),.12f);float th=atan2f(q.x,-q.z);float d=ell(q,v(0,.0f,.012f),v(.142f,.195f,.205f))-.008f*sinf(q.y*28+fabsf(q.x)*18);d=mx(fabsf(d)-.013f,-.17f-q.y);V o=sub(q,v(0,-.05f,.235f));float open=ell(o,v(0,0,0),v(.1f,.165f,.105f));d=mx(d*.8f,-open);U(d,HEAD,rb2,CLOTH,0);U(cap(q,v(0,.14f,-.08f),v(0,.07f,-.29f),.07f,.018f)-.006f*sinf(th*6),HEAD,rb2,CLOTH,.05f);U(cap(a,v(.09f,1.6f,.05f),v(.17f,1.56f,-.02f),.05f,.05f),BODY,rb2,CLOTH,.04f);}
 }
+#ifdef KHANI
+#include "folkfn.c"
+static void fa(V p){VAR=7;folk(p);}static void ff(V p){VAR=8;folk(p);}
+#include "makris.c"
+#endif
 static void (*F)(V);static float ev(V p){D=1e3;F(p);return D;}
 int main(int c,char**g){
- const char*nm="kvclxKX";void(*fs[])(V)={hero,vryk,kali,lamia,haros,hero,haros};float st[]={.0172f,.0205f,.0178f,.0205f,.0225f,.0066f,.0100f};V lo[]={{-.8f,-.04f,-.62f},{-.95f,-.04f,-.4f},{-.75f,-.04f,-.55f},{-.8f,-.04f,-1.35f},{-1.05f,-.04f,-.72f},{-.24f,1.487f,-.26f},{-.3f,1.60f,-.42f}},hi[]={{.8f,1.575f,.55f},{.95f,1.86f,.42f},{.75f,1.22f,.5f},{.8f,1.86f,.4f},{1.05f,1.70f,.72f},{.24f,1.98f,.22f},{.3f,2.1f,.34f}};
- for(int m=0;m<7;m++){F=fs[m];float s=st[m];int nx=(hi[m].x-lo[m].x)/s,ny=(hi[m].y-lo[m].y)/s,nz=(hi[m].z-lo[m].z)/s;float*d=malloc(4L*nx*ny*nz);int*id=malloc(4L*nx*ny*nz);
+#ifdef SET
+ SET
+#else
+ const int NM=7;const char*nm="kvclxKX";void(*fs[])(V)={hero,vryk,kali,lamia,haros,hero,haros};float st[]={.0172f,.0205f,.0178f,.0205f,.0225f,.0066f,.0100f};V lo[]={{-.8f,-.04f,-.62f},{-.95f,-.04f,-.4f},{-.75f,-.04f,-.55f},{-.8f,-.04f,-1.35f},{-1.05f,-.04f,-.72f},{-.24f,1.487f,-.26f},{-.3f,1.60f,-.42f}},hi[]={{.8f,1.575f,.55f},{.95f,1.86f,.42f},{.75f,1.22f,.5f},{.8f,1.86f,.4f},{1.05f,1.70f,.72f},{.24f,1.98f,.22f},{.3f,2.1f,.34f}};
+#endif
+ for(int m=0;m<NM;m++){F=fs[m];float s=st[m];int nx=(hi[m].x-lo[m].x)/s,ny=(hi[m].y-lo[m].y)/s,nz=(hi[m].z-lo[m].z)/s;float*d=malloc(4L*nx*ny*nz);int*id=malloc(4L*nx*ny*nz);
 #define I(x,y,z) ((long)(z)*ny*nx+(y)*nx+(x))
  rec=0;for(int z=0;z<nz;z++)for(int y=0;y<ny;y++)for(int x=0;x<nx;x++){d[I(x,y,z)]=ev(v(lo[m].x+x*s,lo[m].y+y*s,lo[m].z+z*s));id[I(x,y,z)]=-1;}
  int nv=0,ni=0;V*P=malloc(sizeof(V)*400000);int*T=malloc(4*3000000);

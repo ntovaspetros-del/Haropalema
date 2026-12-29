@@ -27,7 +27,7 @@ function startAmb() {
   for (const k in RV) { const [T0, , f] = RV[k], n = ac.sampleRate * T0 | 0, b = ac.createBuffer(2, n, ac.sampleRate), c = 1 - Math.exp(-TAU * f / ac.sampleRate); for (let q = 0; q < 2; q++) { const d = b.getChannelData(q); let a = 0; for (let i = 0; i < n; i++) { a += (rnd(-1, 1) - a) * c; d[i] = a * Math.pow(1 - i / n, 3.2) * (i < 400 ? i / 400 : 1) } } irs[k] = b }
   const i = ac.createGain(), c = ac.createConvolver(), g = ac.createGain(); i.connect(c); c.connect(g); g.connect(master); g.gain.value = 0; wet = { i, c, g }; ambG = ac.createGain(); ambG.connect(master);
   for (let n = 0; n < 3; n++) emitter('water', .85, 3.2, 5, () => shoreAt(n));
-  for (let n = 0; n < 2; n++) emitter('fire', .6, 1.8, 2.2, () => place === 'isles' ? near([{ x: -3.4, z: -.4 }, ...candles.filter((c, i) => i && c.lit)], n) : inside() ? near(LAMPS.filter(o => o.z > 150), n) : null);
+  for (let n = 0; n < 2; n++) emitter('fire', .6, 1.8, 2.2, () => place === 'isles' ? near([{ x: -3.4, z: -.4 }, ...candles.filter((c, i) => i && c.lit)], n) : inside() ? near(LAMPS.filter(o => o.z > 150), n) : place === 'town' && !n ? LANDMARK.hearth : null);
   for (let n = 0; n < 4; n++) emitter('cricket', .16, 3, 3, () => { const o = cellAt(n, 15, 1); if (o) o.v *= place === 'isles' ? .8 : .25 + tod * .75; return o });
   for (let n = 0; n < 2; n++) emitter('frog', .3, 4, 2, () => { const o = shoreAt(n * 2); return o && { ...o, v: place === 'town' ? tod : 1 } });
   emitter('crowd', .75, 3, 6, () => place === 'town' ? { x: 298, z: 0, v: 1 - tod * .55 } : null);
