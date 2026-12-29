@@ -3,7 +3,7 @@
 let place = 'isles', night = 0, tod = 0, Q1 = 0, Q2 = 0, Q3 = 0, Q2pen = 0, shoe = 0, trk = 1; // Q1: 0 δεν ξέρει, 1 μίλα στον βαρκάρη, 2 περίμενε τη νύχτα, 3 στην πελάδα, 4 φυλαχτό βρέθηκε, 5 διβαράς νεκρός, 6 τέλος
 const KHS0 = { asimo: 0, tasos: 0, makris: 0, board: 0 }, KHS = { ...KHS0 }; // το χάνι (khani.js). makris: 1 πρώτη κουβέντα, 2 περιμένει τον γραφιά, 3 έδωσε την επικήρυξη. board: 1 διαβάστηκε
 // Τα τρία καντήλια (church.js). Καντήλια: lit[1..3]. Εκκλησία ανοιχτή: churchUnlocked(). Θάνατος του γραφιά: scribeDown() στο khani.js
-const FILO0 = { paparrigopoulosMet: 0, filikiInvitationReceived: 0, filikiMember: 0, filikiRewardClaimed: 0 }, FILO = { ...FILO0 };
+const FILO0 = { paparrigopoulosMet: 0, filikiInvitationReceived: 0, filikiMember: 0, filikiRewardClaimed: 0, answers: '' }, FILO = { ...FILO0 };
 const SKL = { blade: 0, gun: 0, dash: 0, keg: 0 }, chest = [], BASET = JSON.parse(JSON.stringify({ hero: TUNE.hero, gun: TUNE.gun, dash: TUNE.dash, keg: TUNE.keg })); P.gold = 0; P.root = 0; P.pois = 0;
 const applySkills = () => { TUNE.hero.range = BASET.hero.range + SKL.blade * .2; TUNE.hero.dmg = BASET.hero.dmg * (1 + SKL.blade * .1); TUNE.gun.mult = BASET.gun.mult * (1 + SKL.gun * .18); TUNE.dash.cd = BASET.dash.cd * (1 - SKL.dash * .13); TUNE.keg.r = BASET.keg.r + SKL.keg * .45; TUNE.keg.mult = BASET.keg.mult * (1 + SKL.keg * .15) };
 const extraSave = () => ({ place: place === 'isles' || place === 'church' ? 'isles' : 'town', night, Q2, Q3, pen: Q2pen, shoe, trk, raki: P.raki, Q1: Q1 === 4 || Q1 === 3 ? 2 : Q1, skl: SKL, chest, gold: P.gold, kh: KHS, fil: FILO });

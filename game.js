@@ -26,7 +26,7 @@ let E = [], shots = [], drops = [], zones = [], nums = [], decals = [], timers =
 const need = () => 45 + P.lv * 38;
 const mods = () => { const m = { dmg: 0, hp: 0, crit: 5, as: 0, ms: 0, loh: 0, pow: 0, gun: 0 }; for (const k in P.eq) { const i = P.eq[k]; if (i) for (const a of i.af) m[a[0]] += a[1] } return m };
 let S = {}; const has = p => Object.values(P.eq).some(i => i && i.power === p);
-function stats() { const m = mods(), h = TUNE.hero; S = { hp: Math.round(h.hp + (P.lv - 1) * h.hpLv + m.hp), dmg: h.dmg + (P.lv - 1) * h.dmgLv + m.dmg, crit: m.crit, as: 1 + m.as / 100, ms: h.speed * (1 + m.ms / 100), loh: m.loh, pow: 7 + m.pow, gun: 1 + m.gun / 100 }; P.hp = Math.min(P.hp, S.hp) }
+function stats() { const m = mods(), h = TUNE.hero; S = { hp: Math.round(h.hp + (P.lv - 1) * h.hpLv + m.hp), dmg: h.dmg + (P.lv - 1) * h.dmgLv + m.dmg, crit: m.crit, as: 1 + m.as / 100, ms: h.speed * (1 + m.ms / 100), loh: m.loh, pow: 7 + m.pow, gun: 1 + m.gun / 100, def: 1 }; P.hp = Math.min(P.hp, S.hp) }
 
 /* ---------- ήχος ---------- */
 let ac, master, muted = false, nb, drones = null;
@@ -141,7 +141,7 @@ function kill(e, a) {
 }
 function gain(x) { P.xp += x; while (P.xp >= need()) { P.xp -= need(); P.lv++; stats(); P.hp = S.hp; P.pw = 100; sfx.lvl(); decal(3, P.x, P.z, 0, 6, 6, .8, '#ffc860'); spark(P.x, .4, P.z, 50, '#ffcf70', { v: 3, up: 6, g: 1, l: 1.2 }); num(P.x, 3, P.z, 'Επίπεδο ' + P.lv, '#ffd98a', 27, 2) } }
 function blast(x, z, r, d, c = '#ff8a30', k = 1) { decal(3, x, z, 0, r * 1.25, r * 1.25, .45, c); spark(x, .5, z, 46 * k + 8 | 0, c, { v: r * 2.6, up: 6, s: .3, k: 3 }); spark(x, .6, z, 22 * k | 0, '#ffd9a0', { v: r, up: 5, s: .5, k: 1.6, g: -1, l: .5 }); flash.position.set(x, 2, z); flash.intensity = 7 * k + 1; flash.color.set(c); k > .8 ? sfx.boom() : nz(.35, 900, .5, .5, 80, 'lowpass'); if (!calm) shake = Math.max(shake, .5 * k); for (const e of [...E]) { const q = hyp(e.x - x, e.z - z); if (q < r + e.r) hurtE(e, d, { a: Math.atan2(e.x - x, e.z - z), kb: 9 * k, stun: .5 }) } }
-function hurtP(d, src) { if (P.inv > 0 || P.dead || !run) return; d *= rnd(.88, 1.12); P.hp -= d; hurt = Math.min(1, hurt + .35 + d / S.hp); if (!calm) shake = Math.max(shake, .22); sfx.ouch(); num(P.x, 2.3, P.z, Math.round(d), '#ff6a5c', 21); spark(P.x, 1.1, P.z, 9, '#8d0f16', { v: 3.5, k: 1.6 }); if (P.hp <= 0) { P.hp = 0; P.dead = .001; sfx.bell(); later(2.3, fall) } }
+function hurtP(d, src) { if (P.inv > 0 || P.dead || !run) return; d *= rnd(.88, 1.12) * S.def; P.hp -= d; hurt = Math.min(1, hurt + .35 + d / S.hp); if (!calm) shake = Math.max(shake, .22); sfx.ouch(); num(P.x, 2.3, P.z, Math.round(d), '#ff6a5c', 21); spark(P.x, 1.1, P.z, 9, '#8d0f16', { v: 3.5, k: 1.6 }); if (P.hp <= 0) { P.hp = 0; P.dead = .001; sfx.bell(); later(2.3, fall) } }
 const shot = (o) => { const m = new T.Mesh(o.geo || sph, o.geo ? SILVER : glow(o.c, o.k || 3)); m.scale.setScalar(o.scl || o.s); if (o.geo) { m.rotation.y = o.a; m.castShadow = true; if (o.flat) m.rotation.set(-PI / 2, 0, 0) } m.position.set(o.x, (o.y || 1.1) + fxY, o.z); scene.add(m); o.m = m; o.hit = new Set; o.l0 = o.life; shots.push(o) };
 
 function enemy(e, dt) {
