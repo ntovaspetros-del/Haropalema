@@ -56,6 +56,14 @@ let churchDoor; const gate2 = []; // gate2: τα δύο φύλλα της πόρ
   for (const q of [-1, 1]) { const g = build().kind(WOOD), s = new T.Shape(); s.moveTo(0, 0); s.lineTo(.5, 0); s.lineTo(.5, 2.2); s.absarc(.5, 1.7, .5, PI / 2, PI, false); s.lineTo(0, 0); const e = new T.ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: 10 }); g(e, '#4a2f1c'); for (const u of [.16, .33]) g(Box(.02, 1.9, .085), '#2a1a10', [u, .97, .035]); g.kind(METAL); for (const y of [.4, 1.5]) g(Box(.44, .06, .1), '#2f2d2a', [.24, y, .035]); g(new T.TorusGeometry(.06, .014, 6, 14), '#3a3632', [.42, 1, .1]); const p = new T.Group(), m = new T.Mesh(g.geo(), PROP); m.scale.x = q < 0 ? 1 : -1; m.castShadow = m.receiveShadow = true; p.add(m); p.position.set(-16.2 + q * .5, 0, -93 + 2.6); scene.add(p); gate2.push({ p, q }) }
   { const g = new T.Mesh(new T.PlaneGeometry(.94, 2.0), new T.MeshBasicMaterial({ color: '#ff9a3c', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); g.position.set(-16.2, 1.05, -93 + 2.585); scene.add(g); gate2.glow = g; }
 }
+/* ---------- νύχτα στα νησάκια: οι νεκροί ξαναβγαίνουν, για εμπειρία και λάφυρα ---------- */
+// Μόνο νύχτα, και μόνο αφού ακουστεί η πρόσκληση του Παπαρρηγόπουλου. Κάθε νησάκι γεμίζει μία φορά σε κάθε ταξίδι. Τα καντήλια μένουν αναμμένα
+const nightHunt = () => !!night && churchUnlocked() && !!FILO.filikiInvitationReceived;
+const nightLevel = () => place === 'isles' && lit[region] && region && nightHunt() ? clamp((P.lv - 3) * .1, 0, 3) : 0; // δυναμώνουν μαζί σου, και δίνουν ανάλογη εμπειρία
+const nightLeft = () => [1, 2, 3].filter(k => !(wave[k] && wave[k].done)).length;
+const nightGoal = () => isFilikos() && nightHunt() ? (nightLeft() ? `Νύχτα στα νησάκια: ${3 - nightLeft()} από 3 ησύχασαν` : 'Ησύχασαν. Ο βαρκάρης περιμένει στη βάρκα') : '';
+function nightQuiet(k) { const c = candles[k]; sfx.bell(); decal(3, c.x, c.z, 0, 10, 10, 1.1, '#ffb050'); P.hp = Math.min(S.hp, P.hp + S.hp * .5); drop(P.x, P.z, item(P.lv, Math.max(1, rollR(.05)))); toast('Ησύχασαν για απόψε', nightLeft() ? '' : 'Θα ξαναβγούν όταν γυρίσεις νύχτα'); goal(); save() }
+
 /* ---------- η πόρτα που ανοίγει ---------- */
 let doorAt = 0, doorK = 0, inDoorK = 0, inDoorGo = 0; // doorAt: πότε ξεκινά να ανοίγει (χρόνος παιχνιδιού)
 const farBell = () => at({ x: -16, z: -93 }, () => { for (let i = 0; i < 3; i++) for (const [k, v] of [[1, .3], [2.02, .13], [2.74, .1], [4.1, .04]]) tn(147 * k, 146 * k, 4, v, 'sine', i * 1.5) });
@@ -64,9 +72,9 @@ function churchOpens() { // μόλις ανάψει το τρίτο καντήλ
   duck = .12; duckT = 8; doorAt = time + 3.4; toast('Τα τρία καντήλια άναψαν'); later(1.1, farBell); later(3.4, () => creak(CHURCH.door, 1.6)); later(4.6, () => { toast('Η πόρτα της εκκλησίας άνοιξε', 'Μπες στην εκκλησία'); if (!calm) shake = Math.max(shake, .12) })
 }
 const churchGoal = () => isFilikos() ? (place === 'church' ? 'Αύριο θα έχει δουλειά' : 'Ο βαρκάρης σε γυρίζει στο Μισολόγγι') : FILO.filikiInvitationReceived ? 'Ο Παπαρρηγόπουλος περιμένει την απάντησή σου' : place === 'church' ? 'Πλησίασε τον άνδρα με την κάπα' : 'Μπες στην εκκλησία';
-const churchTarget = () => { if (!isFilikos()) return { ...CHURCH.door, k: 3 }; const b = NPCS.find(n => n.place === 'isles'); return { x: b.x, z: b.z, k: 0 } };
-function goChurch() { enter('church', CHURCH.x, CHURCH.z + 4.7, PI); inDoorK = inDoorGo = FILO.paparrigopoulosMet ? 1 : 0; churchTried = 0; toast('Η εκκλησία', FILO.paparrigopoulosMet ? '' : 'Κάποιος είναι ήδη μέσα') }
-function leaveChurch() { enter('isles', CHURCH.door.x + .2, CHURCH.door.z + .6, 0); region = 3; wave = {}; goal(); save() }
+const churchTarget = () => { if (isFilikos() && nightHunt()) for (let k = 1; k < 4; k++) if (!(wave[k] && wave[k].done)) return { x: ISL[k].x, z: ISL[k].z, k }; if (!isFilikos()) return { ...CHURCH.door, k: 3 }; const b = NPCS.find(n => n.place === 'isles'); return { x: b.x, z: b.z, k: 0 } };
+let cameHunting = false; function goChurch() { cameHunting = nightHunt(); enter('church', CHURCH.x, CHURCH.z + 4.7, PI); inDoorK = inDoorGo = FILO.paparrigopoulosMet ? 1 : 0; churchTried = 0; toast('Η εκκλησία', FILO.paparrigopoulosMet ? '' : 'Κάποιος είναι ήδη μέσα') }
+function leaveChurch() { const w = wave; enter('isles', CHURCH.door.x + .2, CHURCH.door.z + .6, 0); region = 3; wave = cameHunting ? w : { 1: { done: 1 }, 2: { done: 1 }, 3: { done: 1 } }; goal(); save() }
 SPOTS.push({ place: 'isles', ...CHURCH.door, name: 'Εκκλησία', mark: () => churchUnlocked() && !isFilikos() ? '!' : '', talk: n => { if (!churchUnlocked()) return say(n, 'Η πόρτα της εκκλησίας είναι κλειδωμένη.', [['Εντάξει', bye]]); fadeTo(goChurch) } }, { place: 'church', ...CHURCH.exit, name: 'Η πόρτα', talk: () => { creak(CHURCH.exit, .6); fadeTo(leaveChurch) } });
 
 /* ---------- Ιωάννης Παπαρρηγόπουλος ---------- */
