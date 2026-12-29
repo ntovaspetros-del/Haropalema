@@ -1,0 +1,32 @@
+// Χάρτης πάνω δεξιά: δείχνει όλο τον τόπο όπου βρίσκεσαι, στραμμένο όπως η κάμερα. Ανοίγει και κλείνει με M ή με το κουμπί.
+const mapEl = $('#map'), mx = mapEl.getContext('2d'), MAPKEY = 'haropalema_map', mapBg = document.createElement('canvas'); let mapOn = innerWidth > 700, mapFor = '', mapV = null;
+try { const v = localStorage.getItem(MAPKEY); if (v) mapOn = v === '1' } catch (e) { }
+function mapSet(on) { mapOn = on; mapEl.hidden = !on; $('#bMap').setAttribute('aria-pressed', on); try { localStorage.setItem(MAPKEY, on ? '1' : '0') } catch (e) { } }
+const mapTurn = (x, z) => [x * Math.cos(CA) - z * Math.sin(CA), x * Math.sin(CA) + z * Math.cos(CA)], mapPt = (x, z) => { const [u, v] = mapTurn(x, z); return [(u - mapV.u) * mapV.s + mapV.c, (v - mapV.v) * mapV.s + mapV.c] };
+const mapNames = () => [['Χάνι', 299, -6], ['Σχολή', 272, -24], ['Παζάρι', 268, 11], ['Αποθήκες', LANDMARK.trap.x - 2, 12], ['Σκάλα', 301, 30], ['Οικία Παλαμά', LANDMARK.gate.x - 6, LANDMARK.gate.z - 6]];
+function mapBack() {
+  const S = mapEl.width = mapEl.height = mapBg.width = mapBg.height = Math.round(mapEl.clientWidth * Math.min(2, devicePixelRatio || 1)), g = mapBg.getContext('2d'), rect = q => [[q.x - q.w, q.z - q.d], [q.x + q.w, q.z - q.d], [q.x + q.w, q.z + q.d], [q.x - q.w, q.z + q.d]];
+  const ring = (x, z, r) => Array.from({ length: 40 }, (_, i) => { const a = i / 40 * TAU, q = typeof r === 'number' ? r : rimAt(r, a); return [x + Math.cos(a) * q, z + Math.sin(a) * q] });
+  // το κρυφό δωμάτιο μένει κρυφό ώσπου να ανοίξει ο τοίχος
+  const R = inside() && ROOMS[place], floors = R ? R.walk.filter((q, i) => q.door ? q.open : i < 3 || R.doors[2].open).map(rect) : place === 'town' ? [ring(TC.x, 0, WALK)] : place === 'pelada' ? [ring(PEL.x, PEL.z, PEL.r)] : ISL.map(I => ring(I.x, I.z, I.r));
+  const lines = place === 'isles' ? BR : place === 'town' ? [PIER] : [], pts = floors.flat().concat(lines.map(b => [b.bx, b.bz])).map(p => mapTurn(...p)), U = pts.map(p => p[0]), V = pts.map(p => p[1]), lo = [Math.min(...U), Math.min(...V)], hi = [Math.max(...U), Math.max(...V)];
+  mapV = { u: (lo[0] + hi[0]) / 2, v: (lo[1] + hi[1]) / 2, s: S * .9 / Math.max(hi[0] - lo[0], hi[1] - lo[1]), c: S / 2, k: S / 230 };
+  const path = L => { g.beginPath(); L.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...mapPt(...p))) }, fill = (L, c, e) => { path(L); g.closePath(); g.fillStyle = c; g.fill(); if (e) { g.strokeStyle = e; g.lineWidth = 1.2 * mapV.k; g.stroke() } }, line = (L, w, c) => { path(L); g.strokeStyle = c; g.lineWidth = w * mapV.s; g.lineCap = g.lineJoin = 'round'; g.stroke() };
+  for (const b of lines) line([[b.ax, b.az], [b.bx, b.bz]], 3, '#8a6a42');
+  for (const f of floors) fill(f, R ? '#5d5546' : '#4a5138', R ? '' : '#a3956c');
+  if (place === 'town') { ROADS.forEach(l => { const L = l.map(p => [TC.x + p[0], p[1]]); g.save(); path(floors[0]); g.clip(); line(L, 3, '#94815a'); g.restore() }); PLAZA.forEach(([p, r]) => fill(ring(TC.x + p[0], p[1], r * .8), '#94815a')); BOX.filter(b => b.x > 150 && b.z < 150 && Math.min(b.w, b.d) > 1.4).forEach(b => fill(rect(b), '#a34a30', '#2b1812')) }
+}
+function drawMap() {
+  if (!mapOn) return; const key = [place, mapEl.clientWidth, inside() && ROOMS[place].doors.map(q => q.open)].join(); if (key !== mapFor) { mapFor = key; mapBack() }
+  const k = mapV.k, dot = (o, r, c) => { mx.beginPath(); mx.arc(...mapPt(o.x, o.z), r * k, 0, TAU); mx.fillStyle = c; mx.fill(); mx.strokeStyle = '#0b1110'; mx.lineWidth = k; mx.stroke() }, word = (t, x, z, c, s, dy = 0) => { const [u, v] = mapPt(x, z); mx.font = `600 ${s * k}px "Alegreya Sans",sans-serif`; mx.lineWidth = 3 * k; mx.strokeStyle = '#0b1110'; mx.strokeText(t, u, v + dy * k); mx.fillStyle = c; mx.fillText(t, u, v + dy * k) };
+  mx.clearRect(0, 0, mapEl.width, mapEl.height); mx.drawImage(mapBg, 0, 0); mx.textAlign = 'center'; mx.lineJoin = 'round';
+  if (place === 'town') for (const n of mapNames()) word(n[0], n[1], n[2], '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (place === 'isles') for (let i = 1; i < 4; i++) dot(candles[i], 3.6, lit[i] ? '#ffb347' : '#6d7472');
+  for (const n of NPCS) if (n.place === place) dot(n, 2.4, '#e9dfc4'); for (const n of targets()) if (n.mark && n.mark()) word(n.mark(), n.x, n.z, '#ffc24a', 19, -4);
+  for (const e of E) if (e.st !== 'dead') dot(e, e.boss ? 5 : 2.6, '#e0353c');
+  const t = questTarget(); if (t) { mx.beginPath(); mx.arc(...mapPt(t.x, t.z), (6 + Math.sin(time * 4) * 1.5) * k, 0, TAU); mx.strokeStyle = '#ffc24a'; mx.lineWidth = 2 * k; mx.stroke() }
+  const [u, v] = mapPt(P.x, P.z), [a, b] = mapTurn(Math.sin(P.a), Math.cos(P.a)); mx.save(); mx.translate(u, v); mx.rotate(Math.atan2(b, a)); mx.beginPath(); mx.moveTo(9 * k, 0); mx.lineTo(-6 * k, 5.5 * k); mx.lineTo(-3 * k, 0); mx.lineTo(-6 * k, -5.5 * k); mx.closePath(); mx.fillStyle = '#fff6dc'; mx.fill(); mx.strokeStyle = '#7c1420'; mx.lineWidth = 1.6 * k; mx.stroke(); mx.restore()
+}
+$('#bMap').onclick = e => { mapSet(!mapOn); e.currentTarget.blur() };
+addEventListener('keydown', e => { if (run && !paused && !e.repeat && e.code === 'KeyM') mapSet(!mapOn) });
+mapSet(mapOn);
