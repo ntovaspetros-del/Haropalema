@@ -74,6 +74,8 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 #obj h2{font-size:23px}#obj p{margin:4px 0 0;color:#d5cbb4}
 #tr{position:absolute;right:14px;top:12px;display:flex;gap:7px}
 #tr button{min-width:44px;height:44px;padding:0 13px;background:#101b19cc;box-shadow:0 0 0 1px #5f573e;border-radius:3px;font-size:16px}
+#tr button[aria-pressed=true]{box-shadow:0 0 0 1px #d2a344;color:#f0d9a0}
+#map{position:absolute;right:14px;top:68px;width:230px;height:230px;background:#0c1715d9;box-shadow:0 0 0 1px #77694a,0 0 0 4px #0c1210,0 0 0 5px #3d3826;border-radius:3px}
 #boss{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(560px,86vw);text-align:center;text-shadow:0 1px 5px #000}
 #boss h2{font-size:24px;margin-bottom:7px}#boss div{height:13px;background:#000b;box-shadow:0 0 0 1px #77694a}#boss i{display:block;height:100%;background:linear-gradient(#d5dfe0,#5b7b86)}
 #toast{position:absolute;left:0;right:0;top:15%;text-align:center;opacity:0;transition:opacity .5s;padding:0 16px;text-shadow:0 2px 16px #000,0 0 4px #000}
@@ -83,12 +85,12 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 #hit{position:absolute;right:22px;bottom:158px;width:104px;height:104px;border-radius:50%;background:#b3202a88;box-shadow:0 0 0 2px #ffffff40;display:none}
 #hit svg{width:62px;height:62px}
 .touch #stick,.touch #hit{display:block}.touch .s em{display:none}.touch .s svg{top:9px}
-@media(max-width:700px){#bar{gap:7px;bottom:12px;width:calc(100% - 20px);justify-content:space-between}.orb{width:72px;height:72px;flex:none}.orb span{font-size:14px}.s{width:46px;height:52px}.s svg{width:34px;height:34px;left:6px}#sk{gap:5px}#sk .s:first-child{display:none}#obj{top:64px}#toast{top:19%}#boss{top:118px}#obj h2{font-size:19px}#obj p{font-size:15px}#stick{bottom:112px}#hit{bottom:122px}}
+@media(max-width:700px){#map{width:150px;height:150px;top:172px}#tr{gap:5px}#tr button{padding:0 9px;font-size:15px}#bar{gap:7px;bottom:12px;width:calc(100% - 20px);justify-content:space-between}.orb{width:72px;height:72px;flex:none}.orb span{font-size:14px}.s{width:46px;height:52px}.s svg{width:34px;height:34px;left:6px}#sk{gap:5px}#sk .s:first-child{display:none}#obj{top:64px}#toast{top:19%}#boss{top:118px}#obj h2{font-size:19px}#obj p{font-size:15px}#stick{bottom:112px}#hit{bottom:122px}}
 </style>
 <div id="hud" hidden>
 <button id="act" hidden></button>
 <div id="obj"><h2 id="place"></h2><p id="goal"></p></div>
-<div id="tr"><button id="bInv">Ντορβάς</button><button id="bSnd" aria-label="Ήχος">Ήχος</button><button id="bPause">Παύση</button></div>
+<canvas id="map" role="img" aria-label="Χάρτης του τόπου" hidden></canvas><div id="tr"><button id="bMap">Χάρτης</button><button id="bInv">Ντορβάς</button><button id="bSnd" aria-label="Ήχος">Ήχος</button><button id="bPause">Παύση</button></div>
 <div id="boss" hidden><h2></h2><div><i id="bossF"></i></div></div>
 <div id="toast"><h2></h2><p></p></div>
 <div id="stick"><i></i></div><button id="hit" aria-label="Χτύπα"></button>
@@ -147,5 +149,6 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 <script src="game.js"></script>
 <script src="quests.js"></script>
 <script src="tefteri.js"></script>
+<script src="map.js"></script>
 <script>boot()</script>
 </body></html>
