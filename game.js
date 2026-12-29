@@ -9,11 +9,11 @@ const TUNE = {
   x: { hp: 6200, dmg: 34, speed: 3, r: 1.1, xp: 300, name: 'Χάρος' },
   // φυλαγμένο για μελλοντικό κεφάλαιο: δεν εμφανίζεται πουθενά
   s: { hp: 6200, dmg: 34, speed: 3.3, r: 1, xp: 260, name: 'Εξαπτέρυγο', title: 'Το Εξαπτέρυγο, φύλακας του αλωνιού' },
-  d: { hp: 1150, dmg: 17, speed: 2.6, r: .75, xp: 95, name: 'Πνιγμένος Διβαράς', title: 'Ο Πνιγμένος Διβαράς' },
+  d: { hp: 1150, dmg: 17, speed: 2.6, r: .55, xp: 95, name: 'Πνιγμένος Διβαράς', title: 'Ο Πνιγμένος Διβαράς' },
   r: { hp: 17, dmg: 5, speed: 4.9, r: .36, xp: 4, name: 'Αρουραίος' },
   h: { hp: 68, dmg: 12, speed: 2.4, r: .5, xp: 12, name: 'Ίσκιος αλατά' },
-  q: { hp: 640, dmg: 12, speed: 3.5, r: .95, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
-  g: { hp: 2300, dmg: 17, speed: 2.5, r: .75, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
+  q: { hp: 640, dmg: 12, speed: 3.5, r: .8, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
+  g: { hp: 2300, dmg: 17, speed: 2.5, r: .5, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
   waves: { 1: ['vvv', 'cccccc', 'vvvvcccc'], 2: ['cccccc', 'llvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
 };
 const ELITE = ['ο Άταφος', 'του Βάλτου', 'ο Αιμοβόρος', 'της Νύχτας', 'ο Τρισκατάρατος', 'της Πανούκλας'];
@@ -115,13 +115,16 @@ const worth = i => i ? i.af.reduce((s, a) => s + a[1] / AF[a[0]][1], 0) + (i.pow
 const beamG = new T.CylinderGeometry(.05, .13, 5, 8, 1, true); beamG.translate(0, 2.5, 0);
 const beamM = RC.map((c, i) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(1.7), transparent: true, opacity: [.05, .14, .24, .42][i], blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
 function drop(x, z, it) { const g = new T.Group(), m = picMesh(picOf(it)); g.add(m, new T.Mesh(beamG, beamM[it.rar])); const o = { x: x + rnd(-1.6, 1.6), z: z + rnd(-1.6, 1.6), it, g, m, t: 0, sx: x, sz: z }; clampPos(o, .5); g.position.set(x, 0, z); scene.add(g); drops.push(o); if (it.rar === 3) { sfx.leg(); shake = Math.max(shake, .25) } }
+const LOOT = { foe: .03, leg: .25 }; // πόσο συχνά πέφτει αντικείμενο από απλό νεκρό, και πόσο συχνά δίνει θρυλικό ο δύσκολος. Τα υπόλοιπα κρύβονται σε σεντούκια (sentoukia.js)
 const rollR = (b = 0) => { const r = rnd() - b; return r < .045 ? 3 : r < .2 ? 2 : r < .6 ? 1 : 0 };
 function take(o) { const it = o.it; if (!P.eq[it.slot]) { P.eq[it.slot] = it; stats() } else if (P.bag.length < 16) P.bag.push(it); else { if (!o.w) { o.w = 1; num(P.x, 2.4, P.z, 'Ο ντορβάς γέμισε', '#f0d861', 17) } return } sfx.get(); num(P.x, 2.5, P.z, it.name, RC[it.rar], 18, 1.8); scene.remove(o.g); o.gone = 1; ui.bag() }
 
 /* ---------- εχθροί ---------- */
+const ELG = new T.PlaneGeometry(2.6, 2.6).rotateX(-PI / 2), ELM = {}; // λάμψη κάτω από τους δύσκολους
 function spawn(k, x, z, o = {}) {
   const el = k !== k.toLowerCase(); k = k.toLowerCase(); const t = TUNE[k], g = 'xsdqg'.includes(k), dif = diff + nightLevel(), s = 1 + (region - 1) * .28 + dif * .95; const e = rig(k), m = g ? 1 + dif : s * (el ? 5 : 1);
-  Object.assign(e, { k, boss: g, dif, x, z, a: rnd(TAU), t, el, max: t.hp * m, r: t.r * (el ? 1.4 : 1), dmg: t.dmg * (1 + (region - 1) * .16 + dif * .65) * (el ? 1.5 : 1), sp: t.speed * rnd(.9, 1.12) * (el ? 1.1 : 1), st: 'rise', tm: g ? 2.2 : rnd(.7, 1.2), walk: rnd(9), kx: 0, kz: 0, fl: 0, cd: rnd(.3, 1.2), side: rnd() < .5 ? -1 : 1, name: el ? t.name + ' ' + pick(ELITE) : t.name, sc: k === 'q' ? 3.1 : k === 'g' ? 1.75 : k === 'r' ? rnd(1.25, 1.5) * (el ? 1.6 : 1) : k === 'd' ? 1.75 : k === 's' ? 2.1 : g ? 1.85 : k === 'v' ? rnd(1.14, 1.27) * (el ? 1.4 : 1) : k === 'c' ? rnd(1.02, 1.22) * (el ? 1.5 : 1) : el ? 1.55 : 1.24, seq: 0, dt: 0, slam: 0 }); e.hp = e.max; clampPos(e, e.r); e.rise0 = e.tm; e.g.scale.setScalar(e.sc); e.tint = el ? pick(['#5a0d12', '#0d4a52', '#4d3405']) : null; if (o.fast) e.tm = e.rise0 = .5;
+  Object.assign(e, { k, boss: g, dif, x, z, a: rnd(TAU), t, el, max: t.hp * m, r: t.r * (el ? 1.1 : 1), dmg: t.dmg * (1 + (region - 1) * .16 + dif * .65) * (el ? 1.5 : 1), sp: t.speed * rnd(.9, 1.12) * (el ? 1.1 : 1), st: 'rise', tm: g ? 2.2 : rnd(.7, 1.2), walk: rnd(9), kx: 0, kz: 0, fl: 0, cd: rnd(.3, 1.2), side: rnd() < .5 ? -1 : 1, name: el ? t.name + ' ' + pick(ELITE) : t.name, sc: k === 'q' ? 2.3 : k === 'g' ? 1.27 : k === 'r' ? rnd(1.2, 1.4) * (el ? 1.2 : 1) : k === 'd' ? 1.32 : k === 's' ? 2.1 : g ? 1.85 : k === 'v' ? rnd(1.14, 1.24) * (el ? 1.07 : 1) : k === 'c' ? rnd(1.02, 1.18) * (el ? 1.1 : 1) : el ? 1.3 : 1.24, // όλοι στο μπόι του ήρωα (1.24), πάνω κάτω. Οι δύσκολοι ξεχωρίζουν από χρώμα, όνομα και λάμψη στα πόδια
+    seq: 0, dt: 0, slam: 0 }); e.hp = e.max; clampPos(e, e.r); e.rise0 = e.tm; e.g.scale.setScalar(e.sc); if (k === 'd') e.g.scale.x = e.g.scale.z = e.sc * 1.07; e.tint = el ? pick(['#5a0d12', '#0d4a52', '#4d3405']) : null; if (el) { const m = new T.Mesh(ELG, ELM[e.tint] || (ELM[e.tint] = new T.MeshBasicMaterial({ map: puff, color: new T.Color(e.tint).multiplyScalar(4), transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false }))); m.position.y = .07; m.renderOrder = 2; e.g.add(m) } if (o.fast) e.tm = e.rise0 = .5;
   scene.add(e.g); E.push(e); spark(e.x, .1, e.z, g ? 60 : 12, k === 'l' ? '#3aa090' : k === 's' ? '#ff8a5a' : g ? '#8fd6ea' : '#8a7a5a', { v: g ? 7 : 2.5, up: 3, k: g ? 2 : .5, s: .22 }); if (g) boss = e; gear7(e); return e
 }
 function hurtE(e, d, o = {}) {
@@ -136,7 +139,7 @@ function kill(e, a) {
   spark(e.x, e.k === 'q' || e.k === 'r' ? .5 : .9 * e.sc, e.z, 20, { r: '#7c1420', q: '#7c1420', h: '#7f97a6', g: '#3a3d55', v: '#c8a850', c: '#e0402a', l: '#4affc0', x: '#8fe6ff', s: '#ff8a5a', d: '#7fd0a4' }[e.k], { v: 2.4, up: 3.5, g: -1, l: 1, k: 1.6 }); const lv = P.lv;
   { const c = Math.round({ v: rnd(3, 7), c: rnd(1, 4), l: rnd(4, 9), r: rnd(1, 2), h: rnd(3, 7), q: rnd(5, 10), g: 60 }[e.k] * (e.el ? 5 : 1) * (1 + e.dif * .5) || (e.k === 'd' ? 40 : 120)); P.gold += c; num(e.x, 1.6, e.z, '+' + c + ' γρόσια', '#d9b45a', 15, 1.1) }
   if (e.k === 'd') return divarasDead(e); if (e.k === 'q') return ratDead(e); if (e.k === 'g') return scribeDead(e);
-  if (e.el) { drop(e.x, e.z, item(lv + 1, rnd() < .4 ? 3 : 2)); drop(e.x, e.z, item(lv, rollR(.05))) } else if (rnd() < .13) drop(e.x, e.z, item(lv, rollR()));
+  if (e.el) drop(e.x, e.z, item(lv + 1, rnd() < LOOT.leg ? 3 : 2)); else if (rnd() < LOOT.foe) drop(e.x, e.z, item(lv, Math.max(1, rollR())));
   if (has('burst')) later(.12, () => blast(e.x, e.z, 2.4, S.dmg * .8, '#ff5a3a', .5))
 }
 function gain(x) { P.xp += x; while (P.xp >= need()) { P.xp -= need(); P.lv++; stats(); P.hp = S.hp; P.pw = 100; sfx.lvl(); decal(3, P.x, P.z, 0, 6, 6, .8, '#ffc860'); spark(P.x, .4, P.z, 50, '#ffcf70', { v: 3, up: 6, g: 1, l: 1.2 }); num(P.x, 3, P.z, 'Επίπεδο ' + P.lv, '#ffd98a', 27, 2) } }
@@ -234,7 +237,7 @@ function player(dt) {
 /* ---------- ροή παιχνιδιού ---------- */
 function toast(h, p = '') { const t = $('#toast'); t.children[0].textContent = h; t.children[1].textContent = p; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200) }
 function goal() { if (place !== 'isles') return townGoal(); const n = lit.slice(1).filter(Boolean).length; $('#place').textContent = ISL[region].name; $('#goal').textContent = n < 3 ? `Άναψε τα καντήλια: ${n} από 3` : nightGoal() || churchGoal() }
-function light(k, quiet) { lit[k] = true; const c = candles[k]; c.fl.visible = true; c.lit = true; c.base = 2.6; if (quiet) return; sfx.bell(); spark(c.x, 1.7, c.z, 60, '#ffb050', { v: 3, up: 5, g: 1, l: 1.3 }); decal(3, c.x, c.z, 0, 12, 12, 1.2, '#ffb050'); P.hp = S.hp; P.raki = Math.max(P.raki, TUNE.raki.max); for (let i = 0; i < 3; i++) drop(c.x + 1.4, c.z + 1.8, item(P.lv + 1, i ? rollR(.05) : Math.max(2, rollR()))); if (lit.every(Boolean)) churchOpens(); else toast('Το καντήλι άναψε', 'Οι νεκροί εδώ ησύχασαν'); goal(); save() }
+function light(k, quiet) { lit[k] = true; const c = candles[k]; c.fl.visible = true; c.lit = true; c.base = 2.6; if (quiet) return; sfx.bell(); spark(c.x, 1.7, c.z, 60, '#ffb050', { v: 3, up: 5, g: 1, l: 1.3 }); decal(3, c.x, c.z, 0, 12, 12, 1.2, '#ffb050'); P.hp = S.hp; P.raki = Math.max(P.raki, TUNE.raki.max); drop(c.x + 1.4, c.z + 1.8, item(P.lv + 1, Math.max(2, rollR()))); if (lit.every(Boolean)) churchOpens(); else toast('Το καντήλι άναψε', 'Οι νεκροί εδώ ησύχασαν'); goal(); save() }
 function regions(dt) {
   if (place !== 'isles') return townStep(dt);
   for (let k = 0; k < 4; k++) if (hyp(P.x - ISL[k].x, P.z - ISL[k].z) < ISL[k].r - 1.5 && region !== k) { region = k; goal(); if (!E.length) toast(ISL[k].name) }

@@ -62,7 +62,7 @@ const nightHunt = () => !!night && churchUnlocked() && !!FILO.filikiInvitationRe
 const nightLevel = () => place === 'isles' && lit[region] && region && nightHunt() ? clamp((P.lv - 3) * .1, 0, 3) : 0; // δυναμώνουν μαζί σου, και δίνουν ανάλογη εμπειρία
 const nightLeft = () => [1, 2, 3].filter(k => !(wave[k] && wave[k].done)).length;
 const nightGoal = () => isFilikos() && nightHunt() ? (nightLeft() ? `Νύχτα στα νησάκια: ${3 - nightLeft()} από 3 ησύχασαν` : 'Ησύχασαν. Ο βαρκάρης περιμένει στη βάρκα') : '';
-function nightQuiet(k) { const c = candles[k]; sfx.bell(); decal(3, c.x, c.z, 0, 10, 10, 1.1, '#ffb050'); P.hp = Math.min(S.hp, P.hp + S.hp * .5); drop(P.x, P.z, item(P.lv, Math.max(1, rollR(.05)))); toast('Ησύχασαν για απόψε', nightLeft() ? '' : 'Θα ξαναβγούν όταν γυρίσεις νύχτα'); goal(); save() }
+function nightQuiet(k) { const c = candles[k]; sfx.bell(); decal(3, c.x, c.z, 0, 10, 10, 1.1, '#ffb050'); P.hp = Math.min(S.hp, P.hp + S.hp * .5); if (nightLeft()) { const c2 = 12 + P.lv * 3; P.gold += c2; num(P.x, 2.6, P.z, '+' + c2 + ' γρόσια', '#d9b45a', 18, 1.6) } else drop(P.x, P.z, item(P.lv + 1, Math.max(2, rollR(.05)))); toast('Ησύχασαν για απόψε', nightLeft() ? '' : 'Θα ξαναβγούν όταν γυρίσεις νύχτα'); goal(); save() }
 
 /* ---------- η πόρτα που ανοίγει ---------- */
 let doorAt = 0, doorK = 0, inDoorK = 0, inDoorGo = 0; // doorAt: πότε ξεκινά να ανοίγει (χρόνος παιχνιδιού)

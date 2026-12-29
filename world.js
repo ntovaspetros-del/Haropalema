@@ -392,7 +392,6 @@ function rig(kind) {
   const hold = (n, geo, par, x, y, z, rx, mt = PROP) => { const p = new T.Group(), h = new T.Mesh(geo, mt); p.position.set(x, y, z); p.rotation.x = rx; h.castShadow = true; p.add(h); J[par].add(p); J[n] = p };
   if (kind === 'k') { hold('blade', G.blade, 'eR', .012, -.365, .012, -1.35); J.blade.traverse(m => { if (m.isMesh) m.material = STEEL }); hold('pistol', G.pistol, 'eL', -.012, -.36, .02, PI / 2); J.pistol.visible = false; J.cape = J.x1 }
   else if (s.eye) { const c = { d: '#6dffb0', v: '#ffc24a', c: '#ff3b22', l: '#6dffc0', x: '#8fe6ff', s: '#ff4a22', n: '#c8ff5a', r: '#ff6a2a', q: '#ff7a1a', h: '#cfe8ff', g: '#e8ecff' }[kind]; o.eye = glow(c, { x: 9, v: 5, c: 6, l: 5, s: 6, n: 7, d: 6, r: 1.6, q: 3, h: 5, g: 5 }[kind]); for (const q of [-1, 1]) { const e = new T.Mesh(eyeG, o.eye); e.position.set(s.eye[0] * q, s.eye[1] - s.head[0], s.eye[2] - s.head[1]); e.scale.setScalar(s.eye[3]); J.head.add(e) } }
-  if (kind === 'd') { J.arm = new T.Group(); const m = new T.Mesh(G.trident, PROP); m.castShadow = true; J.arm.add(m); J.arm.position.set(0, -.35, .03); J.eR.add(J.arm) }
   if (kind === 's') { o.J = J; gear(o) }
   if (kind === 'x') hold('sc', G.scythe, 'eR', .02, -.45, .02, -.25);
   o.J = J; return o;
