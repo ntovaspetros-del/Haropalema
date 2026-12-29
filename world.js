@@ -27,12 +27,14 @@ const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
 const comp = new T.EffectComposer(renderer, rt); comp.addPass(new T.RenderPass(scene, cam));
 const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .42, .7, .9); comp.addPass(bloom);
 const grade = new T.ShaderPass({
-  uniforms: { tDiffuse: { value: null }, t: { value: 0 }, hurt: { value: 0 }, dead: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, tE: { value: null }, t: { value: 0 }, hurt: { value: 0 }, dead: { value: 0 } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float t,hurt,dead;varying vec2 u;
-  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+  fragmentShader: `uniform sampler2D tDiffuse,tE;uniform float t,hurt,dead;varying vec2 u;
+  // AgX: τα δυνατά φώτα ξεθωριάζουν προς το λευκό αντί να καίγονται σε καθαρό χρώμα
+  vec3 agx(vec3 c){c=mat3(.842479,.0423282,.0423757,.0784336,.8784686,.0784336,.0792237,.0791661,.879143)*c;c=clamp((log2(max(c,1e-7))+12.47393)/16.5,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;
+  float l=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c,0.),vec3(1.5));l=pow(max(l,0.),1.5);c=l+(c-l)*1.3;return clamp(mat3(1.196879,-.0528969,-.0529716,-.0980209,1.151903,-.0980435,-.0990297,-.0989612,1.1510737)*c,0.,1.);}
   void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=u-.5;float v=dot(q,q);
-  c*=1.5*(1.-v*1.1);c=aces(c);c=pow(c,vec3(1./2.2));float L=dot(c,vec3(.3,.59,.11));c=mix(vec3(L),c,.86);c=mix(c*vec3(.93,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,L));
+  c*=2.5*(1.-v*1.1)*texture2D(tE,vec2(.5)).g;c=agx(c);float L=dot(c,vec3(.3,.59,.11));c=mix(vec3(L),c,.86);c=mix(c*vec3(.93,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,L));
   float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g)*vec3(.8,.95,1.),dead*.85);
   c=mix(c,vec3(.45,.02,.03),hurt*smoothstep(.12,.5,v)*.85);
   c+=(fract(sin(dot(u*vec2(812.3,533.7)+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.028;gl_FragColor=vec4(c,1.);}` });
@@ -49,7 +51,7 @@ addEventListener('resize', () => resize(PR)); resize();
 /* ---------- υλικά: ανάγλυφη λεπτομέρεια, τραχύτητα και σκίαση ανά είδος ---------- */
 const [SKIN, CLOTH, LEATHER, STONE, METAL, FUR, BONE, SCALE, PLASTER, WOOD] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const loadT = (u, srgb) => { const t = new T.TextureLoader().load(u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; return t };
-const detail = { value: loadT('detail.png') }, windU = { value: 0 };
+const detail = { value: loadT('detail.png') }, windU = { value: 0 }, stepU = { value: new T.Vector2() };
 function real(m) {
   m.onBeforeCompile = s => {
     s.uniforms.tD = detail;
@@ -69,6 +71,10 @@ diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=k==4?.82:0.;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*dB[k],hy=dFdy(dH)*dB[k];vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dd=dot(sx,r1);vec3 gr=sign(dd)*(hx*r1+hy*r2);normal=normalize(max(abs(dd),1e-9)*normal-gr);}`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+#ifdef USE_CLEARCOAT
+material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:0.)*vO*(.55+.9*dH);material.clearcoatRoughness=k==4?.12:k==7?.1:k==2?.24:.34;
+#endif`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO;');
   }; m.customProgramCacheKey = () => 'real'; return m;
 }
@@ -95,9 +101,32 @@ function build() {
   f.geo = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('aM', new T.Float32BufferAttribute(kind, 1)); g.setAttribute('aO', new T.Float32BufferAttribute(kind.map((_, i) => .55 + .45 * clamp(pos[i * 3 + 1] / .45, 0, 1)), 1)); return g };
   return f;
 }
-const Box = (x, y, z) => new T.BoxGeometry(x, y, z), Cyl = (a, b, h, n = 8, open) => new T.CylinderGeometry(a, b, h, n, 1, !!open), Sph = (r, a = 10, b = 7) => new T.SphereGeometry(r, a, b), Ico = (r, d = 0) => new T.IcosahedronGeometry(r, d), Cone = (r, h, n = 6) => new T.ConeGeometry(r, h, n);
-const vmat = o => real(new T.MeshStandardMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55 }, o)));
-const PROP = vmat();
+// σκληρές επιφάνειες: κάθε κουτί και κύλινδρος έχει λοξή ακμή. Οι έδρες κρατούν ίσιες κανονικές, οπότε μόνο η ακμή πιάνει φως
+const COARSE = matchMedia('(pointer:coarse)').matches, boxes = {};
+function facet(pos, nor, quads) { // γωνίες με τη σωστή φορά, ώστε να κοιτούν έξω
+  const idx = [], v = i => new T.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), n = i => new T.Vector3(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]), tri = (a, b, c) => { const A = v(a), N = v(b).sub(A).cross(v(c).sub(A)); N.dot(n(a).add(n(b)).add(n(c))) < 0 ? idx.push(a, c, b) : idx.push(a, b, c) };
+  for (const q of quads) { tri(q[0], q[1], q[2]); if (q.length > 3) tri(q[0], q[2], q[3]) }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+}
+function Box(x, y, z) {
+  const m = Math.min(x, y, z), key = [x, y, z].map(v => v.toFixed(3)).join(); if (m < .05 || COARSE) return new T.BoxGeometry(x, y, z); if (boxes[key]) return boxes[key];
+  const b = Math.min(.024, m * .17), H = [x / 2, y / 2, z / 2], pos = [], nor = [], id = (s, ax) => ((s[0] > 0) * 4 + (s[1] > 0) * 2 + (s[2] > 0)) * 3 + ax, Q = [], S = [-1, 1];
+  for (const a of S) for (const c of S) for (const d of S) for (let ax = 0; ax < 3; ax++) { const s = [a, c, d]; for (let i = 0; i < 3; i++) { pos.push(s[i] * (H[i] - (i === ax ? 0 : b))); nor.push(i === ax ? s[i] : 0) } }
+  for (let ax = 0; ax < 3; ax++) { const u = (ax + 1) % 3, w = (ax + 2) % 3, at = (e, p, r) => { const s = []; s[ax] = e; s[u] = p; s[w] = r; return s };
+    for (const e of S) Q.push([id(at(e, -1, -1), ax), id(at(e, 1, -1), ax), id(at(e, 1, 1), ax), id(at(e, -1, 1), ax)]);
+    for (const p of S) for (const r of S) Q.push([id(at(-1, p, r), u), id(at(1, p, r), u), id(at(1, p, r), w), id(at(-1, p, r), w)]) }
+  for (const a of S) for (const c of S) for (const d of S) Q.push([0, 1, 2].map(ax => id([a, c, d], ax)));
+  return boxes[key] = facet(pos, nor, Q);
+}
+function Cyl(a, b, h, n = 8, open) {
+  const m = Math.min(a, b); if (open || n < 10 || m < .03 || h < .035 || COARSE) return new T.CylinderGeometry(a, b, h, n, 1, !!open);
+  const c = Math.min(.02, m * .2, h * .2), sl = (b - a) / h, pos = [], nor = [], Q = []; [[b - c, -h / 2, 0, -1], [b, -h / 2 + c, 1, sl], [a, h / 2 - c, 1, sl], [a - c, h / 2, 0, 1]].forEach(([r, y, nr, ny]) => { const l = hyp(nr, ny); for (let i = 0; i < n; i++) { const t = i / n * TAU; pos.push(Math.sin(t) * r, y, Math.cos(t) * r); nor.push(Math.sin(t) * nr / l, ny / l, Math.cos(t) * nr / l) } });
+  pos.push(0, -h / 2, 0, 0, h / 2, 0); nor.push(0, -1, 0, 0, 1, 0); for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (let r = 0; r < 3; r++) Q.push([r * n + i, r * n + j, r * n + n + j, r * n + n + i]); Q.push([4 * n, i, j], [4 * n + 1, 3 * n + i, 3 * n + j]) } return facet(pos, nor, Q);
+}
+const Sph = (r, a = 10, b = 7) => new T.SphereGeometry(r, a, b), Ico = (r, d = 0) => new T.IcosahedronGeometry(r, d), Cone = (r, h, n = 6) => new T.ConeGeometry(r, h, n);
+// βερνίκι (clearcoat) ανά είδος: λαδωμένο δέρμα, γυαλισμένο μέταλλο, βρεγμένα λέπια. Ύφασμα, πέτρα, σοβάς και γούνα μένουν ματ
+const coats = [], vmat = o => { const m = real(new T.MeshPhysicalMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55, clearcoat: COARSE ? 0 : 1 }, o))); coats.push(m); return m };
+const PROP = vmat(); const STEEL = vmat({ envMapIntensity: 3, emissive: new T.Color('#20272b') });
 // οργανικά σχήματα: σφαίρα που παραμορφώνεται, με σωστές κανονικές
 const n3 = (x, y, z) => Math.sin(x * 1.7 + Math.sin(y * 2.3 + z)) * .5 + Math.sin(y * 2.9 + Math.sin(z * 1.9 + x * 1.3)) * .3 + Math.sin(z * 4.1 + x * 3.3 + y * 2.1) * .2;
 function blob(seg, fn) { const g = new T.IcosahedronGeometry(1, seg), P = g.attributes.position, N = g.attributes.normal, a = new T.Vector3(), t = new T.Vector3(), b = new T.Vector3(), at = d => { d.normalize(); const k = fn(d.x, d.y, d.z); return d.clone().multiply(k) }; for (let i = 0; i < P.count; i++) { a.fromBufferAttribute(P, i).normalize(); t.set(0, 1, 0); if (Math.abs(a.y) > .9) t.set(1, 0, 0); t.cross(a).normalize(); b.crossVectors(a, t); const p = at(a.clone()), u = at(a.clone().addScaledVector(t, .06)).sub(p), v = at(a.clone().addScaledVector(b, .06)).sub(p); P.setXYZ(i, p.x, p.y, p.z); u.cross(v).normalize(); if (u.dot(a) < 0) u.negate(); N.setXYZ(i, u.x, u.y, u.z) } return g }
@@ -117,19 +146,24 @@ const BR = [[0, 1], [1, 2], [2, 3], [3, 4]].map(([a, b]) => { const A = ISL[a], 
 const COL = [], BOX = []; // εμπόδια
 const tex = (w, draw, rep = 1) => { const c = document.createElement('canvas'); c.width = c.height = w; draw(c.getContext('2d'), w); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.repeat.set(rep, rep); t.anisotropy = 4; return t };
 const GT = { md: loadT('mud_d.jpg', 1), mn: loadT('mud_n.jpg'), gd: loadT('grass_d.jpg', 1), gn: loadT('grass_n.jpg'), sd: loadT('marble_d.jpg', 1), sn: loadT('marble_n.jpg') };
+// καυστικές: το φως που μαζεύει ο κυματισμός στον βυθό
+const CAUS = `
+float caus(vec2 p){vec2 q=mod(p*1.7,6.2831853)-250.,i=q;float c=1.;for(int n=0;n<4;n++){float k=t*.75*(1.-3.5/float(n+1));i=q+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(q.x/(sin(i.x+k)/.005),q.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/4.,1.4);return min(pow(abs(c),8.),3.);}`;
+const mirU = { tex: { value: null }, m: { value: new T.Matrix4() }, k: { value: 0 }, k4: { value: 0 } }; // επίπεδη αντανάκλαση, τη ζωγραφίζει το gfx.js
+const waterU = { t: { value: 0 }, fog: { value: FOG.clone() }, c: { value: new T.Vector3() }, sd: { value: new T.Vector3(-.4, .75, -.5) }, sc: { value: new T.Color() }, sk: { value: new T.Color() } };
 const isl5 = { value: ISL.map(i => new T.Vector3(i.x, i.z, i.r)) };
 // έδαφος: λάσπη και χορτάρι που μπλέκονται ανάλογα με το ύψος, βρεγμένα κοντά στο νερό
 function soil(k) {
   const mar = k === 4, m = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: mar ? .8 : .7 }), q = [.33, .66, .3, .55, 0, .4][k];
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { d0: { value: mar ? GT.sd : GT.md }, n0: { value: mar ? GT.sn : GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q } });
+    Object.assign(s.uniforms, { d0: { value: mar ? GT.sd : GT.md }, n0: { value: mar ? GT.sn : GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q }, mir: mirU.tex, mirM: mirU.m, mirK: mirU.k4, t: waterU.t, sc: waterU.sc });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I;uniform float gq;varying vec3 wP;vec3 gN;float wet;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I,sc;uniform float gq,t,mirK;uniform sampler2D mir;uniform mat4 mirM;varying vec3 wP;vec3 gN;float wet;' + CAUS)
       .replace('#include <color_fragment>', (mar ? `vec2 uv=(wP.xz-I.xy)/(2.*(I.z+.6))+.5;vec3 nn=texture2D(n0,uv).rgb;gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);vec3 c=texture2D(d0,uv).rgb;float fine=texture2D(tD,wP.xz*.6).b;c*=.72+.5*fine;wet=smoothstep(.52,.68,texture2D(tD,wP.xz*.045).b)*(1.-nn.b*.35);c*=1.-.45*wet;` : `vec2 u=wP.xz/4.6;vec2 u2=mat2(.8,.6,-.6,.8)*wP.xz/7.7;vec3 a=texture2D(d0,u).rgb,a2=texture2D(d0,u2).rgb,na=texture2D(n0,u).rgb;vec3 b=texture2D(d1,u*1.35).rgb,b2=texture2D(d1,u2*1.2).rgb,nb=texture2D(n1,u*1.35).rgb;
       float big=texture2D(tD,wP.xz*.021).b,mid=texture2D(tD,wP.xz*.075+.3).b;float r=length(wP.xz-I.xy)/I.z;float g=smoothstep(-.09,.09,(big*.6+mid*.4-.5)*2.2+gq-.5+(nb.b-na.b)*.28);
       vec3 c=mix(mix(a,a2,.35),mix(b,b2,.4),g);vec3 nn=mix(na,nb,g);gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);float shore=smoothstep(.0,-.55,wP.y)+smoothstep(.93,1.04,r+(mid-.5)*.12);wet=clamp(max(shore,smoothstep(.6,.78,1.-mid)*(1.-g))*(1.15-nn.b*.5),0.,1.);c*=mix(vec3(1.),mix(vec3(.62,.72,.66),vec3(.8,.74,.6),big),g);c*=mix(1.05,.4,wet)*(.55+.8*big)*smoothstep(-.75,.0,wP.y);c=mix(c,c*vec3(1.1,.98,.8),mid);`) + 'diffuseColor.rgb=c;')
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${mar ? '.62' : '.95'},${mar ? '.36' : '.34'},wet);if(wP.y<-.03)roughnessFactor=.95;`)
-      .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);');
+      .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);' + (mar ? 'if(mirK>0.){vec4 q=mirM*vec4(wP.x+gN.x*.35,0.,wP.z+gN.y*.35,1.);vec4 r=texture2D(mir,q.xy/q.w);reflectedLight.indirectSpecular+=r.rgb*r.a*mirK*mix(.07,.42,wet);}' : 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*sc*caus(wP.xz*.8)*.32*smoothstep(.02,-.3,wP.y);'));
   }; m.customProgramCacheKey = () => 'soil' + mar; return m;
 }
 function island(I, k) {
@@ -145,21 +179,25 @@ function island(I, k) {
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = add(g, soil(k), I.x, I.z); m.castShadow = false;
 }
-ISL.forEach(island);
+ISL.forEach(island); const marbleMesh = scene.children[scene.children.length - 1];
 
 // νερό
-let waterMesh; const waterU = { t: { value: 0 }, fog: { value: FOG.clone() }, c: { value: new T.Vector3() } };
+let waterMesh;
 {
-  waterU.tD = detail; waterU.I = isl5; waterU.lp = { value: new T.Vector3() }; waterU.dk = { value: .12 }; waterU.tw = { value: 0 }; waterU.fd = { value: .0004 }; waterU.TR = { value: new Float32Array(32) }; waterU.pel = { value: new T.Vector3(1e4, 1e4, 1) }; waterU.tc = { value: new T.Vector2(300, 0) };
+  waterU.tD = detail; waterU.mud = { value: GT.md }; waterU.mir = mirU.tex; waterU.mirM = mirU.m; waterU.mirK = mirU.k; waterU.I = isl5; waterU.lp = { value: new T.Vector3() }; waterU.dk = { value: .12 }; waterU.tw = { value: 0 }; waterU.fd = { value: .0004 }; waterU.TR = { value: new Float32Array(32) }; waterU.pel = { value: new T.Vector3(1e4, 1e4, 1) }; waterU.tc = { value: new T.Vector2(300, 0) };
   const w = waterMesh = new T.Mesh(new T.PlaneGeometry(420, 420), new T.ShaderMaterial({
     uniforms: waterU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `uniform float t,dk,tw,fd;uniform float TR[32];uniform vec3 pel;uniform vec2 tc;uniform vec3 fog,lp;uniform sampler2D tD;uniform vec3 I[5];varying vec3 w;
+    fragmentShader: `uniform float t,dk,tw,fd;uniform float TR[32];uniform vec3 pel;uniform vec2 tc;uniform vec3 fog,lp;uniform sampler2D tD;uniform vec3 I[5];uniform vec3 sd,sc,sk;uniform sampler2D mud,mir;uniform mat4 mirM;uniform float mirK;varying vec3 w;${CAUS}
     float hh(vec2 p){return texture2D(tD,p*vec2(.045,.08)+t*vec2(.006,.011)).b*1.+texture2D(tD,p*vec2(.12,.19)-t*vec2(.013,.008)).b*.42+texture2D(tD,p*.42+t*vec2(.02,-.017)).b*.13;}
-    void main(){vec2 p=w.xz;float d=distance(cameraPosition,w);float e=.12,a=hh(p);vec3 N=normalize(vec3(a-hh(p+vec2(e,0)),e*1.25,a-hh(p+vec2(0,e))));
+    void main(){vec2 p=w.xz;float d=distance(cameraPosition,w);float e=.16,a=hh(p);vec3 N=normalize(vec3(a-hh(p+vec2(e,0)),e*2.3,a-hh(p+vec2(0,e))));
     vec3 V=normalize(cameraPosition-w),R=reflect(-V,N);R.y=abs(R.y);float fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);
-    vec3 sky=mix(vec3(.05,.08,.09),vec3(.10,.17,.21),smoothstep(0.,.8,R.y))*.8;float m=max(dot(R,normalize(vec3(-.5,.8,-.6))),0.);sky+=vec3(.6,.8,.92)*(pow(m,10.)*.12+min(pow(m,220.)*2.2,1.1));
-    sky=mix(sky,sky*vec3(1.5,1.2,1.)+vec3(.13,.08,.045)*smoothstep(.6,0.,R.y),dk);float s=9.;for(int i=0;i<5;i++)s=min(s,length(p-I[i].xy)-I[i].z-1.1);if(tw>.5){vec2 q=p-tc;float u=mod(atan(q.y,q.x)/6.2831853+1.,1.)*32.;float f=fract(u);f=f*f*(3.-2.*f);int i0=int(floor(u))%32;float r0=0.,r1=0.;for(int i=0;i<32;i++){if(i==i0)r0=TR[i];if(i==(i0+1)%32)r1=TR[i];}s=min(length(q)-mix(r0,r1,f)-.6,length(p-pel.xy)-pel.z-1.1);s=min(s,9.);}
-    vec3 deep=mix(vec3(.055,.05,.032),vec3(.006,.014,.015),smoothstep(-.3,3.2,s+a*.8));vec3 c=deep+sky*(fr*1.35+.05);
+    vec3 sky=mix(vec3(.05,.08,.09),vec3(.10,.17,.21),smoothstep(0.,.8,R.y))*.8;    sky=mix(sky,sky*vec3(1.5,1.2,1.)+vec3(.13,.08,.045)*smoothstep(.6,0.,R.y),dk);float s=9.;for(int i=0;i<5;i++)s=min(s,length(p-I[i].xy)-I[i].z-1.1);if(tw>.5){vec2 q=p-tc;float u=mod(atan(q.y,q.x)/6.2831853+1.,1.)*32.;float f=fract(u);f=f*f*(3.-2.*f);int i0=int(floor(u))%32;float r0=0.,r1=0.;for(int i=0;i<32;i++){if(i==i0)r0=TR[i];if(i==(i0+1)%32)r1=TR[i];}s=min(length(q)-mix(r0,r1,f)-.6,length(p-pel.xy)-pel.z-1.1);s=min(s,9.);}
+    // βυθός: διάθλαση της ματιάς, καυστικές, και απορρόφηση ανά χρώμα όσο μακραίνει ο δρόμος στο νερό (Beer-Lambert)
+    float dep=clamp(.1+s*.27+(texture2D(tD,p*.03).b-.5)*1.5*smoothstep(1.,5.,s),.06,2.8);vec3 Q=refract(-V,N,.75);float way=dep/max(-Q.y,.35);vec2 bp=p+Q.xz*way;vec3 ab=vec3(1.5,.62,.8);
+    vec3 bed=texture2D(mud,bp/4.6).rgb*mix(vec3(.5,.62,.42),vec3(1.05,1.,.85),texture2D(tD,bp*.07).b);float cs=caus(bp*.62)*.7+caus(bp*.41+3.)*.5;
+    bed*=sk*.9+sc*max(sd.y,.2)*exp(-ab*dep/max(sd.y,.35))*(.3+cs*1.7);vec3 under=bed*exp(-ab*way)+(sk*.5+sc*.12)*vec3(.018,.05,.045)*(1.-exp(-ab*way*.8));
+    float F=clamp(fr*1.3+.09,0.,1.);if(mirK>0.){vec4 q=mirM*vec4(w.x+N.x*1.1,w.y,w.z+N.z*1.1,1.);vec4 r=texture2D(mir,q.xy/q.w);sky=mix(sky,r.rgb*1.15,r.a*mirK);F=mix(F,min(F+.24,1.),r.a*mirK);}
+    float gl=max(dot(R,sd),0.);vec3 c=under*(1.-F)+sky*F+sc*(pow(gl,90.)*.10+pow(gl,16.)*.02);
     float foam=smoothstep(.55,.0,abs(s-.35-sin(t*.7+p.x*.4)*.16+(a-.75)*1.6))*smoothstep(.5,.66,texture2D(tD,p*.5+t*.01).b);c+=vec3(.13,.15,.14)*foam;
     c=mix(c,fog,1.-exp(-d*d*fd));gl_FragColor=vec4(c,1.);}` }));
   w.rotation.x = -PI / 2; w.position.set(5, -.5, -70); scene.add(w);
@@ -189,9 +227,9 @@ function leafy(list, bend) { // [x, z, ύψος, πλάτος, γωνία, γέ�
   const pos = [], nor = [], col = [], idx = [], c = new T.Color(); for (const [x, z, h, wd, a, l, cl] of list) { const n = bend, b0 = pos.length / 3; c.set(cl); for (let i = 0; i <= n; i++) { const t = i / n, o = l * t * t * h, w = wd * (1 - t * .92) * (.7 + .3 * Math.sin(t * PI)), px = x + Math.sin(a) * o, pz = z + Math.cos(a) * o, y = h * t * (1 - l * l * t * .35), k = .28 + .85 * t; for (const s of [-1, 1]) { pos.push(px + Math.cos(a) * w * s, y, pz - Math.sin(a) * w * s); nor.push(Math.cos(a) * s * .5, .75, -Math.sin(a) * s * .5 + .1); col.push(c.r * k, c.g * k, c.b * k) } if (i < n) { const q = b0 + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
 }
-const windy = k => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .72, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.uniforms.wt = windU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;').replace('#include <begin_vertex>', `#include <begin_vertex>
+const windy = k => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .72, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.uniforms.wt = windU; s.uniforms.hp = stepU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec2 hp;').replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
-{vec3 o=vec3(instanceMatrix[3]);float b=position.y*position.y*${k};float g=sin(wt*1.1+o.x*.22+o.z*.17)*.6+sin(wt*2.7+o.x*.9+o.z*1.3)*.28+.35;transformed.x+=g*b;transformed.z+=g*b*.4;}
+{vec3 o=vec3(instanceMatrix[3]);float b=position.y*position.y*${k};float g=sin(wt*1.1+o.x*.22+o.z*.17)*.6+sin(wt*2.7+o.x*.9+o.z*1.3)*.28+.35;transformed.x+=g*b;transformed.z+=g*b*.4;vec2 hd=o.xz-hp;float hl=length(hd),hk=smoothstep(1.25,.25,hl)*min(position.y,.9);vec3 hv=vec3(hd.x,0.,hd.y)/max(hl,.05)*mat3(instanceMatrix)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);transformed+=hv*hk*.75;transformed.y-=hk*.55;}
 #endif`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') }; m.customProgramCacheKey = () => 'windy' + k; return m };
 // κάθε νησί έχει δική του βλάστηση, για να ζωγραφίζεται μόνο ό,τι είναι κοντά
 const greens = []; // I: κέντρο και ακτίνα ομάδας, ή k: νησί
@@ -292,8 +330,11 @@ gate.children.forEach(p => { p.material.map = puff });
 const mists = []; { const m = new T.MeshBasicMaterial({ map: puff, transparent: true, opacity: .22, depthWrite: false, color: '#8fc0bd' }); for (let i = 0; i < 46; i++) { const p = new T.Mesh(new T.PlaneGeometry(1, 1), m); p.rotation.x = -PI / 2; const s = sr(14, 30); p.scale.set(s, s * .55, 1); p.position.set(sr(-40, 60), sr(.25, .9), sr(-165, 20)); p.userData.v = sr(.2, .7); scene.add(p); mists.push(p) } }
 
 /* ---------- χαρακτήρες ---------- */
-// λεπίδα: καμπύλη στο επίπεδο z-y με πάχος
-function steel(at, wd, th) { const L = [], R = [], n = 16; for (let i = 0; i <= n; i++) { const t = i / n, a = at(t), b = at(t + .01), dx = b[0] - a[0], dy = b[1] - a[1], l = hyp(dx, dy), w = wd(t); L.push(new T.Vector2(a[0] - dy / l * w, a[1] + dx / l * w)); R.unshift(new T.Vector2(a[0] + dy / l * w, a[1] - dx / l * w)) } const g = new T.ExtrudeGeometry(new T.Shape([...L, ...R]), { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2); g.rotateY(-PI / 2); return g }
+// λεπίδα: καμπύλη στο επίπεδο z-y, με ράχη στη μέση και τροχισμένες κόψεις
+function steel(at, wd, th) {
+  const n = 26, pos = [], nor = [], Q = [], P = []; for (let i = 0; i <= n; i++) { const t = i / n, a = at(t), b = at(t + .01), dx = b[0] - a[0], dy = b[1] - a[1], l = hyp(dx, dy), w = wd(t), k = th * .8 * Math.min(1, w / wd(.2)); P.push([[-dy / l, dx / l], a, w, k]) }
+  for (const s of [-1, 1]) for (const e of [-1, 1]) { const o = pos.length / 3; P.forEach(([d, a, w, k], i) => { const q = hyp(w, k) || 1; for (const m of [0, 1]) { pos.push(a[0] + d[0] * e * w * m, a[1] + d[1] * e * w * m, m ? 0 : s * k); nor.push(d[0] * e * k / q, d[1] * e * k / q, s * w / q) } if (i < n) Q.push([o + i * 2, o + i * 2 + 1, o + i * 2 + 3, o + i * 2 + 2]) }) }
+  const g = facet(pos, nor, Q); g.rotateY(-PI / 2); return g }
 const G = {}; // κοινές γεωμετρίες
 {
   let f; const gold = '#a87d38';
@@ -330,7 +371,7 @@ function rig(kind) {
   g.updateMatrixWorld(true); const bones = BK.map(n => J[n] || J.hip), m = new T.SkinnedMesh(G['m_' + kind], mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); const sk = new T.Skeleton(bones); m.bind(sk, new T.Matrix4()); if (G['m_' + kind.toUpperCase()]) { const h = new T.SkinnedMesh(G['m_' + kind.toUpperCase()], mat); h.castShadow = h.receiveShadow = true; h.frustumCulled = false; g.add(h); h.bind(sk, new T.Matrix4()) }
   J.aL.rotation.z = .2; J.aR.rotation.z = -.2;
   const hold = (n, geo, par, x, y, z, rx, mt = PROP) => { const p = new T.Group(), h = new T.Mesh(geo, mt); p.position.set(x, y, z); p.rotation.x = rx; h.castShadow = true; p.add(h); J[par].add(p); J[n] = p };
-  if (kind === 'k') { hold('blade', G.blade, 'eR', .012, -.365, .012, -1.35); hold('pistol', G.pistol, 'eL', -.012, -.36, .02, PI / 2); J.pistol.visible = false; J.cape = J.x1 }
+  if (kind === 'k') { hold('blade', G.blade, 'eR', .012, -.365, .012, -1.35); J.blade.traverse(m => { if (m.isMesh) m.material = STEEL }); hold('pistol', G.pistol, 'eL', -.012, -.36, .02, PI / 2); J.pistol.visible = false; J.cape = J.x1 }
   else if (s.eye) { const c = { d: '#6dffb0', v: '#ffc24a', c: '#ff3b22', l: '#6dffc0', x: '#8fe6ff', s: '#ff4a22', n: '#c8ff5a', r: '#ff6a2a', q: '#ff7a1a', h: '#cfe8ff', g: '#e8ecff' }[kind]; o.eye = glow(c, { x: 9, v: 5, c: 6, l: 5, s: 6, n: 7, d: 6, r: 1.6, q: 3, h: 5, g: 5 }[kind]); for (const q of [-1, 1]) { const e = new T.Mesh(eyeG, o.eye); e.position.set(s.eye[0] * q, s.eye[1] - s.head[0], s.eye[2] - s.head[1]); e.scale.setScalar(s.eye[3]); J.head.add(e) } }
   if (kind === 'd') { J.arm = new T.Group(); const m = new T.Mesh(G.trident, PROP); m.castShadow = true; J.arm.add(m); J.arm.position.set(0, -.35, .03); J.eR.add(J.arm) }
   if (kind === 's' || kind === 'n') { o.J = J; gear(o) }
