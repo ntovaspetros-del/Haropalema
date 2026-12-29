@@ -6,14 +6,14 @@ const shoreGap = () => { // πόσο απέχει το κέντρο της ει�
   if (inside()) return 1e3; if (place !== 'town') return 0; const x = look.x - TC.x, z = look.z; return rimAt(SHORE, Math.atan2(z, x)) - hyp(x, z) };
 const mirClip = new T.Vector4(), mirQ = new T.Vector4(), mirP = new T.Plane(), mirN = new T.Vector3(0, 1, 0), mirV = new T.Vector3();
 function mirror() {
-  const mar = place === 'isles' && region === 4, on = mirrorOn && run && shoreGap() < 17; mirU.k.value = on && !mar ? 1 : 0; mirU.k4.value = on && mar ? 1 : 0; if (!on) return;
-  const h = mar ? 0 : -.5, w = Math.max(4, W * PR * .5 | 0), g = Math.max(4, H * PR * .5 | 0); if (mirRT.width !== w || mirRT.height !== g) mirRT.setSize(w, g);
+  const on = mirrorOn && run && shoreGap() < 17; mirU.k.value = on ? 1 : 0; if (!on) return;
+  const h = -.5, w = Math.max(4, W * PR * .5 | 0), g = Math.max(4, H * PR * .5 | 0); if (mirRT.width !== w || mirRT.height !== g) mirRT.setSize(w, g);
   cam.updateMatrixWorld(); mirCam.position.set(cam.position.x, 2 * h - cam.position.y, cam.position.z); cam.getWorldDirection(mirV); mirCam.up.set(0, -1, 0).applyQuaternion(cam.quaternion); mirCam.up.y *= -1; mirCam.up.negate(); mirCam.lookAt(mirCam.position.x + mirV.x, mirCam.position.y - mirV.y, mirCam.position.z + mirV.z); mirCam.updateMatrixWorld(); mirCam.projectionMatrix.copy(cam.projectionMatrix);
   mirU.m.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
   // κόβει ό,τι βρίσκεται κάτω από την επιφάνεια (λοξό κοντινό επίπεδο)
   mirP.setFromNormalAndCoplanarPoint(mirN, mirV.set(0, h + .02, 0)).applyMatrix4(mirCam.matrixWorldInverse); mirClip.set(mirP.normal.x, mirP.normal.y, mirP.normal.z, mirP.constant); const M = mirCam.projectionMatrix.elements; mirQ.set((Math.sign(mirClip.x) + M[8]) / M[0], (Math.sign(mirClip.y) + M[9]) / M[5], -1, (1 + M[10]) / M[14]); mirClip.multiplyScalar(2 / mirClip.dot(mirQ)); M[2] = mirClip.x; M[6] = mirClip.y; M[10] = mirClip.z + 1; M[14] = mirClip.w;
-  const hid = [waterMesh, pts, ...mists, ...decals.map(d => d.m), ...greens.filter(q => q.far < 20).map(q => q.im)].filter(o => o.visible), bg = scene.background; hid.forEach(o => o.visible = false); const isl4 = marbleMesh.visible; if (mar) marbleMesh.visible = false;
-  scene.background = null; renderer.shadowMap.autoUpdate = false; const ca = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(mirRT); renderer.clear(); renderer.render(scene, mirCam); renderer.setRenderTarget(null); renderer.setClearAlpha(ca); renderer.shadowMap.autoUpdate = true; scene.background = bg; hid.forEach(o => o.visible = true); marbleMesh.visible = isl4;
+  const hid = [waterMesh, pts, ...mists, ...decals.map(d => d.m), ...greens.filter(q => q.far < 20).map(q => q.im)].filter(o => o.visible), bg = scene.background; hid.forEach(o => o.visible = false);
+  scene.background = null; renderer.shadowMap.autoUpdate = false; const ca = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(mirRT); renderer.clear(); renderer.render(scene, mirCam); renderer.setRenderTarget(null); renderer.setClearAlpha(ca); renderer.shadowMap.autoUpdate = true; scene.background = bg; hid.forEach(o => o.visible = true);
 }
 
 /* ---------- προσαρμογή έκθεσης: μετρά τη μέση φωτεινότητα και τη φτάνει σιγά σιγά, όπως το μάτι ---------- */

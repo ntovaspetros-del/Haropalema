@@ -140,46 +140,45 @@ const ISL = [
   { x: 0, z: 0, r: 12, name: 'Το λημέρι' },
   { x: 2, z: -37, r: 16, name: 'Οι Καλαμιές' },
   { x: 32, z: -66, r: 18, name: 'Τα Χαλάσματα' },
-  { x: -6, z: -92, r: 18, name: 'Το Κοιμητήρι' },
-  { x: -6, z: -138, r: 17, name: 'Τ’ αλώνι του Χάρου' }];
-const BR = [[0, 1], [1, 2], [2, 3], [3, 4]].map(([a, b]) => { const A = ISL[a], B = ISL[b]; return { ax: A.x, az: A.z, bx: B.x, bz: B.z, w: 1.75, a, b, open: b < 4 } });
+  { x: -6, z: -92, r: 18, name: 'Το Κοιμητήρι' }];
+const BR = [[0, 1], [1, 2], [2, 3]].map(([a, b]) => { const A = ISL[a], B = ISL[b]; return { ax: A.x, az: A.z, bx: B.x, bz: B.z, w: 1.75, a, b, open: true } });
 const COL = [], BOX = []; // εμπόδια
 const tex = (w, draw, rep = 1) => { const c = document.createElement('canvas'); c.width = c.height = w; draw(c.getContext('2d'), w); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.repeat.set(rep, rep); t.anisotropy = 4; return t };
-const GT = { md: loadT('mud_d.jpg', 1), mn: loadT('mud_n.jpg'), gd: loadT('grass_d.jpg', 1), gn: loadT('grass_n.jpg'), sd: loadT('marble_d.jpg', 1), sn: loadT('marble_n.jpg') };
+const GT = { md: loadT('mud_d.jpg', 1), mn: loadT('mud_n.jpg'), gd: loadT('grass_d.jpg', 1), gn: loadT('grass_n.jpg') };
 // καυστικές: το φως που μαζεύει ο κυματισμός στον βυθό
 const CAUS = `
 float caus(vec2 p){vec2 q=mod(p*1.7,6.2831853)-250.,i=q;float c=1.;for(int n=0;n<4;n++){float k=t*.75*(1.-3.5/float(n+1));i=q+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(q.x/(sin(i.x+k)/.005),q.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/4.,1.4);return min(pow(abs(c),8.),3.);}`;
-const mirU = { tex: { value: null }, m: { value: new T.Matrix4() }, k: { value: 0 }, k4: { value: 0 } }; // επίπεδη αντανάκλαση, τη ζωγραφίζει το gfx.js
+const mirU = { tex: { value: null }, m: { value: new T.Matrix4() }, k: { value: 0 } }; // επίπεδη αντανάκλαση, τη ζωγραφίζει το gfx.js
 const waterU = { t: { value: 0 }, fog: { value: FOG.clone() }, c: { value: new T.Vector3() }, sd: { value: new T.Vector3(-.4, .75, -.5) }, sc: { value: new T.Color() }, sk: { value: new T.Color() } };
 const isl5 = { value: ISL.map(i => new T.Vector3(i.x, i.z, i.r)) };
 // έδαφος: λάσπη και χορτάρι που μπλέκονται ανάλογα με το ύψος, βρεγμένα κοντά στο νερό
 function soil(k) {
-  const mar = k === 4, m = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: mar ? .8 : .7 }), q = [.33, .66, .3, .55, 0, .4][k];
+  const m = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: .7 }), q = [.33, .66, .3, .55, 0, .4][k];
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { d0: { value: mar ? GT.sd : GT.md }, n0: { value: mar ? GT.sn : GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q }, mir: mirU.tex, mirM: mirU.m, mirK: mirU.k4, t: waterU.t, sc: waterU.sc });
+    Object.assign(s.uniforms, { d0: { value: GT.md }, n0: { value: GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q }, t: waterU.t, sc: waterU.sc });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I,sc;uniform float gq,t,mirK;uniform sampler2D mir;uniform mat4 mirM;varying vec3 wP;vec3 gN;float wet;' + CAUS)
-      .replace('#include <color_fragment>', (mar ? `vec2 uv=(wP.xz-I.xy)/(2.*(I.z+.6))+.5;vec3 nn=texture2D(n0,uv).rgb;gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);vec3 c=texture2D(d0,uv).rgb;float fine=texture2D(tD,wP.xz*.6).b;c*=.72+.5*fine;wet=smoothstep(.52,.68,texture2D(tD,wP.xz*.045).b)*(1.-nn.b*.35);c*=1.-.45*wet;` : `vec2 u=wP.xz/4.6;vec2 u2=mat2(.8,.6,-.6,.8)*wP.xz/7.7;vec3 a=texture2D(d0,u).rgb,a2=texture2D(d0,u2).rgb,na=texture2D(n0,u).rgb;vec3 b=texture2D(d1,u*1.35).rgb,b2=texture2D(d1,u2*1.2).rgb,nb=texture2D(n1,u*1.35).rgb;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I,sc;uniform float gq,t;varying vec3 wP;vec3 gN;float wet;' + CAUS)
+      .replace('#include <color_fragment>', (`vec2 u=wP.xz/4.6;vec2 u2=mat2(.8,.6,-.6,.8)*wP.xz/7.7;vec3 a=texture2D(d0,u).rgb,a2=texture2D(d0,u2).rgb,na=texture2D(n0,u).rgb;vec3 b=texture2D(d1,u*1.35).rgb,b2=texture2D(d1,u2*1.2).rgb,nb=texture2D(n1,u*1.35).rgb;
       float big=texture2D(tD,wP.xz*.021).b,mid=texture2D(tD,wP.xz*.075+.3).b;float r=length(wP.xz-I.xy)/I.z;float g=smoothstep(-.09,.09,(big*.6+mid*.4-.5)*2.2+gq-.5+(nb.b-na.b)*.28);
       vec3 c=mix(mix(a,a2,.35),mix(b,b2,.4),g);vec3 nn=mix(na,nb,g);gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);float shore=smoothstep(.0,-.55,wP.y)+smoothstep(.93,1.04,r+(mid-.5)*.12);wet=clamp(max(shore,smoothstep(.6,.78,1.-mid)*(1.-g))*(1.15-nn.b*.5),0.,1.);c*=mix(vec3(1.),mix(vec3(.62,.72,.66),vec3(.8,.74,.6),big),g);c*=mix(1.05,.4,wet)*(.55+.8*big)*smoothstep(-.75,.0,wP.y);c=mix(c,c*vec3(1.1,.98,.8),mid);`) + 'diffuseColor.rgb=c;')
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${mar ? '.62' : '.95'},${mar ? '.36' : '.34'},wet);if(wP.y<-.03)roughnessFactor=.95;`)
-      .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);' + (mar ? 'if(mirK>0.){vec4 q=mirM*vec4(wP.x+gN.x*.35,0.,wP.z+gN.y*.35,1.);vec4 r=texture2D(mir,q.xy/q.w);reflectedLight.indirectSpecular+=r.rgb*r.a*mirK*mix(.07,.42,wet);}' : 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*sc*caus(wP.xz*.8)*.32*smoothstep(.02,-.3,wP.y);'));
-  }; m.customProgramCacheKey = () => 'soil' + mar; return m;
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(.95,.34,wet);if(wP.y<-.03)roughnessFactor=.95;`)
+      .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);' + ('reflectedLight.indirectDiffuse+=diffuseColor.rgb*sc*caus(wP.xz*.8)*.32*smoothstep(.02,-.3,wP.y);'));
+  }; m.customProgramCacheKey = () => 'soil'; return m;
 }
 function island(I, k) {
-  const pos = [], uv = [], col = [], idx = [], S = 72, R = 9, mar = k === 4;
-  const edge = Array.from({ length: S }, (_, i) => { const a = i / S * TAU; return mar ? .5 : 1 + Math.sin(a * 3 + k) * .35 + Math.sin(a * 7 + k * 2) * .3 + sr(.35) });
+  const pos = [], uv = [], col = [], idx = [], S = 72, R = 9;
+  const edge = Array.from({ length: S }, (_, i) => { const a = i / S * TAU; return 1 + Math.sin(a * 3 + k) * .35 + Math.sin(a * 7 + k * 2) * .3 + sr(.35) });
   for (let r = 0; r <= R + 2; r++) for (let s = 0; s < S; s++) {
     const a = s / S * TAU, e = I.r + edge[s], rr = r <= R ? e * r / R : e + (r - R) * 1.15, y = r <= R ? (r === R ? -.12 : 0) : r === R + 1 ? -.55 : -2.2;
     const x = Math.cos(a) * rr, z = Math.sin(a) * rr; pos.push(x, y, z);
-    mar ? uv.push(.5 + x / (2 * (I.r + .6)), .5 + z / (2 * (I.r + .6))) : uv.push((x + I.x) / 9, (z + I.z) / 9);
+    uv.push((x + I.x) / 9, (z + I.z) / 9);
     const d = r > R ? .3 : r === R ? .55 : .85 + sr(.3); col.push(d, d, d);
   }
   for (let r = 0; r < R + 2; r++) for (let s = 0; s < S; s++) { const a = r * S + s, b = r * S + (s + 1) % S, c = a + S, d = b + S; idx.push(a, b, c, b, d, c) }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = add(g, soil(k), I.x, I.z); m.castShadow = false;
 }
-ISL.forEach(island); const marbleMesh = scene.children[scene.children.length - 1];
+ISL.forEach(island);
 
 // νερό
 let waterMesh;
@@ -187,11 +186,11 @@ let waterMesh;
   waterU.tD = detail; waterU.mud = { value: GT.md }; waterU.mir = mirU.tex; waterU.mirM = mirU.m; waterU.mirK = mirU.k; waterU.I = isl5; waterU.lp = { value: new T.Vector3() }; waterU.dk = { value: .12 }; waterU.tw = { value: 0 }; waterU.fd = { value: .0004 }; waterU.TR = { value: new Float32Array(32) }; waterU.pel = { value: new T.Vector3(1e4, 1e4, 1) }; waterU.tc = { value: new T.Vector2(300, 0) };
   const w = waterMesh = new T.Mesh(new T.PlaneGeometry(420, 420), new T.ShaderMaterial({
     uniforms: waterU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `uniform float t,dk,tw,fd;uniform float TR[32];uniform vec3 pel;uniform vec2 tc;uniform vec3 fog,lp;uniform sampler2D tD;uniform vec3 I[5];uniform vec3 sd,sc,sk;uniform sampler2D mud,mir;uniform mat4 mirM;uniform float mirK;varying vec3 w;${CAUS}
+    fragmentShader: `uniform float t,dk,tw,fd;uniform float TR[32];uniform vec3 pel;uniform vec2 tc;uniform vec3 fog,lp;uniform sampler2D tD;uniform vec3 I[4];uniform vec3 sd,sc,sk;uniform sampler2D mud,mir;uniform mat4 mirM;uniform float mirK;varying vec3 w;${CAUS}
     float hh(vec2 p){return texture2D(tD,p*vec2(.045,.08)+t*vec2(.006,.011)).b*1.+texture2D(tD,p*vec2(.12,.19)-t*vec2(.013,.008)).b*.42+texture2D(tD,p*.42+t*vec2(.02,-.017)).b*.13;}
     void main(){vec2 p=w.xz;float d=distance(cameraPosition,w);float e=.16,a=hh(p);vec3 N=normalize(vec3(a-hh(p+vec2(e,0)),e*2.3,a-hh(p+vec2(0,e))));
     vec3 V=normalize(cameraPosition-w),R=reflect(-V,N);R.y=abs(R.y);float fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);
-    vec3 sky=mix(vec3(.05,.08,.09),vec3(.10,.17,.21),smoothstep(0.,.8,R.y))*.8;    sky=mix(sky,sky*vec3(1.5,1.2,1.)+vec3(.13,.08,.045)*smoothstep(.6,0.,R.y),dk);float s=9.;for(int i=0;i<5;i++)s=min(s,length(p-I[i].xy)-I[i].z-1.1);if(tw>.5){vec2 q=p-tc;float u=mod(atan(q.y,q.x)/6.2831853+1.,1.)*32.;float f=fract(u);f=f*f*(3.-2.*f);int i0=int(floor(u))%32;float r0=0.,r1=0.;for(int i=0;i<32;i++){if(i==i0)r0=TR[i];if(i==(i0+1)%32)r1=TR[i];}s=min(length(q)-mix(r0,r1,f)-.6,length(p-pel.xy)-pel.z-1.1);s=min(s,9.);}
+    vec3 sky=mix(vec3(.05,.08,.09),vec3(.10,.17,.21),smoothstep(0.,.8,R.y))*.8;    sky=mix(sky,sky*vec3(1.5,1.2,1.)+vec3(.13,.08,.045)*smoothstep(.6,0.,R.y),dk);float s=9.;for(int i=0;i<4;i++)s=min(s,length(p-I[i].xy)-I[i].z-1.1);if(tw>.5){vec2 q=p-tc;float u=mod(atan(q.y,q.x)/6.2831853+1.,1.)*32.;float f=fract(u);f=f*f*(3.-2.*f);int i0=int(floor(u))%32;float r0=0.,r1=0.;for(int i=0;i<32;i++){if(i==i0)r0=TR[i];if(i==(i0+1)%32)r1=TR[i];}s=min(length(q)-mix(r0,r1,f)-.6,length(p-pel.xy)-pel.z-1.1);s=min(s,9.);}
     // βυθός: διάθλαση της ματιάς, καυστικές, και απορρόφηση ανά χρώμα όσο μακραίνει ο δρόμος στο νερό (Beer-Lambert)
     float dep=clamp(.1+s*.27+(texture2D(tD,p*.03).b-.5)*1.5*smoothstep(1.,5.,s),.06,2.8);vec3 Q=refract(-V,N,.75);float way=dep/max(-Q.y,.35);vec2 bp=p+Q.xz*way;vec3 ab=vec3(1.5,.62,.8);
     vec3 bed=texture2D(mud,bp/4.6).rgb*mix(vec3(.5,.62,.42),vec3(1.05,1.,.85),texture2D(tD,bp*.07).b);float cs=caus(bp*.62)*.7+caus(bp*.41+3.)*.5;
@@ -240,7 +239,7 @@ function plant(geos, spots, mat, y, s0, s1, shadow) {
 {
   const clump = () => leafy(Array.from({ length: 15 }, () => [sr(-.34, .34), sr(-.34, .34), sr(1.1, 2.5), sr(.014, .026), sr(TAU), sr(.08, .5), pick(['#6f7040', '#85794a', '#565f34', '#94875a', '#4a5530'])]), 4);
   const heads = () => { const f = build().kind(FUR); for (let i = 0; i < 4; i++) { const x = sr(-.3, .3), z = sr(-.3, .3), h = sr(1.9, 2.75), a = sr(-.09, .09), b = sr(-.09, .09); f(Cyl(.007, .011, h, 5), '#857a4c', [x, h / 2, z], [a, 0, b]); const u = h * .43, X = x - Math.sin(b) * u, Z = z + Math.sin(a) * u; f(Cyl(.03, .03, .22, 8), '#3a2415', [X, h / 2 + u, Z], [a, 0, b]); f(Sph(.03, 8, 5), '#3a2415', [X, h / 2 + u + .11, Z]); f(Sph(.03, 8, 5), '#3a2415', [X, h / 2 + u - .11, Z]); f(Cone(.006, .22, 4), '#857a4c', [X, h / 2 + u + .24, Z], [a, 0, b]) } return f.geo() };
-  const spots = []; ISL.forEach((I, k) => { const n = [120, 330, 120, 150, 14][k]; for (let i = 0; i < n; i++) { const a = sr(TAU) + Math.sin(i) * .2, r = I.r + sr(.9, 5) * (.6 + .4 * Math.sin(a * 5 + k)), x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r; if (!nearBridge(x, z, 2.7)) spots.push([x, z]) } });
+  const spots = []; ISL.forEach((I, k) => { const n = [120, 330, 120, 150][k]; for (let i = 0; i < n; i++) { const a = sr(TAU) + Math.sin(i) * .2, r = I.r + sr(.9, 5) * (.6 + .4 * Math.sin(a * 5 + k)), x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r; if (!nearBridge(x, z, 2.7)) spots.push([x, z]) } });
   scatter(1, 34, .5, -.3, (x, z) => spots.push([x, z]));
   plant([clump(), clump(), clump()], spots, windy('.035'), -.4, .75, 1.2, true); plant([heads(), heads()], spots.filter((_, i) => i % 2), windy('.0352'), -.4, .8, 1.15, true);
 }
@@ -292,7 +291,7 @@ for (const [x, z] of [[-4.6, 5.6], [-4, 6.3], [6.5, -1.6]]) { add(BAR, PROP, x, 
   for (let i = 0; i < 7; i++) for (const q of [-1, 1]) f(Box(3.7, .1, .42), pick(['#8a7a4a', '#766a42', '#9a8954']), [0, 2.75 + i * .16, q * (1.65 - i * .25)], [q * -.55, 0, sr(-.03, .03)]);
   const h = f.geo(); add(h, PROP, -18.5, -46, .9, -.3); add(h, PROP, 23.5, -34, -.7, -.3); add(h, PROP, 17, 3, 2.6, -.3); add(h, PROP, -28, -78, 1.1, -.3); add(h, PROP, 14, -108, -.9, -.3);
   const b = build(); for (let i = 0; i < 9; i++) { const t = i / 8 * 2 - 1, w = .62 * (1 - t * t * .85); for (const q of [-1, 1]) b(Box(.07, .42, .53), '#4b3b2a', [q * w, .12 + t * t * .22, t * 2.1], [0, q * t * .5, q * -.3]) } b(Box(.95, .05, 3.6), '#38291c', [0, 0, 0]); b(Box(1.1, .06, .28), '#6b5a42', [0, .27, .5]); b(Cyl(.03, .03, 3.4, 5), '#7a684d', [.3, .4, 0], [1.45, .1, 0]);
-  const B = b.geo(); add(B, PROP, -14.2, -28, .7, -.45); add(B, PROP, 13.5, 8, 2.2, -.45); add(B, PROP, 12, -52, 1.2, -.45); add(B, PROP, 13, -88, -.4, -.45); add(B, PROP, 14, -128, .4, -.45);
+  const B = b.geo(); add(B, PROP, -14.2, -28, .7, -.45); add(B, PROP, 13.5, 8, 2.2, -.45); add(B, PROP, 12, -52, 1.2, -.45); add(B, PROP, 13, -88, -.4, -.45);
   scatter(1, 4, 1, 1.5, putTree); scatter(1, 9, .8, .6, (x, z) => putRock(x, z));
 }
 // 2: χαλάσματα — γκρεμισμένα σπίτια
@@ -317,16 +316,12 @@ for (const [x, z] of [[26, -73], [38.5, -62], [31, -57]]) { add(BAR, PROP, x, z)
   const cy = build(); cy(Cyl(.12, .18, .9, 9), '#3a2d20', [0, .4, 0]); cy.kind(FUR); for (let i = 0; i < 1500; i++) { const t = Math.pow(sr(), .8), a = sr(TAU), R = .82 * Math.pow(Math.sin(Math.min(1, t * 1.06 + .1) * PI * .93), .55) * (1 - t * .55) * sr(.72, 1.06), g = new T.PlaneGeometry(.12, .52); g.translate(0, .2, 0); cy(g, pick(['#1c2c20', '#24382a', '#17251b', '#2f4430']), [Math.cos(a) * R, .55 + t * 5.6, Math.sin(a) * R], [sr(-.2, .2) + Math.sin(a) * .28, -a + PI / 2, sr(-.2, .2) - Math.cos(a) * .28], sr(.7, 1.2), .3) } const CY = cy.geo(); for (const [x, z] of [[-21, -86], [-20, -99], [8.8, -83.5], [9.4, -98], [-14, -106], [2, -106.5]]) { add(CY, PROP, x, z, sr(6)).scale.setScalar(sr(.85, 1.1)); COL.push({ x, z, r: .6 }) }
   const f = build(); f.kind(PLASTER); f(Box(4.2, 2.6, 5), '#b9b19c', [0, 1.3, 0]); { const s = new T.Shape([new T.Vector2(-2.1, 0), new T.Vector2(2.1, 0), new T.Vector2(0, 1.02)]), g = new T.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false }); g.translate(0, 2.6, -2.5); f(g, '#b9b19c') }
   for (const q of [-1, 1]) for (let i = 0; i < 7; i++) for (let k = 0; k < 22; k++) { if (sr() < .05) continue; const u = i / 7 + .05; f(TILEP, pick(['#74382a', '#84452f', '#5f2d20', '#8d553c']), [q * (2.32 - u * 2.3), 2.56 + u * 1.12, -2.56 + k * .243 + .02], [0, q * PI / 2 + sr(-.05, .05), 0], [1.15, 1.1, 1], .1) }
-  f(Cyl(.86, .9, 1.25, 20), '#b9b19c', [0, 3.75, -.4]); f(Sph(.98, 22, 12), '#7b4030', [0, 4.3, -.4], [0, 0, 0], [1, .78, 1]); f(Cyl(1.0, .96, .1, 20), '#a39b86', [0, 4.33, -.4]); for (let i = 0; i < 8; i++) f(Box(.16, .62, .1), '#14181a', [Math.sin(i / 8 * TAU) * .87, 3.85, -.4 + Math.cos(i / 8 * TAU) * .87], [0, i / 8 * TAU, 0]); f.kind(undefined); f(Box(.08, .9, .08), '#c5a65c', [0, 5.3, -.4]); f(Box(.5, .08, .08), '#c5a65c', [0, 5.4, -.4]); f(Box(1.35, 2, .12), '#8d8570', [0, 1, 2.5]); f(Cyl(.68, .68, .12, 22), '#8d8570', [0, 1.72, 2.5], [PI / 2, 0, 0]); f(Box(1, 1.7, .08), '#2a1a12', [0, .85, 2.54]); f(Cyl(.5, .5, .08, 22), '#2a1a12', [0, 1.7, 2.54], [PI / 2, 0, 0]); f(Box(.26, .8, .06), '#161c1b', [-1.45, 1.6, 2.52]); f(Box(.26, .8, .06), '#161c1b', [1.45, 1.6, 2.52]);
+  f(Cyl(.86, .9, 1.25, 20), '#b9b19c', [0, 3.75, -.4]); f(Sph(.98, 22, 12), '#7b4030', [0, 4.3, -.4], [0, 0, 0], [1, .78, 1]); f(Cyl(1.0, .96, .1, 20), '#a39b86', [0, 4.33, -.4]); for (let i = 0; i < 8; i++) f(Box(.16, .62, .1), '#14181a', [Math.sin(i / 8 * TAU) * .87, 3.85, -.4 + Math.cos(i / 8 * TAU) * .87], [0, i / 8 * TAU, 0]); f.kind(undefined); f(Box(.08, .9, .08), '#c5a65c', [0, 5.3, -.4]); f(Box(.5, .08, .08), '#c5a65c', [0, 5.4, -.4]); f(Box(1.35, 2, .12), '#8d8570', [0, 1, 2.5]); f(Cyl(.68, .68, .12, 22), '#8d8570', [0, 1.72, 2.5], [PI / 2, 0, 0]); f(Box(1, 1.7, .06), '#050506', [0, .85, 2.54]); f(Cyl(.5, .5, .06, 22), '#050506', [0, 1.7, 2.54], [PI / 2, 0, 0]); f(Box(.26, .8, .06), '#161c1b', [-1.45, 1.6, 2.52]); f(Box(.26, .8, .06), '#161c1b', [1.45, 1.6, 2.52]);
   add(f.geo(), PROP, -16.2, -93, .0); BOX.push({ x: -16.2, z: -93, w: 2.3, d: 2.7 });
 }
-// 4: αλώνι
-for (let i = 0; i < 26; i++) { const I = ISL[4], a = i / 26 * TAU, x = I.x + Math.cos(a) * (I.r + .1), z = I.z + Math.sin(a) * (I.r + .1); if (nearBridge(x, z, 2.4)) continue; const h = sr(.7, 1.8); add(build().kind(STONE)(pick(ASH), '#807f74', [0, h / 2 - .15, 0], [sr(-.1, .1), 0, sr(-.12, .12)], [.86, h * .62, .26]).geo(), PROP, x, z, PI / 2 - a) }
-const gate = (() => { const b = BR[3], g = new T.Group(), m = new T.MeshBasicMaterial({ color: '#7fb9bd', transparent: true, opacity: .3, depthWrite: false, map: null, side: T.DoubleSide }); const d = ISL[3].r + 1.4; for (let i = 0; i < 5; i++) { const p = new T.Mesh(new T.PlaneGeometry(5, 4.6), m); p.position.set(0, 2, i * .35); g.add(p) } g.position.set(b.ax + Math.sin(b.ang) * d, 0, b.az + Math.cos(b.ang) * d); scene.add(g); return g })();
 
 // ομίχλη και άστρα σπίθες
 const puff = tex(128, (g, w) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(.5, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w) });
-gate.children.forEach(p => { p.material.map = puff });
 const mists = []; { const m = new T.MeshBasicMaterial({ map: puff, transparent: true, opacity: .22, depthWrite: false, color: '#8fc0bd' }); for (let i = 0; i < 46; i++) { const p = new T.Mesh(new T.PlaneGeometry(1, 1), m); p.rotation.x = -PI / 2; const s = sr(14, 30); p.scale.set(s, s * .55, 1); p.position.set(sr(-40, 60), sr(.25, .9), sr(-165, 20)); p.userData.v = sr(.2, .7); scene.add(p); mists.push(p) } }
 
 /* ---------- χαρακτήρες ---------- */
@@ -362,7 +357,7 @@ const SPEC = {
 };
 const eyeG = new T.SphereGeometry(1, 10, 8);
 function rig(kind) {
-  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsndbwtmeghafj'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
+  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsdbwtmeghafjp'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
   const j = (n, x, y, z, par) => { const b = new T.Bone(), q = par ? W0[par] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); (par ? J[par] : g).add(b); J[n] = b; W0[n] = [x, y, z] };
   j('hip', 0, s.hip, 0); j('body', 0, s.hip, 0, 'hip'); j('head', 0, s.head[0], s.head[1], 'body');
   for (const [n, e, q] of [['aL', 'eL', 1], ['aR', 'eR', -1]]) { j(n, s.sh[0] * q, s.sh[1], s.sh[2], 'body'); const b = new T.Bone(); b.position.set(0, -s.el, 0); J[n].add(b); J[e] = b; J[n].rotation.z = ANG * q }
@@ -374,7 +369,7 @@ function rig(kind) {
   if (kind === 'k') { hold('blade', G.blade, 'eR', .012, -.365, .012, -1.35); J.blade.traverse(m => { if (m.isMesh) m.material = STEEL }); hold('pistol', G.pistol, 'eL', -.012, -.36, .02, PI / 2); J.pistol.visible = false; J.cape = J.x1 }
   else if (s.eye) { const c = { d: '#6dffb0', v: '#ffc24a', c: '#ff3b22', l: '#6dffc0', x: '#8fe6ff', s: '#ff4a22', n: '#c8ff5a', r: '#ff6a2a', q: '#ff7a1a', h: '#cfe8ff', g: '#e8ecff' }[kind]; o.eye = glow(c, { x: 9, v: 5, c: 6, l: 5, s: 6, n: 7, d: 6, r: 1.6, q: 3, h: 5, g: 5 }[kind]); for (const q of [-1, 1]) { const e = new T.Mesh(eyeG, o.eye); e.position.set(s.eye[0] * q, s.eye[1] - s.head[0], s.eye[2] - s.head[1]); e.scale.setScalar(s.eye[3]); J.head.add(e) } }
   if (kind === 'd') { J.arm = new T.Group(); const m = new T.Mesh(G.trident, PROP); m.castShadow = true; J.arm.add(m); J.arm.position.set(0, -.35, .03); J.eR.add(J.arm) }
-  if (kind === 's' || kind === 'n') { o.J = J; gear(o) }
+  if (kind === 's') { o.J = J; gear(o) }
   if (kind === 'x') hold('sc', G.scythe, 'eR', .02, -.45, .02, -.25);
   o.J = J; return o;
 }

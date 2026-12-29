@@ -1,6 +1,6 @@
 // Χωρικός ήχος: κάθε ήχος έχει θέση στον κόσμο, κι οι πηγές με όγκο (νερό, χορτάρι, φωτιά) σε τυλίγουν όταν μπεις μέσα τους.
 let sndAt = null, wet = null, ambG = null, amb = [], ambT = 0, roomNow = '';
-const RV = { cellar: [2.1, .5, 1700], store: [.9, .3, 2600], out: [1.5, .07, 3200] }, irs = {}; // διάρκεια, ποσότητα, πόσο ψηλά ακούγεται η αντήχηση
+const RV = { cellar: [2.1, .5, 1700], store: [.9, .3, 2600], church: [2.6, .42, 2900], out: [1.5, .07, 3200] }, irs = {}; // διάρκεια, ποσότητα, πόσο ψηλά ακούγεται η αντήχηση
 const setP = (p, x, y, z) => { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z } else p.setPosition(x, y, z) };
 function panner(x, y, z, ref, hr) { const p = ac.createPanner(); p.panningModel = hr ? 'HRTF' : 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.3; p.maxDistance = 60; setP(p, x, y, z); return p }
 // έξοδος για τους στιγμιαίους ήχους: από τη θέση του sndAt αν υπάρχει, αλλιώς στο κέντρο
@@ -26,7 +26,7 @@ const cellAt = (n, s, seed0) => { if (inside()) return null; const cx = Math.flo
 function startAmb() {
   for (const k in RV) { const [T0, , f] = RV[k], n = ac.sampleRate * T0 | 0, b = ac.createBuffer(2, n, ac.sampleRate), c = 1 - Math.exp(-TAU * f / ac.sampleRate); for (let q = 0; q < 2; q++) { const d = b.getChannelData(q); let a = 0; for (let i = 0; i < n; i++) { a += (rnd(-1, 1) - a) * c; d[i] = a * Math.pow(1 - i / n, 3.2) * (i < 400 ? i / 400 : 1) } } irs[k] = b }
   const i = ac.createGain(), c = ac.createConvolver(), g = ac.createGain(); i.connect(c); c.connect(g); g.connect(master); g.gain.value = 0; wet = { i, c, g }; ambG = ac.createGain(); ambG.connect(master);
-  for (let n = 0; n < 3; n++) emitter('water', .85, 3.2, 5, () => shoreAt(n));
+  for (let n = 0; n < 3; n++) emitter('water', .85, 3.2, 5, () => place === 'church' ? (n ? null : { x: CHURCH.x - 7, z: CHURCH.z, v: .55 }) : shoreAt(n));
   for (let n = 0; n < 2; n++) emitter('fire', .6, 1.8, 2.2, () => place === 'isles' ? near([{ x: -3.4, z: -.4 }, ...candles.filter((c, i) => i && c.lit)], n) : inside() ? near(LAMPS.filter(o => o.z > 150), n) : place === 'town' && !n ? LANDMARK.hearth : null);
   for (let n = 0; n < 4; n++) emitter('cricket', .16, 3, 3, () => { const o = cellAt(n, 15, 1); if (o) o.v *= place === 'isles' ? .8 : .25 + tod * .75; return o });
   for (let n = 0; n < 2; n++) emitter('frog', .3, 4, 2, () => { const o = shoreAt(n * 2); return o && { ...o, v: place === 'town' ? tod : 1 } });

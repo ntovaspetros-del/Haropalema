@@ -2,16 +2,18 @@
 /* ---------- κατάσταση που σώζεται ---------- */
 let place = 'isles', night = 0, tod = 0, Q1 = 0, Q2 = 0, Q3 = 0, Q2pen = 0, shoe = 0, trk = 1; // Q1: 0 δεν ξέρει, 1 μίλα στον βαρκάρη, 2 περίμενε τη νύχτα, 3 στην πελάδα, 4 φυλαχτό βρέθηκε, 5 διβαράς νεκρός, 6 τέλος
 const KHS0 = { asimo: 0, tasos: 0, makris: 0, board: 0 }, KHS = { ...KHS0 }; // το χάνι (khani.js). makris: 1 πρώτη κουβέντα, 2 περιμένει τον γραφιά, 3 έδωσε την επικήρυξη. board: 1 διαβάστηκε
+// Τα τρία καντήλια (church.js). Καντήλια: lit[1..3]. Εκκλησία ανοιχτή: churchUnlocked(). Θάνατος του γραφιά: scribeDown() στο khani.js
+const FILO0 = { paparrigopoulosMet: 0, filikiInvitationReceived: 0, filikiMember: 0, filikiRewardClaimed: 0 }, FILO = { ...FILO0 };
 const SKL = { blade: 0, gun: 0, dash: 0, keg: 0 }, chest = [], BASET = JSON.parse(JSON.stringify({ hero: TUNE.hero, gun: TUNE.gun, dash: TUNE.dash, keg: TUNE.keg })); P.gold = 0; P.root = 0; P.pois = 0;
 const applySkills = () => { TUNE.hero.range = BASET.hero.range + SKL.blade * .2; TUNE.hero.dmg = BASET.hero.dmg * (1 + SKL.blade * .1); TUNE.gun.mult = BASET.gun.mult * (1 + SKL.gun * .18); TUNE.dash.cd = BASET.dash.cd * (1 - SKL.dash * .13); TUNE.keg.r = BASET.keg.r + SKL.keg * .45; TUNE.keg.mult = BASET.keg.mult * (1 + SKL.keg * .15) };
-const extraSave = () => ({ place: place === 'isles' ? 'isles' : 'town', night, Q2, Q3, pen: Q2pen, shoe, trk, raki: P.raki, Q1: Q1 === 4 || Q1 === 3 ? 2 : Q1, skl: SKL, chest, gold: P.gold, kh: KHS });
-function extraLoad(s) { night = tod = s.night ? 1 : 0; Q1 = s.Q1 || 0; Q2 = s.Q2 || 0; Q3 = s.Q3 || 0; Q2pen = s.pen || 0; shoe = s.shoe || 0; trk = s.trk || 1; P.raki = s.raki === undefined ? 3 : s.raki; Object.assign(SKL, s.skl || {}); chest.splice(0, 99, ...(s.chest || [])); P.gold = s.gold || 0; Object.assign(KHS, KHS0, s.kh || {}); applySkills() }
+const extraSave = () => ({ place: place === 'isles' || place === 'church' ? 'isles' : 'town', night, Q2, Q3, pen: Q2pen, shoe, trk, raki: P.raki, Q1: Q1 === 4 || Q1 === 3 ? 2 : Q1, skl: SKL, chest, gold: P.gold, kh: KHS, fil: FILO });
+function extraLoad(s) { night = tod = s.night ? 1 : 0; Q1 = s.Q1 || 0; Q2 = s.Q2 || 0; Q3 = s.Q3 || 0; Q2pen = s.pen || 0; shoe = s.shoe || 0; trk = s.trk || 1; P.raki = s.raki === undefined ? 3 : s.raki; Object.assign(SKL, s.skl || {}); chest.splice(0, 99, ...(s.chest || [])); P.gold = s.gold || 0; Object.assign(KHS, KHS0, s.kh || {}); Object.assign(FILO, FILO0, s.fil || {}); applySkills() }
 const marsh = () => has('divari') && (place === 'pelada' || (place === 'isles' && region === 1)) ? 1.08 : 1;
 const freeze = t => { if (P.inv > 0 || P.dead) return; P.root = t * (has('divari') ? .8 : 1); num(P.x, 2.6, P.z, 'Πιάστηκες στο δίχτυ', '#c9c08a', 18, 1.2); nz(.3, 500, 1, .5, 1400) };
 
 /* ---------- ώρα και φως ---------- */
 const SKY = {
-  cellar: ['#06080a', .03, '#8f9bab', '#33261a', .5, '#cdb894', 1.1, [5, 24, 9], .1], store: ['#0d0b0a', .024, '#9aa0ac', '#4a3420', .55, '#ffcf9a', 1.3, [6, 24, 10], .1], // ομίχλη, πυκνότητα, ουρανός, έδαφος, ένταση, φως, ένταση φωτός, κατεύθυνση
+  church: ['#07090d', .022, '#6f85a6', '#2c1f13', .27, '#a8c4ea', 1.5, [-15, 11.5, 5], .1], cellar: ['#06080a', .03, '#8f9bab', '#33261a', .5, '#cdb894', 1.1, [5, 24, 9], .1], store: ['#0d0b0a', .024, '#9aa0ac', '#4a3420', .55, '#ffcf9a', 1.3, [6, 24, 10], .1], // ομίχλη, πυκνότητα, ουρανός, έδαφος, ένταση, φως, ένταση φωτός, κατεύθυνση
   isles: ['#0b171c', .021, '#6f98a3', '#17130e', .30, '#b4d2e2', 1.32, [-13, 24, -19], .12], dusk: ['#343a43', .0125, '#93a3b4', '#6a4c30', .62, '#ffb67c', 2.1, [-22, 15, -9], .9], night: ['#0a171e', .0175, '#5f8a9c', '#17130e', .26, '#8fb8d8', .95, [-13, 24, -19], .1]
 };
 const sun = { x: -13, y: 24, z: -19 }, skyC = [new T.Color(), new T.Color(), new T.Color(), new T.Color()], tmpC = new T.Color(); let skyInit = false;
@@ -21,7 +23,7 @@ function sky(rdt) {
   const L = place === 'isles' ? 1 : lerp(.95, 1.7, tod); LITW.color.set('#ffa640').multiplyScalar(L); GHOSTW.color.copy(LITW.color); LMAT.color.set('#ffb04a').multiplyScalar(1.6 + tod * 2.4);
 }
 const HOMEL = candles.map(c => c.L.position.clone());
-function townLights() { if (place === 'isles') { candles.forEach((c, i) => c.L.position.copy(HOMEL[i])); return } const l = LAMPS.filter(o => !o.up || P.fl).map(o => [hyp(o.x - P.x, o.z - P.z), o]).sort((a, b) => a[0] - b[0]).slice(0, 4); candles.forEach((c, i) => { const [d, o] = l[i]; c.L.position.set(o.x + .3, o.y, o.z + .5); c.L.intensity = (1.1 + tod * .55) * clamp((22 - d) / 6, 0, 1) * (.94 + Math.sin(time * 9 + i * 2) * .05) }); if (place === 'pelada') { const c = candles[0].L; c.position.set(PEL.x + 3, 1.2, PEL.z + 5); c.color.set('#7fd8b4'); c.intensity = .6 + Math.sin(time * 2) * .12 } else candles[0].L.color.set('#ff8f3c') }
+function townLights() { if (place === 'isles') { candles.forEach((c, i) => c.L.position.copy(HOMEL[i])); return } const l = LAMPS.filter(o => !o.up || P.fl).map(o => [hyp(o.x - P.x, o.z - P.z), o]).sort((a, b) => a[0] - b[0]).slice(0, 4); const lk = place === 'church' ? .72 : 1; candles.forEach((c, i) => { const [d, o] = l[i]; c.L.position.set(o.x + .3, o.y, o.z + .5); c.L.intensity = lk * (1.1 + tod * .55) * clamp((22 - d) / 6, 0, 1) * (.94 + Math.sin(time * 9 + i * 2) * .05) }); if (place === 'pelada') { const c = candles[0].L; c.position.set(PEL.x + 3, 1.2, PEL.z + 5); c.color.set('#7fd8b4'); c.intensity = .6 + Math.sin(time * 2) * .12 } else candles[0].L.color.set('#ff8f3c') }
 
 /* ---------- μετακίνηση ---------- */
 const veil = $('#fade'); let going = false;
@@ -94,7 +96,7 @@ function townWorld(dt, rdt) {
   nearN = null; if (run && !P.dead && !E.some(e => e.st !== 'dead')) { let b = 2.7; for (const n of targets()) { const d = hyp(n.x - P.x, n.z - P.z); if (d < b) { b = d; nearN = n } } } const show = nearN && !paused; $('#act').hidden = !show; if (show && $('#act').dataset.n !== nearN.name) { $('#act').dataset.n = nearN.name; $('#act').textContent = (nearN.r ? 'Μίλα: ' : 'Εξέτασε: ') + nearN.name }
 }
 function townGoal() { if (inside()) return roomGoal(); $('#place').textContent = place === 'pelada' ? 'Η πελάδα' : 'Μισολόγγι'; $('#goal').textContent = place === 'pelada' ? (Q1 >= 5 ? 'Γύρνα στη βάρκα' : Q1 === 4 ? 'Νίκησε τον Πνιγμένο Διβαρά' : pel.n > 2 ? 'Ψάξε τα δίχτυα' : 'Ψάξε το διβάρι') : track()[0] }
-function questTarget() { let t = null; if (place === 'isles') { let k = 1; while (k < 4 && lit[k]) k++; return won ? null : ISL[k] } if (place === 'pelada') t = Q1 >= 5 ? NPCS.find(n => n.place === 'pelada') : Q1 === 3 && pel.n > 2 ? SPOTS[3] : null; else t = inside() ? roomTarget() : track()[1]; return t }
+function questTarget() { let t = null; if (place === 'isles') { let k = 1; while (k < 4 && lit[k]) k++; return k < 4 ? ISL[k] : churchTarget() } if (place === 'pelada') t = Q1 >= 5 ? NPCS.find(n => n.place === 'pelada') : Q1 === 3 && pel.n > 2 ? SPOTS[3] : null; else t = inside() ? roomTarget() : track()[1]; return t }
 function townArrow(draw) { let t = questTarget(); if (P.fl) t = P.y > 3 && P.z > LANDMARK.khan.z - 7.9 && Math.abs(P.x - LANDMARK.stair.x) < 1 ? { x: LANDMARK.stair.x, z: LANDMARK.stair.z + 6 } : P.y > 3 ? { x: LANDMARK.stair.x, z: LANDMARK.stair.z - 5.4 } : null; if (t && hyp(t.x - P.x, t.z - P.z) > 4.5) { // μέσα στην πόλη ο δείκτης ακολουθεί τους δρόμους
     let tx = t.x, tz = t.z; if (place === 'town') { const via = [[TC.x + 1.3, 20], [TC.x + 1.3, 11.5]]; if (t.z > 24 && P.z < 19) [tx, tz] = P.z < 10.5 && Math.abs(P.x - via[1][0]) < 12 ? via[1] : via[0]; else if (t.z < 12 && P.z > 21) [tx, tz] = via[0] } draw(Math.atan2(tx - P.x, tz - P.z)) } }
 function labels(txt) { for (const n of targets()) { const d = hyp(n.x - P.x, n.z - P.z); if (d > 13) continue; const [x, y] = scr(n.x, n.r ? 2.75 : 1.2, n.z), m = n.mark && n.mark(); if (m) txt(m, x, y - 18 + Math.sin(time * 3) * 3, '#ffc24a', 36, 1, '700'); if (d < 7) txt(n.name, x, y, '#ece3cf', 17, clamp(7 - d, 0, 1), '500') } }

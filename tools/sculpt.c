@@ -100,7 +100,7 @@ static void haros(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int A=SD(p,AL,AR),E
 }
 #ifdef KHANI
 #include "folkfn.c"
-static void fa(V p){VAR=7;folk(p);}static void ff(V p){VAR=8;folk(p);}
+static void fa(V p){VAR=7;folk(p);}static void ff(V p){VAR=8;folk(p);}static void fp(V p){VAR=9;folk(p);}
 #include "makris.c"
 #endif
 static void (*F)(V);static float ev(V p){D=1e3;F(p);return D;}
