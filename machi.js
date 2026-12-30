@@ -8,22 +8,31 @@ const MOVE7 = {
   hor: { side: 1, arc: 2.15, k: 1, e: [1, 0, 0], p: [[[-.58, 1.32, -.08], [-.85, .1, -.5], -.7, .02], [[-.08, 1.26, .53], [-.05, .0, 1], .05, .10], [[.33, 1.22, .24], [.96, -.05, .15], .75, .08]] },
   ret: { side: -1, arc: 2.15, k: 1, e: [-1, 0, 0], p: [[[.30, 1.28, .22], [.92, .12, -.35], .7, .02], [[-.08, 1.26, .53], [.1, .0, 1], .0, .10], [[-.57, 1.24, .12], [-.97, .0, -.1], -.75, .06]] }, // επιστροφή
   rise: { side: -1, arc: 1.9, k: 1, e: [-.6, .8, 0], p: [[[.26, .86, .26], [.62, -.65, .3], .6, .22], [[-.06, 1.26, .52], [.05, .05, 1], .0, .06], [[-.42, 1.76, .10], [-.45, .85, -.05], -.55, -.12]] },
-  lunge: { arc: .62, k: 1.2, reach: .75, step: 5.6, crit: 10, stun: .35, e: [0, 1, 0], p: [[[-.31, 1.20, -.16], [.08, .03, 1], -.75, .02], [[-.05, 1.35, .56], [.03, -.02, 1], .5, .20], [[-.06, 1.34, .53], [.03, -.04, 1], .45, .18]] },
-  over: { arc: 1.05, k: 1.2, reach: .25, stun: .5, e: [0, -1, 0], snd: () => nz(.14, 240, .9, .4, 90, 'lowpass'), p: [[[-.13, 1.90, -.04], [.0, .35, -1], -.12, -.16], [[-.06, 1.46, .51], [.0, .6, .8], .02, .20], [[-.04, .88, .42], [.0, -.35, .95], .05, .46]] },
-  spin: { arc: PI + .1, k: 1, reach: .1, turn: TAU, e: [1, 0, 0], p: [[[-.56, 1.30, -.04], [-.90, .06, -.35], -.6, .02], [[-.34, 1.24, .42], [-.55, .0, .85], .1, .16], [[.05, 1.20, .50], [.35, -.05, .95], .45, .10]] }
+  // οι δύο βαριές διαγώνιες: μαζεύει όλο το σώμα και σπρώχνει
+  diag: { side: 1, arc: 1.7, reach: .4, step: 5, kb: 17, stun: .42, e: [.75, -.65, 0], p: [[[-.46, 1.82, -.16], [-.35, .60, -.80], -1.0, -.16], [[-.02, 1.36, .54], [.0, .30, 1], .1, .14], [[.36, .78, .20], [.74, -.64, .10], 1.0, .44]] },
+  diagL: { side: -1, arc: 1.7, reach: .4, step: 5, kb: 17, stun: .42, e: [-.75, -.65, 0], p: [[[.26, 1.80, .06], [.60, .60, -.55], 1.0, -.16], [[-.06, 1.36, .54], [.05, .30, 1], -.1, .14], [[-.54, .84, .12], [-.80, -.60, .05], -1.0, .44]] },
+  ctr: { arc: .85, reach: .6, step: 9.5, crit: 15, e: [.4, -.2, 0], p: [[[-.42, 1.12, -.10], [-.35, -.05, .75], -.8, .10], [[-.05, 1.32, .57], [.05, .02, 1], .5, .26], [[.12, 1.28, .52], [.35, .05, .95], .7, .20]] },
+  lunge: { arc: .7, k: 1.2, reach: .75, step: 5.6, crit: 10, stun: .5, e: [0, 1, 0], p: [[[-.31, 1.20, -.16], [.08, .03, 1], -.75, .02], [[-.05, 1.35, .56], [.03, -.02, 1], .5, .20], [[-.06, 1.34, .53], [.03, -.04, 1], .45, .18]] },
+  over: { arc: 1.05, k: 1.2, reach: .3, stun: .62, kb: 7, e: [0, -1, 0], snd: () => nz(.14, 240, .9, .4, 90, 'lowpass'), p: [[[-.13, 1.90, -.04], [.0, .35, -1], -.12, -.16], [[-.06, 1.46, .51], [.0, .6, .8], .02, .20], [[-.04, .88, .42], [.0, -.35, .95], .05, .46]] },
+  spin: { arc: PI + .1, reach: .1, stun: .5, kb: 8, turn: TAU, e: [1, 0, 0], p: [[[-.56, 1.30, -.04], [-.90, .06, -.35], -.6, .02], [[-.34, 1.24, .42], [-.55, .0, .85], .1, .16], [[.05, 1.20, .50], [.35, -.05, .95], .45, .10]] }
 };
-// Σειρές των τριών: κάθε κίνηση αρχίζει από τη μεριά όπου τελείωσε η προηγούμενη, για να κυλούν. side: 1 κόβει δεξιά προς αριστερά, -1 αντίθετα
-const RUN7 = [['kesa', 'ret', 'over'], ['hor', 'kesaL', 'lunge'], ['kesa', 'rise', 'over'], ['hor', 'rise', 'kesa'], ['lunge', 'ret', 'kesa'], ['ret', 'hor', 'kesaL'], ['kesaL', 'kesa', 'ret'], ['rise', 'kesa', 'kesaL']];
-const HIP7 = 1.2; let run7 = RUN7[0], last7 = 0, side7e = 0; // side7e: σε ποια μεριά έμεινε το σπαθί, 1 αριστερά, -1 δεξιά
+/* ---------- τρία κουμπιά: συνεχίζω, αποφεύγω ή διακόπτω ----------
+   Κλικ κλικ κλικ: δύο κοφτές και μια βαριά. Κλικ, παύση, κλικ: διαγώνια που σπρώχνει και κλείνει τη σειρά. Οι βαριές δεσμεύουν ώσπου να τελειώσουν.
+   Η κουμπουριά ανάμεσα δεν μετρά ως παύση: η σειρά συνεχίζει από εκεί που έμεινε. Ο ελιγμός κόβει μόνο τις κοφτές, και κλικ στην έξοδό του είναι αντεπίθεση.
+   P.combo: πόσες κοφτές έγιναν, 0 μόλις κλείσει. P.gap: χρόνος αδράνειας από την τελευταία. PAY: από πόσο και πάνω λογίζεται παύση, OUT: πότε ξεχνιέται η σειρά */
+const PAY = .15, OUT = 1.05, TIM = { light: .83, third: 1.42, diag: 1.52, spin: 1.6, ctr: .80 }, DMG = { light: .85, third: 2.05, diag: 1.95, spin: 1.7, ctr: 1.35 };
+const HIP7 = 1.2; let side7e = 0; // side7e: σε ποια μεριά έμεινε το σπαθί, 1 αριστερά, -1 δεξιά
 // προς ποιον γυρίζει: ο κοντινός, μα με προτίμηση σε όποιον έχει ήδη μπροστά του. Αυτός που διάλεξες με το ποντίκι προηγείται
 function face7(tg) { if (tg && !touch) return angTo(P, tg); let b = null, q = 1e9; for (const e of E) if (e.st !== 'dead') { const d = dist(e, P) - e.r; if (d > TUNE.hero.range + .2) continue; const v = d + Math.abs(adiff(P.a, angTo(P, e))) * .75; if (v < q) { q = v; b = e } } return b ? angTo(P, b) : null }
 function next7() {
-  const fl = time - last7 < 1.1; if (!fl) { P.combo = 0; side7e = 0 } last7 = time; P.combo = (P.combo + 1) % 3;
-  if (P.combo === 1) { const o = run7, L = RUN7.filter(r => r !== o && (!side7e || (MOVE7[r[0]].side || 1) === -side7e)); run7 = pick(L.length ? L : RUN7) } P.move = run7[(P.combo + 2) % 3];
-  // ζωσμένος: ανοιχτές σπαθιές με όλο το σώμα, πότε από τη μια και πότε από την άλλη, και η τρίτη κλείνει με στροφή. Πιάνουν και όσους είναι πίσω
-  let n = 0, bk = 0; for (const e of E) if (e.st !== 'dead' && dist(e, P) - e.r < TUNE.hero.range + .5) { n++; if (Math.abs(adiff(P.a, angTo(P, e))) > 1.35) bk++ } P.wide = n > 1 && bk > 0;
-  if (P.wide) P.move = P.combo === 0 ? 'spin' : side7e === 1 ? pick(['ret', 'kesaL']) : pick(['hor', 'kesa']); const m = MOVE7[P.move]; side7e = m.side || (P.move === 'spin' ? 1 : 0);
-  if (m.step && !P.root) { let d = 9; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.a, angTo(P, e))) < .7) d = Math.min(d, dist(e, P) - e.r - P.r); P.push = clamp(d - .35, 0, .95) * (m.step / 5.6) } else P.push = 0;
+  const fresh = time - (P.fresh || -9) < .45, cone = E.some(e => e.st !== 'dead' && dist(e, P) < 5 && Math.abs(adiff(P.da || 0, angTo(P, e))) < .75), ctr = time < (P.ctr || 0) && (cone || fresh); P.ctr = 0; if (P.gap > OUT) { P.combo = 0; side7e = 0 }
+  let n = 0, bk = 0; const act8 = P.combo; if (ctr) { let b = null, q = 5; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.da, angTo(P, e))) < .75) { const d = dist(e, P); if (d < q) { q = d; b = e } } P.a = b ? angTo(P, b) : P.da }
+  for (const e of E) if (e.st !== 'dead' && dist(e, P) - e.r < TUNE.hero.range + .5) { n++; if (Math.abs(adiff(P.a, angTo(P, e))) > 1.35) bk++ } P.wide = !ctr && n > 1 && bk > 0; let kind = 'light';
+  if (ctr) { kind = 'ctr'; P.combo = 1 } else if (!act8) P.combo = 1; else if (act8 === 1 && P.gap > PAY && !P.shot7) { kind = 'diag'; P.combo = 0 } else if (act8 === 1) P.combo = 2; else { kind = P.wide ? 'spin' : 'third'; P.combo = 0 }
+  // κάθε σπαθιά αρχίζει από τη μεριά όπου έμεινε το σπαθί. Ζωσμένος, ανοίγουν με όλο το σώμα και πιάνουν και όσους είναι πίσω
+  const L = side7e === 1; P.move = kind === 'ctr' ? 'ctr' : kind === 'spin' ? 'spin' : kind === 'diag' ? (L ? 'diagL' : 'diag') : kind === 'third' ? pick(['over', 'over', 'lunge']) : P.wide ? pick(L ? ['ret', 'kesaL'] : ['hor', 'kesa']) : pick(L ? ['ret', 'kesaL', 'rise'] : ['hor', 'kesa', 'hor']);
+  P.hvy = kind === 'third' || kind === 'diag' || kind === 'spin' ? 1 : 0; P.kd = DMG[kind]; P.tk7 = TIM[kind] * (P.wide && !P.hvy ? 1.08 : 1); P.gap = 0; P.cue7 = P.shot7 = 0; const m = MOVE7[P.move]; side7e = m.side || (P.move === 'spin' ? 1 : 0);
+  if (!P.root) { let d = 9; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.a, angTo(P, e))) < .7) d = Math.min(d, dist(e, P) - e.r - P.r); P.push = d > 8 ? 0 : clamp(d - (m.step ? .35 : .95), 0, m.step > 9 ? 1.9 : 1.05) } else P.push = 0;
   for (const k in QP7) QS7[k].copy(QP7[k]); P.tr7 = null; P.s7 = [P.yw7 || 0, P.pt7 || 0, P.hp7 || 0]; dodge7()
 }
 const Z7 = () => new T.Vector3, sv7 = [Z7(), Z7(), Z7(), Z7(), Z7()], sq7 = [new T.Quaternion, new T.Quaternion, new T.Quaternion], sm7 = new T.Matrix4, QN7 = () => ({ aR: new T.Quaternion, eR: new T.Quaternion, blade: new T.Quaternion }), QP7 = QN7(), QS7 = QN7(); let on7 = 0;
@@ -32,20 +41,42 @@ const ea7 = x => x * x * (3 - 2 * x);
 const key7 = (m, u, i) => { const [a, b, c] = m.p.map(q => q[i]), f = (x, y, z) => (1 - u) * (1 - u) * x + 2 * u * (1 - u) * (2 * y - (x + z) / 2) + u * u * z; return a.length ? a.map((_, n) => f(a[n], b[n], c[n])) : f(a, b, c) };
 const hip7 = (m, u) => m.turn ? m.turn * u : P.wide && m.side ? m.side * HIP7 * (2 * u - 1) : 0; // πόσο στρίβει ολόκληρο το σώμα
 function swing7(J, atk, dt) {
-  const m = atk >= 0 && MOVE7[P.move]; if (P.va === undefined || P.dash > 0) P.va = P.a; P.va += adiff(P.va, P.a) * (1 - Math.exp(-dt * (m ? 15 : 22)));
+  const m = atk >= 0 && MOVE7[P.move]; if (P.va === undefined) P.va = P.a; P.va += adiff(P.va, P.a) * (1 - Math.exp(-dt * (m ? 15 : 22)));
   if (!m && on7 < .01) { on7 = 0; P.yw7 = P.pt7 = P.hp7 = P.lg7 = 0; hero.g.rotation.y = P.va; for (const k in QP7) QP7[k].copy(J[k].quaternion); return }
-  const B0 = m && m.turn ? .18 : .24, B1 = m && m.turn ? .88 : P.wide ? .80 : .68; let lg = 0;
+  const B0 = m && m.turn ? .26 : P.hvy ? .38 : .24, B1 = m && m.turn ? .90 : P.wide ? .80 : P.hvy ? .74 : .70; let lg = 0;
   if (m) { // σήκωμα από εκεί όπου έμεινε, κόψιμο, και μια μικρή συνέχεια στο τέλος
     const b = ea7(clamp(atk / B0, 0, 1)), t7 = clamp((atk - B0) / (B1 - B0), 0, 1), w = t7 * .25 + ea7(1 - (1 - t7) ** 1.35) * .75, h = key7(m, w, 0), d = key7(m, w, 1), s = P.s7 || [0, 0, 0]; on7 = 1;
-    const h0 = adiff(0, s[2]); P.yw7 = lerp(s[0], key7(m, w, 2), b); P.pt7 = lerp(s[1], key7(m, w, 3), b); P.hp7 = atk < B0 ? lerp(h0, hip7(m, 0), b) : hip7(m, w); if (atk >= B0) { if (!P.tr7) P.tr7 = trail7(P.move, P.combo === 0); P.tr7.h = w; P.tr7.on = 1 }
+    const h0 = adiff(0, s[2]); P.yw7 = lerp(s[0], key7(m, w, 2), b); P.pt7 = lerp(s[1], key7(m, w, 3), b); P.hp7 = atk < B0 ? lerp(h0, hip7(m, 0), b) : hip7(m, w); if (atk >= B0) { if (!P.tr7) P.tr7 = trail7(P.move, !!P.hvy); P.tr7.h = w; P.tr7.on = 1 }
     J.body.rotation.set(P.pt7, P.yw7, 0); J.head.rotation.y = -P.yw7 * .7 - (m.turn ? 0 : clamp(P.hp7 * .5, -.6, .6)); hand(J, 'R', h, .15); const Q = sq7[0].copy(J.aR.quaternion).multiply(J.eR.quaternion), y = sv7[0].set(...d).normalize().negate(), x = sv7[1].set(...m.e); x.addScaledVector(y, -x.dot(y)).normalize(); const z = sv7[2].crossVectors(x, y); sq7[1].setFromRotationMatrix(sm7.makeBasis(x, y, z)); J.blade.quaternion.copy(Q.invert().multiply(sq7[1]));
     for (const k in QP7) { QP7[k].copy(QS7[k]).slerp(J[k].quaternion, b); J[k].quaternion.copy(QP7[k]) }
-    J.aL.rotation.set(-.35 + P.yw7 * .5, 0, .55 + Math.abs(P.yw7) * .3); if (P.push && atk > .2 && atk < .56) { const s = P.push * dt / (.36 * TUNE.hero.atk / S.as); P.x += Math.sin(P.a) * s; P.z += Math.cos(P.a) * s; clampPos(P, P.r) }
-    lg = (P.move === 'lunge' ? 1 : P.move === 'over' ? .6 : .4) * (1 - Math.min(1, P.mv * 1.4))
+    J.aL.rotation.set(-.35 + P.yw7 * .5, 0, .55 + Math.abs(P.yw7) * .3); if (P.push && atk > B0 - .06 && atk < B0 + .30) { const s = P.push * dt / (.36 * P.T7); P.x += Math.sin(P.a) * s; P.z += Math.cos(P.a) * s; clampPos(P, P.r) }
+    lg = (P.move === 'lunge' || P.move === 'ctr' ? 1 : P.hvy ? .8 : .4) * (1 - Math.min(1, P.mv * 1.4))
   } else {
     const k = Math.exp(-dt * 11); on7 *= Math.exp(-dt * 9); P.yw7 *= k; P.pt7 *= k; P.hp7 = adiff(0, P.hp7) * k; J.body.rotation.y += P.yw7; J.body.rotation.x += P.pt7; const q = 1 - Math.exp(-dt * 11); for (const n in QP7) { QP7[n].slerp(J[n].quaternion, q); J[n].quaternion.copy(QP7[n]) }
   }
   hero.g.rotation.y = P.va + P.hp7; P.lg7 = lerp(P.lg7 || 0, lg, 1 - Math.exp(-dt * 14)); const L = P.lg7, f = side7e < 0 ? -1 : 1, A = f > 0 ? ['lL', 'lR', 'kL', 'kR'] : ['lR', 'lL', 'kR', 'kL']; J[A[0]].rotation.x = lerp(J[A[0]].rotation.x, -.62, L); J[A[1]].rotation.x = lerp(J[A[1]].rotation.x, .52, L); J[A[2]].rotation.x = lerp(J[A[2]].rotation.x, .75, L); J[A[3]].rotation.x = lerp(J[A[3]].rotation.x, .12, L); hero.g.position.y -= .09 * L
+}
+// ρυθμός της σειράς, γέμισμα της κουμπούρας, και ένα μικρό σημάδι στη λάμα όταν η παύση έχει γίνει αρκετή για τη διαγώνια
+function flow7(dt) {
+  if (P.atk <= 0 && P.shoot <= 0 && P.dash <= 0) P.gap += dt; if (P.combo === 1 && !P.shot7 && !P.cue7 && P.gap > PAY && P.gap < OUT) { P.cue7 = 1; if (E.some(e => e.st !== 'dead' && dist(e, P) < 5)) { const v = sv7[0].set(0, -.6, 0); hero.J.blade.localToWorld(v); spark(v.x, v.y - fxY, v.z, 3, '#ffe6b0', { v: .4, up: .3, g: 0, l: .22, s: .12, k: 2.6 }); tn(1500, 1380, .07, .035, 'triangle') } }
+  if (P.rl7 && P.cd.gun <= 0) { P.rl7 = 0; tn(980, 620, .05, .09, 'square'); nz(.04, 2600, 2, .12, 1400) } else if (P.cd.gun > 0) P.rl7 = 1
+}
+/* ---------- ο ελιγμός: ένα κοντό βήμα με το βάρος του σώματος. Χωρίς λάμψη, μόνο χώμα από τα πόδια ---------- */
+const dust7 = a => { for (let i = 0; i < 5; i++) spark(P.x + rnd(-.15, .15), .06, P.z + rnd(-.15, .15), 1, '#5a4c36', { a: a + rnd(-.5, .5), v: 1.5, up: .7, g: 1, k: .28, s: .24, l: .4 }) };
+function step7(J, dt) {
+  const u = P.dash > 0 ? 1 - P.dash / P.dT : 1, on = P.dash > 0 ? Math.sin(Math.min(1, u * 1.15 + .12) * PI) : 0, k = P.st7 = lerp(P.st7 || 0, on, 1 - Math.exp(-dt * (P.dash > 0 ? 30 : 13))); if (k < .01) return; const q = adiff(P.va, P.da), f = Math.cos(q), r = Math.sin(q); // f: μπροστά, r: αριστερά του
+  hero.g.position.y -= .15 * k; J.hip.rotation.x += .34 * f * k; J.hip.rotation.z -= .30 * r * k; J.body.rotation.x += (.10 + .12 * f) * k; J.head.rotation.x = -.18 * f * k;
+  J.lL.rotation.x += -.80 * f * k; J.lR.rotation.x += .72 * f * k; J.kL.rotation.x += (f > 0 ? .55 : .15) * k; J.kR.rotation.x += (f > 0 ? .25 : .65) * k; J.lL.rotation.z += .50 * r * k; J.lR.rotation.z += .28 * r * k; J.aL.rotation.x += .45 * f * k; J.aL.rotation.z += .30 * k; J.cape.rotation.x += .40 * Math.max(0, f) * k; J.cape.rotation.z -= .22 * r * k
+}
+/* ---------- πώς δέχεται ο εχθρός το χτύπημα ---------- */
+// κουμπουριά την ώρα που ετοιμάζεται: τον κόβει. Οι μεγάλοι κόβονται μία φορά κάθε 8 δευτερόλεπτα
+function break7(e) {
+  if (!['wind', 'aim', 'cast'].includes(e.st)) return; if (e.boss) { if (time < (e.gz7 || 0)) return; e.gz7 = time + 8; clearOwn(e); rest(e, 1.2) } else { const t = (e.hv ? 1.25 : .6) * (e.el ? .6 : 1); e.st = 'stag'; e.tm = e.sg7 = t; e.n7 = 0; clearOwn(e) }
+  e.hv = 0; e.tw7 = 1.2; num(e.x, e.sc * 2.3, e.z, 'Τον έκοψες', '#ffd98a', 19, 1); at(e, () => { tn(2100, 900, .12, .2, 'square'); nz(.12, 1800, 1.4, .3, 500) })
+}
+// τίναγμα στην κοφτή, παραπάτημα στη βαριά, σηκωμένο όπλο με λάμψη πριν από βαρύ χτύπημα
+function react7(e, dt) {
+  if (e.hv && e.hd7 && e.st === 'wind') { e.hd7.m.position.set(e.x, .05, e.z); e.hd7.m.rotation.y = e.a } e.tw7 = Math.max(0, (e.tw7 || 0) - dt * 6); const J = e.J, st = e.st === 'stag' && e.sg7 ? clamp(e.tm / e.sg7, 0, 1) : 0, k = Math.sin(e.tw7 * PI * .5) * .16 + Math.sin(Math.min(1, st * 1.5) * PI * .5) * .30; if (e.boss || k < .005) return; const d = P.a - e.a; e.g.rotateX(-k * Math.max(-1, -Math.cos(d))); e.g.rotateZ(Math.sin(d) * k * .7 + (st ? Math.sin((1 - st) * 9) * .10 : 0)); if (st && J.lL) { e.g.position.y += .02 }
 }
 // ίχνος της λάμας: η επιφάνεια που σάρωσε, φτιαγμένη από την ίδια καμπύλη με την κίνηση
 const TG7 = {}, TM7 = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: new T.Color() } }, vertexShader: 'attribute vec2 q;varying vec2 k;void main(){k=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 k;uniform float t;uniform vec3 c;void main(){float h=t;float a=smoothstep(h+.02,h-.03,k.x)*smoothstep(h-.72,h,k.x);float e=smoothstep(.0,.9,k.y)*(1.-smoothstep(.965,1.,k.y)*.6);float f=.35+1.3*smoothstep(.80,.97,k.y);gl_FragColor=vec4(c*a*e*f,1.);}' }), TP7 = [];
@@ -78,8 +109,11 @@ function tact7(e, dt, d, a, turn, go) {
   return false
 }
 // κάθε αλλαγή κατάστασης: άλλοτε βιάζεται, άλλοτε σε κρατά να περιμένεις
+// βαρύ χτύπημα: πόσο συχνά, πόση προετοιμασία, πόσο δυνατότερο. Κάθε είδος έχει τον δικό του ρυθμό. Διακόπτεται με κουμπουριά ή με βαριά σπαθιά
+const HVY7 = { v: [.34, 1.25, 1.6], h: [.30, 1.30, 1.6], β: [.32, 1.0, 1.7], δ: [.22, .78, 1.5], υ: [1, 0, 1], π: [1, 0, 1] };
 function turn7(e, st0) {
-  const c = TAC7[e.k]; if (!c || e.boss) return; const K = wit7(); if (e.st === 'wind') { if (e.k === 'φ') gunT = time + .75; if ('vhcrβδγ'.includes(e.k) && st0 === 'go') { const f = rnd() < .3 * K ? rnd(1.35, 1.7) : rnd(1 - .16 * K, 1.15); e.tm *= f; e.w0 *= f; e.fk7 = c.fk && rnd() < c.fk * K ? 1 : 0 } }
+  const c = TAC7[e.k], H = HVY7[e.k]; if (e.boss) return; if (st0 === 'wind' && e.hv) e.hv = 0; if (e.st === 'wind' && H && st0 === 'go' && rnd() < H[0]) { e.hv = H[2]; if (H[1]) { e.tm = e.w0 = H[1] * rnd(.92, 1.1); e.n7 = e.fk7 = 0; const R9 = 1.62 * e.sc + .5; e.hd7 = decal(1, e.x, e.z, e.a, R9, R9, e.tm, '#c81e28', { h: 1.0, own: e }); at(e, () => { tn(150, 92, .35, .16, 'sawtooth') }); if (e.J.blade7) { const v = sv7[0].set(0, 0, 0); e.J.blade7.localToWorld(v); spark(v.x, v.y + .5, v.z, 5, '#ffd9b0', { v: .6, up: .4, g: 0, l: .3, s: .14, k: 3 }) } return } }
+  if (!c) return; const K = wit7(); if (e.st === 'wind') { if (e.k === 'φ') gunT = time + .75; if ('vhcrβδγ'.includes(e.k) && st0 === 'go') { const f = rnd() < .3 * K ? rnd(1.35, 1.7) : rnd(1 - .16 * K, 1.15); e.tm *= f; e.w0 *= f; e.fk7 = c.fk && rnd() < c.fk * K ? 1 : 0 } }
   if (e.st === 'go' && (st0 === 'rec' || st0 === 'leap')) { if (c.bk && !(e.age7 > 26) && rnd() < c.bk * K) e.bk7 = rnd(.45, .95); if (c.rp && rnd() < .85 * K) e.rp7 = rnd(.7, 1.3) } if (e.k === 'l' && e.st === 'go' && st0 === 'wind' && rnd() < .8 * K) e.rp7 = rnd(.6, 1.1)
 }
 function dodge7() { for (const e of E) { const c = TAC7[e.k]; if (!c || !c.dg || e.st !== 'go' || e.el || time < (e.dg7 || 0) || dist(e, P) > 2.9) continue; e.dg7 = time + 2.6; if (rnd() < c.dg * wit7()) { const a = angTo(P, e); e.kx += Math.sin(a) * 11; e.kz += Math.cos(a) * 11; e.cd = .12; e.lu7 = .5; e.wt7 = 0; spark(e.x, .1, e.z, 6, '#8a7a5a', { v: 1.6, up: 1, k: .5 }) } } }
