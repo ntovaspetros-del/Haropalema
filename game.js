@@ -137,7 +137,7 @@ function spawn(k, x, z, o = {}) {
 function hurtE(e, d, o = {}) {
   if (e.st === 'dead' || (e.boss && (e.st === 'rise' || e.st === 'sky'))) return; const cr = rnd(100) < S.crit + (o.crit || 0); d = d * rnd(.88, 1.14) * (cr ? 2 : 1); e.hp -= d; e.fl = e.boss ? .35 : 1; num(e.x + rnd(-.3, .3), e.k === 'q' ? 2.4 : e.k === 'r' || e.k === 'γ' || e.k === 'π' ? 1.3 : e.sc * 1.75, e.z, Math.round(d), cr ? '#ffcf4a' : '#fff4df', cr ? 29 : 20);
   const a = o.a === undefined ? angTo(P, e) : o.a, kb = (o.kb || 3.5) * (e.boss ? 0 : e.el ? .35 : 1); e.kx += Math.sin(a) * kb; e.kz += Math.cos(a) * kb; spark(e.x, e.k === 'q' ? 1 : e.k === 'r' ? .4 : e.sc, e.z, cr ? 16 : 8, { r: '#7c1420', q: '#7c1420', h: '#7f97a6', g: '#3a3d55', v: '#7c1420', c: '#8a1220', l: '#2fae86', x: '#8fd6ea', s: '#ffb08a', d: '#4f8a68', υ: '#3a2a1c' }[e.k] || '#7c1420', { a, v: 5, k: 1.7, s: .15 });
-  at(e, cr ? sfx.crit : sfx.hit); if (!calm) { slow = Math.max(slow, cr ? .07 : .035); shake = Math.max(shake, cr ? .22 : .1) } if (!e.boss && !e.el && e.st !== 'rise' && (o.stun || (time > (e.po || 0) && (cr || (e.st !== 'wind' && rnd() < .45 - .05 * hardK()))))) { e.po = time + .8 * hardK(); e.st = 'stag'; e.tm = o.stun || .28; clearOwn(e) }
+  at(e, cr ? sfx.crit : sfx.hit); if (!calm) { slow = Math.max(slow, cr ? .045 : .018); shake = Math.max(shake, cr ? .22 : .1) } if (!e.boss && !e.el && e.st !== 'rise' && (o.stun || (time > (e.po || 0) && (cr || (e.st !== 'wind' && rnd() < .45 - .05 * hardK()))))) { e.po = time + .8 * hardK(); e.st = 'stag'; e.tm = o.stun || .28; clearOwn(e) }
   if (o.melee) { P.hp = Math.min(S.hp, P.hp + S.loh) } if (e.boss && e.hp > 0) { const q = Math.ceil(e.hp / e.max * 6); if (q < (e.fq || 6)) { e.fq = q; fysAdd(2) } } if (e.hp <= 0) kill(e, a)
 }
 const clearOwn = e => { for (const d of decals) if (d.own === e) d.t = d.life };
@@ -243,32 +243,31 @@ let poorT = 0; const poor = (t = 'Όχι ακόμα') => { if (time - poorT > .8
 const CA = Math.atan2(9, 13); // κλίση κάμερας: πλήκτρα κίνησης ως προς την οθόνη
 function moveKeys() { let x = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0), y = (key.KeyS || key.ArrowDown ? 1 : 0) - (key.KeyW || key.ArrowUp ? 1 : 0); if (stick.on) { x = stick.x; y = stick.y } const l = hyp(x, y); if (l < .15) return null; x /= Math.max(1, l); y /= Math.max(1, l); return [x * Math.cos(CA) + y * Math.sin(CA), y * Math.cos(CA) - x * Math.sin(CA)] }
 function strike() { // το είδος της σπαθιάς διαλέγεται στο next7 (machi.js)
-  if (!MOVE7[P.move]) P.move = 'kesa'; const t = TUNE.hero, m = MOVE7[P.move], heavy = P.combo === 0, R = t.range + (m.reach || 0); P.swing *= -1; if (P.move === 'spin') decal(0, P.x, P.z, P.a + PI, R + .45, R + .45, .32, '#ffd9a0', { h: PI, d: P.swing, y: 1.15 }); else trail7(P.move, heavy); sfx.swing(); if (m.snd) m.snd();
-  for (const e of [...E]) { if (e.st === 'dead') continue; const d = dist(e, P) - e.r; if (d < R && (d < .25 || Math.abs(adiff(P.a, angTo(P, e))) < m.arc)) hurtE(e, S.dmg * m.k * (heavy ? 1.5 : 1), { melee: 1, kb: heavy ? 8 : 3.5, crit: m.crit, stun: heavy && m.stun }) }
+  if (!MOVE7[P.move]) P.move = 'kesa'; const t = TUNE.hero, m = MOVE7[P.move], heavy = P.combo === 0, R = t.range + (m.reach || 0), arc = P.wide ? PI + .1 : m.arc; sfx.swing(); if (m.snd) m.snd();
+  for (const e of [...E]) { if (e.st === 'dead') continue; const d = dist(e, P) - e.r; if (d < R && (d < .25 || Math.abs(adiff(P.a, angTo(P, e))) < arc)) hurtE(e, S.dmg * m.k * (heavy ? 1.5 : 1), { melee: 1, kb: heavy ? 8 : 3.5, crit: m.crit, stun: heavy && m.stun }) }
   kegKick(R); if (heavy && has('wave')) shot({ x: P.x, z: P.z, y: .7, a: P.a, v: 14, s: .5, c: '#ff7a28', k: 2.4, life: .75, d: S.dmg * 1.3, kb: 5, trail: '#ff7a28' })
 }
 function player(dt) {
   for (const k in P.cd) P.cd[k] = Math.max(0, P.cd[k] - dt * (has('pena') ? 1.1 : 1)); P.inv -= dt; P.shoot = Math.max(0, P.shoot - dt); const J = hero.J; let mv = 0;
   if (P.dead) { P.dead += dt; hero.g.rotation.x = -Math.min(1.5, P.dead * 3); hero.g.position.y = .1; return }
-  aim(); const mk = moveKeys(), T0 = TUNE.hero.atk / S.as; let want = false;
+  aim(); const mk = moveKeys(), T0 = TUNE.hero.atk / S.as; P.T7 = P.T7 || T0; let want = false;
   if (P.dash > 0) { P.dash -= dt; const v = TUNE.dash.dist / .24; for (let i = 0; i < 3; i++) { P.x += Math.sin(P.da) * v * dt / 3; P.z += Math.cos(P.da) * v * dt / 3; clampPos(P, P.r) } spark(P.x, 1, P.z, 3, '#cfe0dc', { w: .4, v: .5, up: .6, g: 0, k: .7, s: .3, l: .4 }); for (const e of [...E]) if (!P.dh.has(e) && e.st !== 'dead' && dist(e, P) < e.r + 1.1) { P.dh.add(e); hurtE(e, S.dmg * TUNE.dash.mult, { kb: 7, stun: .45, melee: 1 }) } if (has('trail') && rnd() < .7) zones.push({ x: P.x, z: P.z, r: 1.3, t: 2.4, d: S.dmg * .5, k: 0 }) }
   else {
-    if (P.atk > 0) { P.atk -= dt; if (!P.struck && P.atk < T0 * .68) { P.struck = 1; strike() } }
+    if (P.atk > 0) { P.atk -= dt; if (!P.struck && P.atk < P.T7 * .58) { P.struck = 1; strike() } }
     if (P.buf && time < P.buf.t && ready7(P.buf.k)) { const k = P.buf.k; P.buf = null; cast[k](); if (P.dash > 0) return player(0) } const press = (touch ? hitHold : mouse.down) || time < (P.tap || 0), tg = P.lock && P.lock.st !== 'dead' ? P.lock : mouse.tgt; let ma = null, sp = 1; let nr = null, nd = TUNE.hero.range * .92; for (const e of E) if (e.st !== 'dead') { const d = dist(e, P) - e.r; if (d < nd) { nd = d; nr = e } }
     if (mk) { ma = Math.atan2(mk[0], mk[1]); sp = Math.min(1, hyp(mk[0], mk[1])) }
     if (press) { if (!P.lock && mouse.tgt && !P.moving) P.lock = mouse.tgt; if (P.lock && P.lock.st === 'dead') { P.lock = null; if (!touch && !mk && mouse.tgt) P.lock = mouse.tgt }
       if (touch && !mk && tg && dist(P, tg) - tg.r > TUNE.hero.range * .75 && dist(P, tg) < 7) ma = angTo(P, tg); /* στο κινητό πλησιάζει μόνος του */ else if (key.ShiftLeft || mk || touch) want = true; else if (P.lock) { if (dist(P, P.lock) - P.lock.r < TUNE.hero.range * .75) want = true; else ma = angTo(P, P.lock) } else if (nr && hyp(mouse.wx - P.x, mouse.wz - P.z) < 4) want = true; else { P.moving = 1; if (hyp(mouse.wx - P.x, mouse.wz - P.z) > .35) ma = Math.atan2(mouse.wx - P.x, mouse.wz - P.z); else sp = 0 } } else { P.lock = null; P.moving = 0 }
-    if (want && P.atk <= 0 && P.shoot < .15) { P.a = tg ? angTo(P, tg) : nr ? angTo(P, nr) : touch && mk ? ma : Math.atan2(mouse.wx - P.x, mouse.wz - P.z); P.atk = T0; P.struck = 0; next7() }
+    if (want && P.atk <= 0 && P.shoot < .15) { const fc = face7(tg); P.a = fc !== null ? fc : tg ? angTo(P, tg) : nr ? angTo(P, nr) : touch && mk ? ma : Math.atan2(mouse.wx - P.x, mouse.wz - P.z); P.struck = 0; next7(); P.T7 = P.atk = T0 * (MOVE7[P.move].turn ? 1.35 : P.wide ? 1.1 : 1) }
     if (ma !== null && P.shoot < .2) { const s = P.root > 0 ? 0 : S.ms * marsh() * sp * (P.atk > 0 ? .38 : 1); P.x += Math.sin(ma) * s * dt; P.z += Math.cos(ma) * s * dt; mv = s / S.ms; if (P.atk <= 0) P.a += adiff(P.a, ma) * Math.min(1, dt * 14) }
     if (mouse.right && !touch) cast.gun();
   }
   clampPos(P, P.r); if (boss && boss.st !== 'dead' && boss.st !== 'rush' && boss.st !== 'sky') { const d = dist(P, boss), R = boss.r + P.r; if (d < R && d > .01) { P.x = boss.x + (P.x - boss.x) / d * R; P.z = boss.z + (P.z - boss.z) / d * R } }
   // στάση
-  P.mv = lerp(P.mv || 0, P.dash > 0 ? 1.4 : mv, Math.min(1, dt * 12)); P.walk += dt * 11.5 * P.mv; const w = Math.sin(P.walk) * P.mv, br = Math.sin(time * 2) * .02; let sw = 0, atk = P.atk > 0 ? 1 - P.atk / T0 : -1;
+  P.mv = lerp(P.mv || 0, P.dash > 0 ? 1.4 : mv, Math.min(1, dt * 12)); P.walk += dt * 11.5 * P.mv; const w = Math.sin(P.walk) * P.mv, br = Math.sin(time * 2) * .02; let sw = 0, atk = P.atk > 0 ? 1 - P.atk / P.T7 : -1;
   hero.g.position.set(P.x, P.y + Math.abs(Math.cos(P.walk)) * .06 * P.mv, P.z); hero.g.rotation.set(0, P.a, 0); J.lL.rotation.x = w * .85; J.lR.rotation.x = -w * .85; J.hip.rotation.x = P.mv * .1 + (P.dash > 0 ? .4 : 0); J.body.scale.y = 1 + br;
-  if (atk >= 0 && P.move === 'spin') { const s = P.struck ? P.swing : -P.swing, u = clamp((atk - .32) / .48, 0, 1), sp = u * (2 - u), wind = atk < .32 ? atk / .32 : 1 - sp, out = Math.sin(Math.min(1, u * 1.1) * PI); hero.g.rotation.y = P.a + s * TAU * sp; J.body.rotation.set(.12 + out * .1, -s * wind * .8, 0); J.aR.rotation.set(-1.45, 0, -.15 - s * wind * .7 - out * .55); J.blade.rotation.set(-.35 + out * .2, 0, 0); J.aL.rotation.set(.3, 0, .5 + out * .75); J.head.rotation.y = s * wind * .5; J.lL.rotation.x += out * .35; J.lR.rotation.x -= out * .35 }
-  else { J.body.rotation.set(0, w * .1, 0); J.aR.rotation.set(-.25 - w * .6, 0, -.16); J.blade.rotation.set(-1.35, 0, 0); J.aL.rotation.set(w * .6, 0, .16); J.head.rotation.y = 0 }
-  J.pistol.visible = P.shoot > 0; if (P.shoot > 0) { J.aL.rotation.set(-1.5 - Math.max(0, P.shoot - .2) * 2.5, 0, 0); J.pistol.rotation.x = PI / 2 } J.cape.rotation.x = .1 + P.mv * .42 + Math.sin(time * 3) * .04 + (P.dash > 0 ? .5 : 0); J.cape.rotation.z = Math.sin(P.walk * .5) * .06 * P.mv; flex(hero, time); if (P.shoot > 0) J.eL.rotation.x = -.05; if (atk >= 0 && P.move === 'spin') J.eR.rotation.x = -.12; swing7(J, P.move === 'spin' ? -1 : atk, dt)
+  { J.body.rotation.set(0, w * .1, 0); J.aR.rotation.set(-.25 - w * .6, 0, -.16); J.blade.rotation.set(-1.35, 0, 0); J.aL.rotation.set(w * .6, 0, .16); J.head.rotation.y = 0 }
+  J.pistol.visible = P.shoot > 0; if (P.shoot > 0) { J.aL.rotation.set(-1.5 - Math.max(0, P.shoot - .2) * 2.5, 0, 0); J.pistol.rotation.x = PI / 2 } J.cape.rotation.x = .1 + P.mv * .42 + Math.sin(time * 3) * .04 + (P.dash > 0 ? .5 : 0); J.cape.rotation.z = Math.sin(P.walk * .5) * .06 * P.mv; flex(hero, time); if (P.shoot > 0) J.eL.rotation.x = -.05; swing7(J, atk, dt)
 }
 
 /* ---------- ροή παιχνιδιού ---------- */

@@ -3,44 +3,59 @@
 // Κάθε κίνηση: τρεις στάσεις [χέρι, κατεύθυνση λάμας, στροφή κορμού, κλίση κορμού]. +x αριστερά του, +z μπροστά. e: προς τα πού κόβει η λάμα.
 // arc: μισό άνοιγμα σε ακτίνια. k: ζημιά. reach: πόσο μακρύτερα φτάνει. step: πόσο προχωρά. stun: ζαλίζει όταν κλείνει τη σειρά
 const MOVE7 = {
-  kesa: { arc: 1.8, k: 1, e: [.7, -.7, 0], p: [[[-.40, 1.74, -.02], [-.4, .75, -.55], -.6, -.05], [[-.04, 1.34, .52], [.0, .25, 1], .05, .12], [[.33, .92, .28], [.78, -.5, .35], .65, .24]] }, // διαγώνια, από δεξιά ψηλά
-  kesaL: { arc: 1.8, k: 1, e: [-.7, -.7, 0], p: [[[.20, 1.74, .16], [.65, .7, -.3], .6, -.05], [[-.06, 1.34, .52], [.05, .25, 1], .0, .12], [[-.52, .98, .18], [-.8, -.5, .3], -.65, .24]] }, // η ίδια από αριστερά
-  hor: { arc: 1.9, k: 1, e: [1, 0, 0], p: [[[-.58, 1.32, -.08], [-.85, .1, -.5], -.7, .02], [[-.08, 1.26, .53], [-.05, .0, 1], .05, .10], [[.33, 1.22, .24], [.96, -.05, .15], .75, .08]] },
-  ret: { arc: 1.9, k: 1, e: [-1, 0, 0], p: [[[.30, 1.28, .22], [.92, .12, -.35], .7, .02], [[-.08, 1.26, .53], [.1, .0, 1], .0, .10], [[-.57, 1.24, .12], [-.97, .0, -.1], -.75, .06]] }, // επιστροφή
-  rise: { arc: 1.6, k: 1, e: [-.6, .8, 0], p: [[[.26, .86, .26], [.62, -.65, .3], .6, .22], [[-.06, 1.26, .52], [.05, .05, 1], .0, .06], [[-.42, 1.76, .10], [-.45, .85, -.05], -.55, -.12]] },
+  kesa: { side: 1, arc: 2.05, k: 1, e: [.7, -.7, 0], p: [[[-.40, 1.74, -.02], [-.4, .75, -.55], -.6, -.05], [[-.04, 1.34, .52], [.0, .25, 1], .05, .12], [[.33, .92, .28], [.78, -.5, .35], .65, .24]] }, // διαγώνια, από δεξιά ψηλά
+  kesaL: { side: -1, arc: 2.05, k: 1, e: [-.7, -.7, 0], p: [[[.20, 1.74, .16], [.65, .7, -.3], .6, -.05], [[-.06, 1.34, .52], [.05, .25, 1], .0, .12], [[-.52, .98, .18], [-.8, -.5, .3], -.65, .24]] }, // η ίδια από αριστερά
+  hor: { side: 1, arc: 2.15, k: 1, e: [1, 0, 0], p: [[[-.58, 1.32, -.08], [-.85, .1, -.5], -.7, .02], [[-.08, 1.26, .53], [-.05, .0, 1], .05, .10], [[.33, 1.22, .24], [.96, -.05, .15], .75, .08]] },
+  ret: { side: -1, arc: 2.15, k: 1, e: [-1, 0, 0], p: [[[.30, 1.28, .22], [.92, .12, -.35], .7, .02], [[-.08, 1.26, .53], [.1, .0, 1], .0, .10], [[-.57, 1.24, .12], [-.97, .0, -.1], -.75, .06]] }, // επιστροφή
+  rise: { side: -1, arc: 1.9, k: 1, e: [-.6, .8, 0], p: [[[.26, .86, .26], [.62, -.65, .3], .6, .22], [[-.06, 1.26, .52], [.05, .05, 1], .0, .06], [[-.42, 1.76, .10], [-.45, .85, -.05], -.55, -.12]] },
   lunge: { arc: .62, k: 1.2, reach: .75, step: 5.6, crit: 10, stun: .35, e: [0, 1, 0], p: [[[-.31, 1.20, -.16], [.08, .03, 1], -.75, .02], [[-.05, 1.35, .56], [.03, -.02, 1], .5, .20], [[-.06, 1.34, .53], [.03, -.04, 1], .45, .18]] },
   over: { arc: 1.05, k: 1.2, reach: .25, stun: .5, e: [0, -1, 0], snd: () => nz(.14, 240, .9, .4, 90, 'lowpass'), p: [[[-.13, 1.90, -.04], [.0, .35, -1], -.12, -.16], [[-.06, 1.46, .51], [.0, .6, .8], .02, .20], [[-.04, .88, .42], [.0, -.35, .95], .05, .46]] },
-  spin: { arc: PI, k: 1, reach: .1 }
+  spin: { arc: PI + .1, k: 1, reach: .1, turn: TAU, e: [1, 0, 0], p: [[[-.56, 1.30, -.04], [-.90, .06, -.35], -.6, .02], [[-.34, 1.24, .42], [-.55, .0, .85], .1, .16], [[.05, 1.20, .50], [.35, -.05, .95], .45, .10]] }
 };
-// Σειρές των τριών. Η τρίτη κλείνει με δικό της τρόπο. Όταν σε έχουν ζώσει, κλείνει με στροφή
-const RUN7 = [['kesa', 'ret', 'over'], ['hor', 'kesaL', 'lunge'], ['kesa', 'rise', 'over'], ['ret', 'hor', 'kesaL'], ['lunge', 'ret', 'kesa'], ['kesaL', 'kesa', 'lunge'], ['rise', 'kesa', 'over']];
-let run7 = RUN7[0], spinT = 0, last7 = 0;
+// Σειρές των τριών: κάθε κίνηση αρχίζει από τη μεριά όπου τελείωσε η προηγούμενη, για να κυλούν. side: 1 κόβει δεξιά προς αριστερά, -1 αντίθετα
+const RUN7 = [['kesa', 'ret', 'over'], ['hor', 'kesaL', 'lunge'], ['kesa', 'rise', 'over'], ['hor', 'rise', 'kesa'], ['lunge', 'ret', 'kesa'], ['ret', 'hor', 'kesaL'], ['kesaL', 'kesa', 'ret'], ['rise', 'kesa', 'kesaL']];
+const HIP7 = 1.2; let run7 = RUN7[0], last7 = 0, side7e = 0; // side7e: σε ποια μεριά έμεινε το σπαθί, 1 αριστερά, -1 δεξιά
+// προς ποιον γυρίζει: ο κοντινός, μα με προτίμηση σε όποιον έχει ήδη μπροστά του. Αυτός που διάλεξες με το ποντίκι προηγείται
+function face7(tg) { if (tg && !touch) return angTo(P, tg); let b = null, q = 1e9; for (const e of E) if (e.st !== 'dead') { const d = dist(e, P) - e.r; if (d > TUNE.hero.range + .2) continue; const v = d + Math.abs(adiff(P.a, angTo(P, e))) * .75; if (v < q) { q = v; b = e } } return b ? angTo(P, b) : null }
 function next7() {
-  if (time - last7 > 1.3) P.combo = 0; last7 = time; P.combo = (P.combo + 1) % 3; if (P.combo === 1) { const o = run7; do run7 = pick(RUN7); while (run7 === o) } P.move = run7[(P.combo + 2) % 3];
-  if (P.combo === 0 && time > spinT) { let n = 0, bk = 0; for (const e of E) if (e.st !== 'dead' && dist(e, P) - e.r < TUNE.hero.range + .3) { n++; if (Math.abs(adiff(P.a, angTo(P, e))) > 1.7) bk++ } if (n > 2 && bk) { P.move = 'spin'; spinT = time + 5 } }
-  const m = MOVE7[P.move]; if (m.step && !P.root) { let d = 9; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.a, angTo(P, e))) < .7) d = Math.min(d, dist(e, P) - e.r - P.r); P.push = clamp(d - .35, 0, .95) * (m.step / 5.6) } else P.push = 0; dodge7()
+  const fl = time - last7 < 1.1; if (!fl) { P.combo = 0; side7e = 0 } last7 = time; P.combo = (P.combo + 1) % 3;
+  if (P.combo === 1) { const o = run7, L = RUN7.filter(r => r !== o && (!side7e || (MOVE7[r[0]].side || 1) === -side7e)); run7 = pick(L.length ? L : RUN7) } P.move = run7[(P.combo + 2) % 3];
+  // ζωσμένος: ανοιχτές σπαθιές με όλο το σώμα, πότε από τη μια και πότε από την άλλη, και η τρίτη κλείνει με στροφή. Πιάνουν και όσους είναι πίσω
+  let n = 0, bk = 0; for (const e of E) if (e.st !== 'dead' && dist(e, P) - e.r < TUNE.hero.range + .5) { n++; if (Math.abs(adiff(P.a, angTo(P, e))) > 1.35) bk++ } P.wide = n > 1 && bk > 0;
+  if (P.wide) P.move = P.combo === 0 ? 'spin' : side7e === 1 ? pick(['ret', 'kesaL']) : pick(['hor', 'kesa']); const m = MOVE7[P.move]; side7e = m.side || (P.move === 'spin' ? 1 : 0);
+  if (m.step && !P.root) { let d = 9; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.a, angTo(P, e))) < .7) d = Math.min(d, dist(e, P) - e.r - P.r); P.push = clamp(d - .35, 0, .95) * (m.step / 5.6) } else P.push = 0;
+  for (const k in QP7) QS7[k].copy(QP7[k]); P.tr7 = null; P.s7 = [P.yw7 || 0, P.pt7 || 0, P.hp7 || 0]; dodge7()
 }
-const Z7 = () => new T.Vector3, sv7 = [Z7(), Z7(), Z7(), Z7(), Z7()], sq7 = [new T.Quaternion, new T.Quaternion, new T.Quaternion], sm7 = new T.Matrix4, QP7 = { aR: new T.Quaternion, eR: new T.Quaternion, blade: new T.Quaternion }; let on7 = 0;
+const Z7 = () => new T.Vector3, sv7 = [Z7(), Z7(), Z7(), Z7(), Z7()], sq7 = [new T.Quaternion, new T.Quaternion, new T.Quaternion], sm7 = new T.Matrix4, QN7 = () => ({ aR: new T.Quaternion, eR: new T.Quaternion, blade: new T.Quaternion }), QP7 = QN7(), QS7 = QN7(); let on7 = 0;
+const ea7 = x => x * x * (3 - 2 * x);
 // στάση στη στιγμή u: 0 σηκωμένο, .5 τη στιγμή που βρίσκει, 1 τέλος
 const key7 = (m, u, i) => { const [a, b, c] = m.p.map(q => q[i]), f = (x, y, z) => (1 - u) * (1 - u) * x + 2 * u * (1 - u) * (2 * y - (x + z) / 2) + u * u * z; return a.length ? a.map((_, n) => f(a[n], b[n], c[n])) : f(a, b, c) };
+const hip7 = (m, u) => m.turn ? m.turn * u : P.wide && m.side ? m.side * HIP7 * (2 * u - 1) : 0; // πόσο στρίβει ολόκληρο το σώμα
 function swing7(J, atk, dt) {
-  const m = atk >= 0 && MOVE7[P.move]; if (!m && on7 < .01) { on7 = 0; for (const k in QP7) QP7[k].copy(J[k].quaternion); return }
-  if (m) {
-    const u = atk < .2 ? 0 : clamp((atk - .2) / .34, 0, 1), w = atk < .2 ? 0 : u * u * (3 - 2 * u), h = key7(m, w, 0), d = key7(m, w, 1), yw = key7(m, w, 2), pt = key7(m, w, 3); on7 = 1; P.yw7 = lerp(P.yw7 || 0, yw, 1 - Math.exp(-dt * 34)); P.pt7 = lerp(P.pt7 || 0, pt, 1 - Math.exp(-dt * 30));
-    J.body.rotation.set(P.pt7, P.yw7, 0); J.head.rotation.y = -P.yw7 * .7; hand(J, 'R', h, .15); const Q = sq7[0].copy(J.aR.quaternion).multiply(J.eR.quaternion), y = sv7[0].set(...d).normalize().negate(), x = sv7[1].set(...m.e); x.addScaledVector(y, -x.dot(y)).normalize(); const z = sv7[2].crossVectors(x, y); sq7[1].setFromRotationMatrix(sm7.makeBasis(x, y, z)); J.blade.quaternion.copy(Q.invert().multiply(sq7[1]));
-    J.aL.rotation.set(-.35 + P.yw7 * .5, 0, .55 + Math.abs(P.yw7) * .3); if (P.push && atk > .18 && atk < .5) { const s = P.push * dt / (.32 * TUNE.hero.atk / S.as); P.x += Math.sin(P.a) * s; P.z += Math.cos(P.a) * s; clampPos(P, P.r) }
-    const L = (P.move === 'lunge' ? 1 : P.move === 'over' ? .55 : .35) * Math.sin(clamp(atk * 1.25, 0, 1) * PI) * (1 - Math.min(1, P.mv * 1.4)); J.lL.rotation.x = lerp(J.lL.rotation.x, -.62, L); J.lR.rotation.x = lerp(J.lR.rotation.x, .52, L); J.kL.rotation.x = lerp(J.kL.rotation.x, .75, L); J.kR.rotation.x = lerp(J.kR.rotation.x, .12, L); hero.g.position.y -= .09 * L
-  } else { on7 *= Math.exp(-dt * 9); P.yw7 = (P.yw7 || 0) * Math.exp(-dt * 12); P.pt7 = (P.pt7 || 0) * Math.exp(-dt * 12); J.body.rotation.y += P.yw7; J.body.rotation.x += P.pt7 }
-  const k = 1 - Math.exp(-dt * (m ? 42 : 13)); for (const n in QP7) { QP7[n].slerp(J[n].quaternion, k); J[n].quaternion.copy(QP7[n]) }
+  const m = atk >= 0 && MOVE7[P.move]; if (P.va === undefined || P.dash > 0) P.va = P.a; P.va += adiff(P.va, P.a) * (1 - Math.exp(-dt * (m ? 15 : 22)));
+  if (!m && on7 < .01) { on7 = 0; P.yw7 = P.pt7 = P.hp7 = P.lg7 = 0; hero.g.rotation.y = P.va; for (const k in QP7) QP7[k].copy(J[k].quaternion); return }
+  const B0 = m && m.turn ? .18 : .24, B1 = m && m.turn ? .88 : P.wide ? .80 : .68; let lg = 0;
+  if (m) { // σήκωμα από εκεί όπου έμεινε, κόψιμο, και μια μικρή συνέχεια στο τέλος
+    const b = ea7(clamp(atk / B0, 0, 1)), t7 = clamp((atk - B0) / (B1 - B0), 0, 1), w = t7 * .25 + ea7(1 - (1 - t7) ** 1.35) * .75, h = key7(m, w, 0), d = key7(m, w, 1), s = P.s7 || [0, 0, 0]; on7 = 1;
+    const h0 = adiff(0, s[2]); P.yw7 = lerp(s[0], key7(m, w, 2), b); P.pt7 = lerp(s[1], key7(m, w, 3), b); P.hp7 = atk < B0 ? lerp(h0, hip7(m, 0), b) : hip7(m, w); if (atk >= B0) { if (!P.tr7) P.tr7 = trail7(P.move, P.combo === 0); P.tr7.h = w; P.tr7.on = 1 }
+    J.body.rotation.set(P.pt7, P.yw7, 0); J.head.rotation.y = -P.yw7 * .7 - (m.turn ? 0 : clamp(P.hp7 * .5, -.6, .6)); hand(J, 'R', h, .15); const Q = sq7[0].copy(J.aR.quaternion).multiply(J.eR.quaternion), y = sv7[0].set(...d).normalize().negate(), x = sv7[1].set(...m.e); x.addScaledVector(y, -x.dot(y)).normalize(); const z = sv7[2].crossVectors(x, y); sq7[1].setFromRotationMatrix(sm7.makeBasis(x, y, z)); J.blade.quaternion.copy(Q.invert().multiply(sq7[1]));
+    for (const k in QP7) { QP7[k].copy(QS7[k]).slerp(J[k].quaternion, b); J[k].quaternion.copy(QP7[k]) }
+    J.aL.rotation.set(-.35 + P.yw7 * .5, 0, .55 + Math.abs(P.yw7) * .3); if (P.push && atk > .2 && atk < .56) { const s = P.push * dt / (.36 * TUNE.hero.atk / S.as); P.x += Math.sin(P.a) * s; P.z += Math.cos(P.a) * s; clampPos(P, P.r) }
+    lg = (P.move === 'lunge' ? 1 : P.move === 'over' ? .6 : .4) * (1 - Math.min(1, P.mv * 1.4))
+  } else {
+    const k = Math.exp(-dt * 11); on7 *= Math.exp(-dt * 9); P.yw7 *= k; P.pt7 *= k; P.hp7 = adiff(0, P.hp7) * k; J.body.rotation.y += P.yw7; J.body.rotation.x += P.pt7; const q = 1 - Math.exp(-dt * 11); for (const n in QP7) { QP7[n].slerp(J[n].quaternion, q); J[n].quaternion.copy(QP7[n]) }
+  }
+  hero.g.rotation.y = P.va + P.hp7; P.lg7 = lerp(P.lg7 || 0, lg, 1 - Math.exp(-dt * 14)); const L = P.lg7, f = side7e < 0 ? -1 : 1, A = f > 0 ? ['lL', 'lR', 'kL', 'kR'] : ['lR', 'lL', 'kR', 'kL']; J[A[0]].rotation.x = lerp(J[A[0]].rotation.x, -.62, L); J[A[1]].rotation.x = lerp(J[A[1]].rotation.x, .52, L); J[A[2]].rotation.x = lerp(J[A[2]].rotation.x, .75, L); J[A[3]].rotation.x = lerp(J[A[3]].rotation.x, .12, L); hero.g.position.y -= .09 * L
 }
 // ίχνος της λάμας: η επιφάνεια που σάρωσε, φτιαγμένη από την ίδια καμπύλη με την κίνηση
-const TG7 = {}, TM7 = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: new T.Color() } }, vertexShader: 'attribute vec2 q;varying vec2 k;void main(){k=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 k;uniform float t;uniform vec3 c;void main(){float h=t*2.1;float a=smoothstep(h,h-.10,k.x)*smoothstep(h-1.15,h-.05,k.x);float e=smoothstep(.0,.9,k.y)*(1.-smoothstep(.965,1.,k.y)*.6);float f=.35+1.3*smoothstep(.80,.97,k.y);gl_FragColor=vec4(c*a*e*f*(1.-t*.55),1.);}' }), TP7 = [];
+const TG7 = {}, TM7 = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { t: { value: 0 }, c: { value: new T.Color() } }, vertexShader: 'attribute vec2 q;varying vec2 k;void main(){k=q;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 k;uniform float t;uniform vec3 c;void main(){float h=t;float a=smoothstep(h+.02,h-.03,k.x)*smoothstep(h-.72,h,k.x);float e=smoothstep(.0,.9,k.y)*(1.-smoothstep(.965,1.,k.y)*.6);float f=.35+1.3*smoothstep(.80,.97,k.y);gl_FragColor=vec4(c*a*e*f,1.);}' }), TP7 = [];
 function tgeo7(n) {
-  if (TG7[n]) return TG7[n]; const m = MOVE7[n], N = 22, p = [], q = [], ix = [], v = sv7[3], w = sv7[4], th = n === 'lunge'; for (let i = 0; i <= N; i++) { const u = i / N, h = key7(m, u, 0), d = key7(m, u, 1), a = key7(m, u, 2), c = Math.cos(a), s = Math.sin(a); v.set(...d).normalize(); for (const [r, k] of [[.18, 0], [.93, 1]]) { w.set(h[0] + v.x * r, h[1] + v.y * r, h[2] + v.z * r); if (th) { w.y = 1.30 + (k - .5) * .16 * (1 - u); w.z = lerp(.35, 1.62, u); w.x = -.04 } p.push(w.x * c + w.z * s * (th ? 0 : 1), w.y, -w.x * s * (th ? 0 : 1) + w.z * (th ? 1 : c)); q.push(u, k) } if (i < N) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('q', new T.Float32BufferAttribute(q, 2)); g.setIndex(ix); return TG7[n] = g
+  const K7 = n + (P.wide ? 1 : 0); if (TG7[K7]) return TG7[K7]; const m = MOVE7[n], N = 34, p = [], q = [], ix = [], v = sv7[3], w = sv7[4], th = n === 'lunge'; for (let i = 0; i <= N; i++) { const u = i / N, h = key7(m, u, 0), d = key7(m, u, 1), a = key7(m, u, 2) + hip7(m, u), c = Math.cos(a), s = Math.sin(a); v.set(...d).normalize(); for (const [r, k] of [[.18, 0], [.93, 1]]) { w.set(h[0] + v.x * r, h[1] + v.y * r, h[2] + v.z * r); if (th) { w.y = 1.30 + (k - .5) * .16 * (1 - u); w.z = lerp(.35, 1.62, u); w.x = -.04 } p.push(w.x * c + w.z * s * (th ? 0 : 1), w.y, -w.x * s * (th ? 0 : 1) + w.z * (th ? 1 : c)); q.push(u, k) } if (i < N) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('q', new T.Float32BufferAttribute(q, 2)); g.setIndex(ix); return TG7[K7] = g
 }
-function trail7(n, heavy) { let o = TP7.find(q => q.t >= 1); if (!o) { o = { m: new T.Mesh(tgeo7(n), TM7()), t: 1 }; o.m.frustumCulled = false; o.m.renderOrder = 5; hero.g.add(o.m); TP7.push(o) } o.m.geometry = tgeo7(n); o.t = 0; o.m.visible = true; o.m.material.uniforms.c.value.set(heavy ? '#ffd9a0' : P.hst ? '#9fd8ff' : '#cfe0e2').multiplyScalar(heavy ? .95 : .62) }
-{ const old = stepFx; stepFx = dt => { old(dt); for (const o of TP7) if (o.t < 1) { o.t = Math.min(1, o.t + dt / .27); o.m.material.uniforms.t.value = o.t; if (o.t >= 1) o.m.visible = false } } }
+function trail7(n, heavy) { let o = TP7.find(q => q.h > 1.8); if (!o) { o = { m: new T.Mesh(tgeo7(n), TM7()) }; o.m.frustumCulled = false; o.m.renderOrder = 5; scene.add(o.m); TP7.push(o) } o.m.geometry = tgeo7(n); o.h = 0; o.m.scale.setScalar(1.24); o.m.material.uniforms.c.value.set(heavy ? '#ffd9a0' : P.hst ? '#9fd8ff' : '#cfe0e2').multiplyScalar(heavy ? .95 : .62); return o }
+// η κεφαλή του ίχνους είναι η λάμα: όσο κόβει την ακολουθεί, ύστερα σβήνει μόνο του
+{ const old = stepFx; stepFx = dt => { old(dt); for (const o of TP7) { if (o.h > 1.8) { o.m.visible = false; continue } if (!o.on) o.h += dt * 6; o.on = 0; o.m.visible = true; o.m.position.set(P.x, hero.g.position.y, P.z); if (o.h < 1) o.m.rotation.y = P.va; o.m.material.uniforms.t.value = o.h } } }
 
 /* ---------- εχθροί: ποιος πάει από πού ---------- */
 // fl: πόσο συχνά πλαγιοκοπεί. bk: πόσο συχνά κάνει πίσω αφού χτυπήσει. dg: πόσο συχνά πηδά πίσω όταν σηκώνεις το σπαθί. fk: ψεύτικο χτύπημα. lu: ξαφνικό τίναγμα μπροστά. low: μία φορά, λαβωμένος, κάνει πίσω και ξαναγυρνά
