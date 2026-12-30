@@ -102,8 +102,8 @@ let toZygos = () => { zClear = {}; zCP = 'exo'; zGo('exo', 0, 2.5); toast('Ο Ζ
 { const N = SPOTS.find(s => s.name === 'Βόρειος δρόμος'), old = N.talk; N.id = 'north'; Object.defineProperty(N, 'verb', { get: () => ZYG.st > 0 ? 'Βγες: ' : undefined }); Object.defineProperty(N, 'name', { get: () => ZYG.st > 0 ? 'Ο δρόμος για τον Ζυγό' : 'Βόρειος δρόμος' }); N.mark = () => ZYG.st > 0 && ZYG.st < 9 ? '!' : ''; N.talk = n => ZYG.st > 0 ? fadeTo(toZygos, 'Αφήνεις πίσω σου τα τελευταία σπίτια') : old(n) }
 // πού και τι βγαίνει. Τα πρώτα είναι μόνο άνθρωποι και σκυλιά, οι νεκροί έρχονται πιο πάνω
 const ZENC = [
-  { id: 'rema1', w: ['βββ', 'γγγγ', 'ββφφ'] }, { id: 'rema2', w: ['βφγγ', 'γγγβφ'] }, { id: 'drys', w: ['γγγγγ', 'Γγγ'], on: () => ZYG.st !== 9 }, { id: 'limeri', w: ['ββββ', 'βφφγγ', 'Βφφ'], boss: 1 },
-  { id: 'dasos1', w: ['δδφ', 'βφδδ'] }, { id: 'dasos2', w: ['δδφφ', 'γγγδδ', 'Δδδβ'] }, { id: 'tafoi', w: ['υυ', 'δδυυ', 'φφδδυυ'], on: () => ZYG.st > 4 || zHeard > 1 }, { id: 'perasma', w: ['υδ'], on: () => ZYG.st > 4 },
+  { id: 'rema1', w: ['βββ', 'γγγ', 'ββφ'] }, { id: 'rema2', w: ['βφγ', 'γγγβ'] }, { id: 'drys', w: ['γγγγγ'], on: () => ZYG.st !== 9 }, { id: 'limeri', w: ['βββ', 'βφφγ', 'ββφ'], boss: 1 },
+  { id: 'dasos1', w: ['δδφ', 'βφδδ'] }, { id: 'dasos2', w: ['δδφ', 'γγδδ', 'Δδβ'] }, { id: 'tafoi', w: ['υυ', 'δδυ', 'φφδδυυ'], on: () => ZYG.st > 4 || zHeard > 1 }, { id: 'perasma', w: ['υδ'], on: () => ZYG.st > 4 },
   { id: 'gefyri', w: ['ββγγ', 'ββφφ'] }, { id: 'kastania', w: ['ππ', 'Ππγγ'] }, { id: 'promach', w: ['ββφφ', 'Βφφδδ'] }, { id: 'kastro', w: ['υυ', 'δδυυ'] }, { id: 'tsioulka', w: ['βββφ', 'δδδφφ'] }
 ];
 function zStep(dt) {

@@ -2,7 +2,7 @@
 /* ---------- αριθμοί που αξίζει να πειράξεις ---------- */
 const TUNE = {
   hero: { hp: 110, hpLv: 16, dmg: 11, dmgLv: 2.6, speed: 5.6, atk: .46, range: 2.5 },
-  gun: { cd: .7, mult: 2.7, reach: 13, max: 12, find: .2 }, dash: { cd: 3.2, mult: 1.3, dist: 6.5 }, keg: { cd: .5, mult: 4.2, r: 4.1, max: 3, fuse: 9 }, raki: { heal: .45, max: 3, cd: 3 },
+  gun: { cd: .7, mult: 2.7, reach: 13, max: 12, find: .2 }, dash: { cd: 3.2, mult: 1.3, dist: 6.5 }, keg: { cd: .5, mult: 4.2, r: 4.1, max: 3, fuse: 9 }, raki: { heal: .5, max: 3, cd: 1.5 },
   v: { hp: 56, dmg: 14, speed: 2.5, r: .5, xp: 11, name: 'Βρικόλακας' },
   c: { hp: 25, dmg: 8, speed: 4.7, r: .4, xp: 6, name: 'Καλικάντζαρος' },
   l: { hp: 43, dmg: 13, speed: 2.9, r: .5, xp: 14, name: 'Λάμια' },
@@ -14,7 +14,7 @@ const TUNE = {
   h: { hp: 68, dmg: 12, speed: 2.4, r: .5, xp: 12, name: 'Ίσκιος αλατά' },
   q: { hp: 640, dmg: 12, speed: 3.5, r: .8, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
   g: { hp: 2300, dmg: 17, speed: 2.5, r: .5, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
-  waves: { 1: ['vvv', 'ccccccc', 'vvvvccccc'], 2: ['ccccccv', 'llvvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
+  waves: { 1: ['vvv', 'cccccc', 'vvvvcccc'], 2: ['cccccc', 'llvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
 };
 const ELITE = ['ο Άταφος', 'του Βάλτου', 'ο Αιμοβόρος', 'της Νύχτας', 'ο Τρισκατάρατος', 'της Πανούκλας'];
 
@@ -125,9 +125,9 @@ function take(o) { const it = o.it; if (!P.eq[it.slot]) { P.eq[it.slot] = it; st
 const ELG = new T.PlaneGeometry(2.6, 2.6).rotateX(-PI / 2), ELM = {}; // λάμψη κάτω από τους δύσκολους
 /* δυσκολία, όλη εδώ. hp, dmg, sp: πολλαπλασιαστές για κάθε εχθρό. lvHp, lvDmg: επιπλέον ανά επίπεδο του ήρωα πάνω από το 5. gear: πόσο ακολουθούν τα όπλα σου
    cd: πόσο πιο γρήγορα ξαναχτυπούν. wind: πόσο πιο σύντομη η προειδοποίηση. mix: πόσοι μένουν όρθιοι όταν έρχεται το επόμενο κύμα */
-const HARD = { hp: 1.12, dmg: 1.26, sp: 1.08, lvHp: .07, lvDmg: .05, gear: .85, hero: .6, pow: .16, cd: .5, wind: .12, mix: 2 }; // hero: πόσο ακολουθούν τη ζωή σου. pow: ανά θρυλική δύναμη
+const HARD = { hp: 1.05, dmg: 1.08, sp: 1.03, lvHp: .045, lvDmg: .025, gear: .7, hero: .4, pow: .16, cd: .2, wind: 0, mix: 1 }; // hero: πόσο ακολουθούν τη ζωή σου. pow: ανά θρυλική δύναμη
 const hardK = () => clamp(((P.lv - 1) / 8) ** 1.7, .08, 1); // οι πρώτες μάχες μένουν βατές, η δυσκολία ανεβαίνει ως το επίπεδο 9
-const hardUp = e => { const K = hardK(); const h = TUNE.hero, over = Math.max(0, P.lv - 5), hs = P.hst ? 1.45 : 1, n = Object.values(P.eq).filter(i => i && i.power).length, pw = clamp(S.dmg * S.as / hs * (1 + S.crit / 100) / (h.dmg + (P.lv - 1) * h.dmgLv), 1, 5) ** (HARD.gear * K) * (1 + n * HARD.pow), body = clamp(S.hp / (h.hp + (P.lv - 1) * h.hpLv), 1, 3) ** (HARD.hero * K); e.max *= (1 + (HARD.hp - 1) * K) * (1 + over * HARD.lvHp) * (e.boss ? Math.sqrt(pw) : pw); e.hp = e.max; e.dmg *= (e.boss ? .88 : 1) * (1 + (HARD.dmg - 1) * K) * (1 + over * HARD.lvDmg) * (e.boss ? Math.sqrt(body) : body); e.sp *= 1 + (HARD.sp - 1) * K };
+const hardUp = e => { const K = hardK(); const h = TUNE.hero, over = Math.max(0, P.lv - 5), hs = P.hst ? 1.45 : 1, n = Object.values(P.eq).filter(i => i && i.power).length, pw = clamp(S.dmg * S.as / hs * (1 + S.crit / 100) / (h.dmg + (P.lv - 1) * h.dmgLv), 1, 5) ** (HARD.gear * K) * (1 + n * HARD.pow), body = clamp(S.hp / (h.hp + (P.lv - 1) * h.hpLv), 1, 3) ** (HARD.hero * K); e.max *= (1 + (HARD.hp - 1) * K) * (1 + over * HARD.lvHp) * (e.boss ? Math.sqrt(pw) : pw); e.hp = e.max; e.dmg *= (e.boss ? .8 : 1) * (1 + (HARD.dmg - 1) * K) * (1 + over * HARD.lvDmg) * (e.boss ? Math.sqrt(body) : body); e.sp *= 1 + (HARD.sp - 1) * K };
 function spawn(k, x, z, o = {}) {
   const el = k !== k.toLowerCase(); k = k.toLowerCase(); const t = TUNE[k], g = 'xsdqgσ'.includes(k), dif = diff + nightLevel(), s = 1 + (region - 1) * .28 + dif * .95; const e = rig(k), m = g ? 1 + dif : s * (el ? 5 : 1);
   Object.assign(e, { k, boss: g, dif, x, z, a: rnd(TAU), t, el, max: t.hp * m, r: t.r * (el ? 1.1 : 1), dmg: t.dmg * (1 + (region - 1) * .16 + dif * .65) * (el ? 1.5 : 1), sp: t.speed * rnd(.9, 1.12) * (el ? 1.1 : 1), st: 'rise', tm: g ? 2.2 : rnd(.7, 1.2), walk: rnd(9), kx: 0, kz: 0, fl: 0, cd: rnd(.3, 1.2), side: rnd() < .5 ? -1 : 1, name: el ? t.name + ' ' + pick(ELITE) : t.name, sc: k === 'q' ? 2.3 : k === 'g' ? 1.27 : k === 'r' ? rnd(1.2, 1.4) * (el ? 1.2 : 1) : k === 'd' ? 1.32 : k === 's' ? 2.1 : g ? 1.85 : k === 'v' ? rnd(1.14, 1.24) * (el ? 1.07 : 1) : k === 'c' ? rnd(1.02, 1.18) * (el ? 1.1 : 1) : k === 'γ' ? rnd(1.15, 1.3) * (el ? 1.12 : 1) : k === 'π' ? (el ? 1.55 : rnd(1.1, 1.25)) : k === 'σ' ? 1.29 : el ? 1.3 : 1.24, // όλοι στο μπόι του ήρωα (1.24), πάνω κάτω. Οι δύσκολοι ξεχωρίζουν από χρώμα, όνομα και λάμψη στα πόδια
@@ -137,7 +137,7 @@ function spawn(k, x, z, o = {}) {
 function hurtE(e, d, o = {}) {
   if (e.st === 'dead' || (e.boss && (e.st === 'rise' || e.st === 'sky'))) return; const cr = rnd(100) < S.crit + (o.crit || 0); d = d * rnd(.88, 1.14) * (cr ? 2 : 1); e.hp -= d; e.fl = e.boss ? .35 : 1; num(e.x + rnd(-.3, .3), e.k === 'q' ? 2.4 : e.k === 'r' || e.k === 'γ' || e.k === 'π' ? 1.3 : e.sc * 1.75, e.z, Math.round(d), cr ? '#ffcf4a' : '#fff4df', cr ? 29 : 20);
   const a = o.a === undefined ? angTo(P, e) : o.a, kb = (o.kb || 3.5) * (e.boss ? 0 : e.el ? .35 : 1); e.kx += Math.sin(a) * kb; e.kz += Math.cos(a) * kb; spark(e.x, e.k === 'q' ? 1 : e.k === 'r' ? .4 : e.sc, e.z, cr ? 16 : 8, { r: '#7c1420', q: '#7c1420', h: '#7f97a6', g: '#3a3d55', v: '#7c1420', c: '#8a1220', l: '#2fae86', x: '#8fd6ea', s: '#ffb08a', d: '#4f8a68', υ: '#3a2a1c' }[e.k] || '#7c1420', { a, v: 5, k: 1.7, s: .15 });
-  at(e, cr ? sfx.crit : sfx.hit); if (!calm) { slow = Math.max(slow, cr ? .07 : .035); shake = Math.max(shake, cr ? .22 : .1) } if (!e.boss && !e.el && e.st !== 'rise' && (o.stun || (time > (e.po || 0) && (cr || (e.st !== 'wind' && rnd() < .45 - .05 * hardK()))))) { e.po = time + 1.5 * hardK(); e.st = 'stag'; e.tm = o.stun || .28; clearOwn(e) }
+  at(e, cr ? sfx.crit : sfx.hit); if (!calm) { slow = Math.max(slow, cr ? .07 : .035); shake = Math.max(shake, cr ? .22 : .1) } if (!e.boss && !e.el && e.st !== 'rise' && (o.stun || (time > (e.po || 0) && (cr || (e.st !== 'wind' && rnd() < .45 - .05 * hardK()))))) { e.po = time + .8 * hardK(); e.st = 'stag'; e.tm = o.stun || .28; clearOwn(e) }
   if (o.melee) { P.hp = Math.min(S.hp, P.hp + S.loh) } if (e.boss && e.hp > 0) { const q = Math.ceil(e.hp / e.max * 6); if (q < (e.fq || 6)) { e.fq = q; fysAdd(2) } } if (e.hp <= 0) kill(e, a)
 }
 const clearOwn = e => { for (const d of decals) if (d.own === e) d.t = d.life };

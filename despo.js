@@ -83,7 +83,7 @@ function dspStep(dt) { // όσο κρατά η ενέδρα
   if (DSP.hp > 0) { if (!L.some(e => e.vic) && DSP.t > 4) { const c = free.filter(e => e.k === 'β').sort((a, b) => dist(a, DSP) - dist(b, DSP))[0]; if (c && (DSP.vt = (DSP.vt || 0) + dt) > 1.6) { DSP.vt = 0; c.vic = 1; num(c.x, 2.8, c.z, '«Τη γυναίκα!»', '#ffd0a0', 17, 1.6) } } }
   if (DSP.n === 0 && free.length < 2 && TAMB.up && DSP.t > 5) { DSP.n = 1; for (const k of 'ββ') zspawn(k, 6) } // όσο στέκει το ταμπούρι έρχονται κι άλλοι
   else if (DSP.n === 1 && !free.length && TAMB.up && (DSP.w = (DSP.w || 0) + dt) > 5) { DSP.w = 0; if (DSP.hp > 0) zspawn('β', 6).vic = 1; else zspawn('β', 6) }
-  if (!TAMB.up && DSP.n < 2) { DSP.n = 2; later(1.2, () => { for (const k of 'ββφ') zspawn(k, 7); if (P.lv > 7) zspawn('Β', 7) }) ; DSP.hold = 2.4 }
+  if (!TAMB.up && DSP.n < 2) { DSP.n = 2; later(1.2, () => { for (const k of P.lv > 7 ? 'ββφ' : 'βφ') zspawn(k, 7) }) ; DSP.hold = 2.4 }
   if (TAMB.up && !P.keg && !keg7) { if ((DSP.dry += dt) > 4 && !DSP.pick) { DSP.pick = zadd(BAR, 5.4, 62.4); DSP.pick.scale.setScalar(.8); toast('Ένα βαρέλι κύλησε από το κάρο', 'Πάρ’ το') } } else DSP.dry = 0;
   if (DSP.pick) { if (rnd() < .2) spark(DSP.pick.position.x, 1, DSP.pick.position.z, 1, '#ffc870', { v: .3, up: 1, g: 0, l: .8, k: 2 }); if (hyp(P.x - DSP.pick.position.x, P.z - DSP.pick.position.z) < 1.3) { ZG.remove(DSP.pick); DSP.pick = null; P.keg++; sfx.get(); num(P.x, 2.8, P.z, '+1 βαρέλι', '#f0b060', 18, 1.4) } }
   if ((DSP.hold = (DSP.hold || 0) - dt) < 0 && !TAMB.up && DSP.n === 2 && !L.length && !timers.length) { DSP.on = 0; $('#boss').hidden = true; zCP = 'exo'; if (DSP.hp > 0) later(.7, thanksScene); else { ZYG.desp = 3; ZYG.desb = 0; quest(6, 'Η Δέσπω έμεινε στους πρόποδες', 'Κανείς δεν ξέρει ακόμα πώς τη λένε στο χωριό της'); goal(); save() } }
@@ -138,7 +138,7 @@ hstB.addEventListener('pointerdown', e => { e.preventDefault(); if (run && !paus
 { const old = extraLoad; extraLoad = s => { old(s); P.mana = 100; P.hst = 0; hstUI() } }
 
 /* ---------- οι ληστές αποκρούουν ---------- */
-{ const old = hurtE; hurtE = (e, d, o = {}) => { if (o.melee && !o.stun && (e.k === 'β' || (e.k === 'σ' && e.st === 'go')) && e.st === 'go' && !e.hold && time > (e.gd7 || 0) && Math.abs(adiff(e.a, angTo(e, P))) < 1 && rnd() < (e.k === 'σ' ? .3 : .38)) { e.gd7 = time + 2.1; e.cd = Math.min(e.cd, .12); tn(1900, 1500, .12, .22, 'square'); tn(2700, 2300, .18, .12, 'triangle'); spark((e.x + P.x) / 2, 1.35, (e.z + P.z) / 2, 14, '#ffe6b0', { v: 5, up: 2, k: 3, s: .1, l: .3 }); num(e.x, 2.5, e.z, 'Απέκρουσε', '#d8d2c0', 16, .8); e.kx += Math.sin(angTo(P, e)) * 2; e.kz += Math.cos(angTo(P, e)) * 2; return old(e, d * .12, { ...o, kb: .5 }) } old(e, d, o) } }
+{ const old = hurtE; hurtE = (e, d, o = {}) => { if (o.melee && !o.stun && (e.k === 'β' || (e.k === 'σ' && e.st === 'go')) && e.st === 'go' && !e.hold && time > (e.gd7 || 0) && Math.abs(adiff(e.a, angTo(e, P))) < 1 && rnd() < (e.k === 'σ' ? .18 : .22)) { e.gd7 = time + 3; e.cd = Math.min(e.cd, .35); tn(1900, 1500, .12, .22, 'square'); tn(2700, 2300, .18, .12, 'triangle'); spark((e.x + P.x) / 2, 1.35, (e.z + P.z) / 2, 14, '#ffe6b0', { v: 5, up: 2, k: 3, s: .1, l: .3 }); num(e.x, 2.5, e.z, 'Απέκρουσε', '#d8d2c0', 16, .8); e.kx += Math.sin(angTo(P, e)) * 2; e.kz += Math.cos(angTo(P, e)) * 2; return old(e, d * .12, { ...o, kb: .5 }) } old(e, d, o) } }
 
 /* ---------- ο λόγος του Στραβο-Λιά ---------- */
 function liasScene() {
