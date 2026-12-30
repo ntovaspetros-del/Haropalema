@@ -3,7 +3,7 @@ const mapEl = $('#map'), mx = mapEl.getContext('2d'), MAPKEY = 'haropalema_map',
 try { const v = localStorage.getItem(MAPKEY); if (v) mapOn = v === '1' } catch (e) { }
 function mapSet(on) { mapOn = on; mapEl.hidden = !on; $('#bMap').setAttribute('aria-pressed', on); try { localStorage.setItem(MAPKEY, on ? '1' : '0') } catch (e) { } }
 const mapTurn = (x, z) => [x * Math.cos(CA) - z * Math.sin(CA), x * Math.sin(CA) + z * Math.cos(CA)], mapPt = (x, z) => { const [u, v] = mapTurn(x, z); return [(u - mapV.u) * mapV.s + mapV.c, (v - mapV.v) * mapV.s + mapV.c] };
-const mapNames = () => [['Χάνι', 299, -6], ['Σχολή', 272, -24], ['Παζάρι', 268, 11], ['Αποθήκες', LANDMARK.trap.x - 2, 12], ['Σκάλα', 301, 30], ['Οικία Παλαμά', LANDMARK.gate.x - 6, LANDMARK.gate.z - 6]];
+const mapNames = () => [['Χάνι', 299, -6], ['Σχολή', 272, -24], ['Παζάρι', 267, 4], ['Μπαρούτι', 276, 20], ['Αποθήκες', LANDMARK.trap.x - 2, 12], ['Σκάλα', 301, 30], ['Οικία Παλαμά', LANDMARK.gate.x - 6, LANDMARK.gate.z - 6]];
 function mapBack() {
   const S = mapEl.width = mapEl.height = mapBg.width = mapBg.height = Math.round(mapEl.clientWidth * Math.min(2, devicePixelRatio || 1)), g = mapBg.getContext('2d'), rect = q => [[q.x - q.w, q.z - q.d], [q.x + q.w, q.z - q.d], [q.x + q.w, q.z + q.d], [q.x - q.w, q.z + q.d]];
   const ring = (x, z, r) => Array.from({ length: 40 }, (_, i) => { const a = i / 40 * TAU, q = typeof r === 'number' ? r : rimAt(r, a); return [x + Math.cos(a) * q, z + Math.sin(a) * q] });

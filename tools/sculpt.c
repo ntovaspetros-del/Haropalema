@@ -106,6 +106,9 @@ static void fa(V p){VAR=7;folk(p);}static void ff(V p){VAR=8;folk(p);}static voi
 #ifdef DYO
 #include "dyo.c"
 #endif
+#ifdef MPAR
+#include "mparouti.c"
+#endif
 #ifdef MATH
 #include "mathites.c"
 #endif

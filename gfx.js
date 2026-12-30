@@ -1,7 +1,8 @@
 // Γραφικά που δεν ανήκουν σε έναν τόπο: επίπεδη αντανάκλαση, προσαρμογή έκθεσης, πυκνή βλάστηση.
 
 /* ---------- επίπεδη αντανάκλαση: η σκηνή ξαναζωγραφίζεται καθρεφτισμένη, σε μισή ανάλυση ---------- */
-const mirRT = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), mirCam = new T.PerspectiveCamera(); mirU.tex.value = mirRT.texture; let mirrorOn = !COARSE;
+const mirRT = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), mirCam = new T.PerspectiveCamera(); mirU.tex.value = mirRT.texture; let mirrorOn = !COARSE; if (COARSE) { moon.shadow.mapSize.set(1024, 1024); comp.renderTarget1.samples = comp.renderTarget2.samples = 2 } // κινητό: μικρότερος χάρτης σκιάς, πιο φτηνό στρογγύλεμα ακμών
+
 const shoreGap = () => { // πόσο απέχει το κέντρο της εικόνας από νερό. Μέσα στην πόλη δεν χρειάζεται δεύτερο πέρασμα
   if (inside()) return 1e3; if (place !== 'town') return 0; const x = look.x - TC.x, z = look.z; return rimAt(SHORE, Math.atan2(z, x)) - hyp(x, z) };
 const mirClip = new T.Vector4(), mirQ = new T.Vector4(), mirP = new T.Plane(), mirN = new T.Vector3(0, 1, 0), mirV = new T.Vector3();
@@ -13,7 +14,7 @@ function mirror() {
   // κόβει ό,τι βρίσκεται κάτω από την επιφάνεια (λοξό κοντινό επίπεδο)
   mirP.setFromNormalAndCoplanarPoint(mirN, mirV.set(0, h + .02, 0)).applyMatrix4(mirCam.matrixWorldInverse); mirClip.set(mirP.normal.x, mirP.normal.y, mirP.normal.z, mirP.constant); const M = mirCam.projectionMatrix.elements; mirQ.set((Math.sign(mirClip.x) + M[8]) / M[0], (Math.sign(mirClip.y) + M[9]) / M[5], -1, (1 + M[10]) / M[14]); mirClip.multiplyScalar(2 / mirClip.dot(mirQ)); M[2] = mirClip.x; M[6] = mirClip.y; M[10] = mirClip.z + 1; M[14] = mirClip.w;
   const hid = [waterMesh, pts, ...mists, ...decals.map(d => d.m), ...greens.filter(q => q.far < 20).map(q => q.im)].filter(o => o.visible), bg = scene.background; hid.forEach(o => o.visible = false);
-  scene.background = null; renderer.shadowMap.autoUpdate = false; const ca = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(mirRT); renderer.clear(); renderer.render(scene, mirCam); renderer.setRenderTarget(null); renderer.setClearAlpha(ca); renderer.shadowMap.autoUpdate = true; scene.background = bg; hid.forEach(o => o.visible = true);
+  scene.background = null; const su = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; const ca = renderer.getClearAlpha(); renderer.setClearAlpha(0); renderer.setRenderTarget(mirRT); renderer.clear(); renderer.render(scene, mirCam); renderer.setRenderTarget(null); renderer.setClearAlpha(ca); renderer.shadowMap.needsUpdate = su; scene.background = bg; hid.forEach(o => o.visible = true);
 }
 
 /* ---------- προσαρμογή έκθεσης: μετρά τη μέση φωτεινότητα και τη φτάνει σιγά σιγά, όπως το μάτι ---------- */

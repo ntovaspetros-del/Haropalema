@@ -7,7 +7,7 @@ const ROOMS = {
 };
 for (const R of Object.values(ROOMS)) { const mk = (a, i, door) => ({ x: R.o.x + a[0], z: R.o.z + a[1], w: a[2], d: a[3], open: !door, door }); R.walk = [...R.r.map((a, i) => mk(a, i, false)), ...R.d.map((a, i) => mk(a, i, true))]; R.doors = R.walk.filter(q => q.door) }
 function clampRooms(o, r) {
-  const L = (o.x > 550 ? ROOMS.school : o.x > 450 ? ROOMS.church : o.x > 350 ? ROOMS.store : ROOMS.cellar).walk; let best = 1e9, bx = o.x, bz = o.z;
+  const L = (o.x > 650 ? ROOMS.baruti : o.x > 550 ? ROOMS.school : o.x > 450 ? ROOMS.church : o.x > 350 ? ROOMS.store : ROOMS.cellar).walk; let best = 1e9, bx = o.x, bz = o.z;
   for (const q of L) { if (!q.open) continue; const side = q.door && q.w > q.d, w = q.w - (q.door && side ? 0 : r), d = q.d - (q.door && !side ? 0 : r); if (w <= 0 || d <= 0) continue; const x = clamp(o.x, q.x - w, q.x + w), z = clamp(o.z, q.z - d, q.z + d), e = hyp(x - o.x, z - o.z); if (e < best) { best = e; bx = x; bz = z; if (!e) return } }
   o.x = bx; o.z = bz;
 }

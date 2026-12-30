@@ -1,5 +1,5 @@
 // Μαθητές της Σχολής: i Νικόλας, o Σπύρος, u Μήτρος, y Ανδρέας, z Γιωργής, n Λάμπρος. Κεφαλαίο γράμμα: το κεφάλι σε πυκνό πλέγμα.
-// mkdir -p /tmp/kh && gcc -O2 mathfn.c -lm -o /tmp/kh/math && (cd /tmp/kh && ./math && python3 "$OLDPWD/khani_pack.py" "$OLDPWD/../models.js" iouyznIOUYZN)
+// mkdir -p /tmp/kh && gcc -O2 mathfn.c -lm -o /tmp/kh/math && (cd /tmp/kh && ./math) && node pack.mjs ../models.js /tmp/kh iouyznIOUYZN 1.4
 #define DYO
 #define MATH
 #define B1 {-.76f,-.04f,-.40f}
