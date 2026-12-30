@@ -42,8 +42,22 @@ const toPelada = () => { enter('pelada', PEL.x + 8.6, PEL.z - 1, -PI / 2); Q1 = 
 
 /* ---------- παράθυρα ---------- */
 const talk = $('#talk'), shop = $('#shop'); let nearN = null, talking = null;
-function say(n, txt, opts, ico) { talking = n; paused = true; mouse.down = mouse.right = false; hitHold = false; talk.hidden = false; talk.innerHTML = '<h2></h2><p></p><div></div>'; talk.children[0].textContent = n.name; talk.children[1].textContent = txt; if (ico) talk.children[1].insertAdjacentHTML('afterbegin', pic(ico, 'gift')); (opts && opts.length ? opts : [['Στο καλό', bye]]).forEach(([t, f], i) => { const b = document.createElement('button'); b.textContent = t; b.className = 'btn' + (i ? ' q' : ''); b.onclick = f; talk.children[2].append(b) }); talk.querySelector('button').focus({ preventScroll: true }) }
-function bye() { talk.hidden = true; shop.hidden = true; talking = null; paused = false; for (const k in key) key[k] = false }
+// Τα λόγια γράφονται σιγά σιγά. Το κρυφό υπόλοιπο κρατά τη θέση του, ώστε το πλαίσιο να μην αλλάζει μέγεθος. Ένα πάτημα ή πλήκτρο τα δείχνει όλα.
+let pen7 = 0, full7 = null; const calm7 = matchMedia('(prefers-reduced-motion: reduce)');
+function stop7() { cancelAnimationFrame(pen7); full7 = null; talk.classList.remove('wr7') }
+function write7(el, txt) {
+  stop7(); txt = String(txt); if (calm7.matches || txt.length < 2) { el.textContent = txt; return }
+  const a = document.createTextNode(''), b = document.createElement('span'); b.className = 'yet'; b.textContent = txt; el.append(a, b); let i = 0, due = 0, t0 = performance.now(), n = 0; talk.classList.add('wr7');
+  full7 = () => { a.data = txt; b.textContent = ''; stop7(); const c = talk.querySelector('button'); c && c.focus({ preventScroll: true }) };
+  const go = t => { if (!el.isConnected || talk.hidden) return stop7(); due += Math.min(.1, Math.max(0, (t - t0) / 1000)); t0 = t; let k = i;
+    while (i < txt.length && due > 0) { const c = txt[i++]; due -= '.;!…·'.includes(c) && /\s/.test(txt[i] || '') ? .22 : c === ',' ? .1 : c === '\n' ? .12 : .021 }
+    if (i !== k) { a.data = txt.slice(0, i); b.textContent = txt.slice(i); if (++n % 4 === 1 && /\S/.test(txt[i - 1])) nz(.035, 2600 + Math.random() * 1500, 1.4, .012, 1900) }
+    if (i >= txt.length) return full7(); pen7 = requestAnimationFrame(go) }; pen7 = requestAnimationFrame(go);
+}
+talk.addEventListener('pointerdown', e => { if (full7) { e.preventDefault(); const f = full7; setTimeout(f, 0); talk.classList.add('hold7'); setTimeout(() => talk.classList.remove('hold7'), 260) } });
+addEventListener('keydown', e => { if (full7 && !talk.hidden && !e.repeat && !['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); full7() } }, true);
+function say(n, txt, opts, ico) { talking = n; paused = true; mouse.down = mouse.right = false; hitHold = false; talk.hidden = false; talk.innerHTML = '<h2></h2><p></p><div></div>'; talk.children[0].textContent = n.name; write7(talk.children[1], txt); if (ico) talk.children[1].insertAdjacentHTML('afterbegin', pic(ico, 'gift')); (opts && opts.length ? opts : [['Στο καλό', bye]]).forEach(([t, f], i) => { const b = document.createElement('button'); b.textContent = t; b.className = 'btn' + (i ? ' q' : ''); b.onclick = f; talk.children[2].append(b) }); if (!talk.classList.contains('wr7')) talk.querySelector('button').focus({ preventScroll: true }) }
+function bye() { stop7(); talk.hidden = true; shop.hidden = true; talking = null; paused = false; for (const k in key) key[k] = false }
 const price = i => Math.max(3, Math.round((5 + worth(i) * 2.2) * [1, 1.3, 1.7, 2.6][i.rar])); let stock = [], sSel = null, sMode = '';
 const restock = () => { stock = Array.from({ length: 8 }, (_, i) => item(P.lv + (i > 5 ? 1 : 0), i < 3 ? 0 : i < 6 ? 1 : 2, Object.keys(SLOT)[i % 4])) };
 const cell = (i, at, up) => i ? `<button data-c="${at}" class="${sSel === i ? 'sel' : ''}" style="background:linear-gradient(${RC[i.rar]}30,#0a1211)" aria-label="${i.name}">${pic(picOf(i))}${up && worth(i) > worth(P.eq[i.slot]) ? '<b>▲</b>' : ''}</button>` : '<button disabled></button>';

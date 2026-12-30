@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Χαροπάλεμα</title>
 <meta name="claude:search" content="Χαροπάλεμα: a playable 3D dark fantasy action RPG prototype in Greek. You play a klepht in haunted Messolonghi in 1819, with a walkable town, a two-storey inn, shops and quests, seen from an isometric camera, fighting vrykolakes, kalikantzaroi and lamias, collecting loot, lighting three shrine candles on lagoon islets and meeting an envoy of the Filiki Eteria in a small old church. Dark lagoon, fog, candlelight.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#ece3cf;--dim:#a79f8c;--deep:#0a1413;--panel:#101b19f2;--line:#4a4a3a;--blood:#b3202a;--wax:#f2b04c;
 --disp:'GFS Didot','Didot','Times New Roman',serif;--body:'Alegreya Sans','Segoe UI',sans-serif}
@@ -129,7 +129,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 <style>
 #act{position:absolute;left:50%;bottom:168px;transform:translateX(-50%);padding:11px 22px;min-height:44px;background:#101b19ee;box-shadow:0 0 0 1px #b98f45,0 6px 20px #000a;border-radius:3px;font-size:18px;white-space:nowrap}
 #talk{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));max-height:78vh;overflow:auto;background:var(--panel);box-shadow:0 0 0 1px #77694a,0 0 0 4px #0c1210,0 0 0 5px #3d3826,0 20px 70px #000;padding:20px 24px;border-radius:3px;touch-action:pan-y}
-#talk h2{font-size:26px;color:#e6c98a}#talk p{white-space:pre-line;font-size:19px;line-height:1.45;margin:10px 0 16px;max-width:36em}#talk div{display:flex;flex-direction:column;gap:7px;align-items:stretch}#talk .btn{text-align:left;line-height:1.25}#talk p.gift7{font-size:18px;margin:-6px 0 16px;color:#ffb08a}#talk p.gift7.d{color:#a9d0ff}#talk p.gift7.s{color:#bdeea8}
+#talk h2{font:800 15px/1.2 'Alegreya Sans',sans-serif;letter-spacing:.045em;color:#cfae6c;display:flex;align-items:center;gap:12px}#talk h2::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#77694a,#77694a00)}#talk .yet{visibility:hidden}#talk .btn,#talk .gift7{transition:opacity .25s}#talk.wr7 .btn,#talk.wr7 .gift7{opacity:0;pointer-events:none}#talk.hold7 .btn{pointer-events:none}#talk p{white-space:pre-line;font-size:19px;line-height:1.45;margin:9px 0 16px;max-width:36em}#talk div{display:flex;flex-direction:column;gap:7px;align-items:stretch}#talk .btn{text-align:left;line-height:1.25}#talk p.gift7{font-size:18px;margin:-6px 0 16px;color:#ffb08a}#talk p.gift7.d{color:#a9d0ff}#talk p.gift7.s{color:#bdeea8}
 #fade{position:fixed;inset:0;background:#04090a;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;font:400 26px var(--disp);color:#d9ceb2;text-align:center;padding:24px}#fade.on{opacity:1;pointer-events:auto}
 #shop h3{font-size:20px;margin:0 0 8px}#shop .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:14px}#sD{min-height:150px;margin-top:14px;font-size:16px}#sD ul{margin:6px 0 10px;padding:0;list-style:none}#sD .pw{color:#f0a35a}#sNote{color:#f0a35a;min-height:1.5em;margin:6px 0 0}#gold{color:#d9b45a;margin:4px 0 0}
 @media(max-width:700px){#act{bottom:238px;font-size:16px}#talk{padding:16px;bottom:12px}#talk p{font-size:17px}#shop .g{grid-template-columns:1fr;gap:14px}}

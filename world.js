@@ -57,15 +57,24 @@ function real(m) {
     s.uniforms.tD = detail;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM,aO;flat varying float vM;varying float vO;varying vec3 vQ,vQN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position;vQN=normal;vM=aM;vO=aO;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN;float dH;float dK[10];float dA[10];float dB[10];float dR[10];`)
+uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN;float dH;float dK[11];float dA[11];float dB[11];float dR[11];
+float wv7(vec2 p){float w=fwidth(p.x)+fwidth(p.y);return mix(sin(p.x)*sin(p.y)*.5+.5,.5,smoothstep(1.,2.6,w));}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 dK[0]=2.6;dK[1]=4.5;dK[2]=2.2;dK[3]=.62;dK[4]=2.;dK[5]=3.2;dK[6]=3.;dK[7]=3.6;dK[8]=.34;dK[9]=.75;
 dA[0]=.30;dA[1]=.34;dA[2]=.45;dA[3]=.62;dA[4]=.5;dA[5]=.75;dA[6]=.45;dA[7]=.5;dA[8]=.55;dA[9]=.8;
 dB[0]=.004;dB[1]=.007;dB[2]=.010;dB[3]=.055;dB[4]=.003;dB[5]=.02;dB[6]=.006;dB[7]=.012;dB[8]=.03;dB[9]=.045;
 dR[0]=.52;dR[1]=.92;dR[2]=.55;dR[3]=.86;dR[4]=.34;dR[5]=.8;dR[6]=.6;dR[7]=.3;dR[8]=.93;dR[9]=.8;
-int k=int(clamp(vM+.5,0.,9.));float ks=dK[k];vec3 bw=pow(abs(normalize(vQN)),vec3(4.));bw/=bw.x+bw.y+bw.z;
+dK[10]=1.;dA[10]=0.;dB[10]=0.;dR[10]=.16;int k=int(clamp(vM+.5,0.,10.));float ks=dK[k];vec3 bw=pow(abs(normalize(vQN)),vec3(4.));bw/=bw.x+bw.y+bw.z;
 vec3 dt=texture2D(tD,vQ.zy*ks).rgb*bw.x+texture2D(tD,vQ.xz*ks).rgb*bw.y+texture2D(tD,vQ.xy*ks).rgb*bw.z;
 dH=(k==1||k==5||k==9)?dt.g*.7+dt.r*.3:(k==7)?dt.b:dt.r*.6+dt.b*.4;
+
+#ifdef SKN
+// άνθρωποι και θηρία: λείο δέρμα, ψιλή ύφανση που σβήνει με την απόσταση, μαλακές αποχρώσεις αντί για ραβδώσεις
+vec3 lw=texture2D(tD,vQ.zy*.9).rgb*bw.x+texture2D(tD,vQ.xz*.9).rgb*bw.y+texture2D(tD,vQ.xy*.9).rgb*bw.z;float so=lw.r*.5+lw.b*.5,raw=dH;
+if(k==1){vec2 wq=bw.x>.5?vQ.zy:bw.y>.5?vQ.xz:vQ.xy;dH=.5+(wv7(wq*1300.)-.5)*.5;diffuseColor.rgb*=1.+(so-.5)*.22;dA[1]=.10;dB[1]=.0012;dR[1]=.88;}
+else if(k==0){dH=mix(.5,raw,.35);diffuseColor.rgb*=1.+(so-.5)*vec3(.10,.16,.18);dA[0]=.10;dB[0]=.0012;dR[0]=.50;}
+else if(k==5){dA[5]=.40;dB[5]=.008;dR[5]=.70;}else if(k==2){dA[2]=.26;dB[2]=.004;dR[2]=.50;}else if(k==6){dA[6]=.22;dB[6]=.003;}else if(k==4){dA[4]=.25;dB[4]=.0015;}
+#endif
 diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.62,.66,.55),vec3(1.05),smoothstep(.3,.62,dt.b));diffuseColor.rgb*=mix(.35,1.,vO);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(dR[k]+(.5-dH)*.45,.12,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=k==4?.82:0.;')
@@ -73,9 +82,9 @@ diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.
 {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*dB[k],hy=dFdy(dH)*dB[k];vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dd=dot(sx,r1);vec3 gr=sign(dd)*(hx*r1+hy*r2);normal=normalize(max(abs(dd),1e-9)*normal-gr);}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
-material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:0.)*vO*(.55+.9*dH);material.clearcoatRoughness=k==4?.12:k==7?.1:k==2?.24:.34;
+material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:k==10?1.:0.)*vO*(.55+.9*dH);material.clearcoatRoughness=k==4?.12:k==10?.05:k==7?.1:k==2?.24:.34;
 #endif`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO;');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO;\n#ifdef SKN\n{float fr=1.-saturate(dot(geometry.normal,geometry.viewDir));fr*=fr*fr;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(k==0?vec3(.60,.34,.26):vec3(.30,.33,.38))*fr*vO*.55;if(k==0)reflectedLight.directDiffuse*=vec3(1.05,.99,.95);}\n#endif');
   }; m.customProgramCacheKey = () => 'real'; return m;
 }
 // νυχτερινός ουρανός για αντανακλάσεις
@@ -125,7 +134,7 @@ function Cyl(a, b, h, n = 8, open) {
 }
 const Sph = (r, a = 10, b = 7) => new T.SphereGeometry(r, a, b), Ico = (r, d = 0) => new T.IcosahedronGeometry(r, d), Cone = (r, h, n = 6) => new T.ConeGeometry(r, h, n);
 // βερνίκι (clearcoat) ανά είδος: λαδωμένο δέρμα, γυαλισμένο μέταλλο, βρεγμένα λέπια. Ύφασμα, πέτρα, σοβάς και γούνα μένουν ματ
-const coats = [], vmat = o => { const m = real(new T.MeshPhysicalMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55, clearcoat: COARSE ? 0 : 1 }, o))); coats.push(m); return m };
+const coats = [], vmat = o => { const m = real(new T.MeshPhysicalMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55, clearcoat: COARSE ? 0 : 1 }, o))); m.defines = Object.assign(m.defines || {}, { SKN: 1 }); coats.push(m); return m };
 const PROP = vmat(); const STEEL = vmat({ envMapIntensity: 3, emissive: new T.Color('#20272b') });
 // οργανικά σχήματα: σφαίρα που παραμορφώνεται, με σωστές κανονικές
 const n3 = (x, y, z) => Math.sin(x * 1.7 + Math.sin(y * 2.3 + z)) * .5 + Math.sin(y * 2.9 + Math.sin(z * 1.9 + x * 1.3)) * .3 + Math.sin(z * 4.1 + x * 3.3 + y * 2.1) * .2;

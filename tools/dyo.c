@@ -1,10 +1,4 @@
 // Πνιγμένος Διβαράς και Γραφιάς, από τις εικόνες του συνεργάτη. Ανθρώπινες αναλογίες. Δίχτυ, φελλοί, τρίαινα, πένα και βιβλίο είναι ξεχωριστά κομμάτια (boss2.js)
-static int YNG; // νέος: λεπτά φρύδια, μικρότερη μύτη
-static void face(V p,int sk,int hair,int lip,float gaunt){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);
- U(cap(p,v(0,1.43f,-.012f),v(0,1.58f,0),.058f-.006f*gaunt,.051f-.004f*gaunt),HEAD,sk,SKIN,.03f);U(ell(p,v(0,1.7f,-.008f),v(.078f,.098f,.094f)),HEAD,sk,SKIN,.02f);U(ell(p,v(0,1.622f,.03f),v(.054f-.006f*gaunt,.054f,.06f)),HEAD,sk,SKIN,.04f);U(ell(a,v(.047f,1.670f,.061f),v(.026f,.018f,.026f)),HEAD,sk,SKIN,.02f);
- if(gaunt>0)CUT(ell(a,v(.062f,1.632f,.072f),v(.018f,.028f,.022f)),.022f);
- U(cap(a,v(0,1.710f,.082f),v(.05f,1.712f,.065f),.015f,.012f),HEAD,sk,SKIN,.018f);CUT(ell(a,v(.032f,1.69f,.098f),v(.022f,.014f,.02f)),.014f);U(len(sub(a,v(.031f,1.689f,.0705f)))-.0135f,HEAD,0xb0a48e,BONE,.006f);U(cap(a,v(.018f,1.700f,.085f),v(.046f,1.697f,.075f),.0075f,.0065f),HEAD,sk,SKIN,.006f);U(cap(a,v(.02f,1.677f,.083f),v(.044f,1.678f,.075f),.0055f,.005f),HEAD,sk,SKIN,.006f);PAINT(len(sub(a,v(.030f,1.688f,.0865f)))-.0092f,0x160d08,BONE);
- U(cap(p,v(0,1.70f,.088f),v(0,YNG?1.657f:1.652f,YNG?.109f:.116f),YNG?.0085f:.0095f,YNG?.0118f:.0145f),HEAD,sk,SKIN,.014f);U(ell(a,v(.0135f,1.650f,.100f),v(.0105f,.009f,.012f)),HEAD,sk,SKIN,.01f);U(cap(p,v(-.02f,1.609f,.088f),v(.02f,1.609f,.088f),.008f,.008f),HEAD,lip,SKIN,.008f);if(YNG){U(cap(a,v(.015f,1.724f,.090f),v(.036f,1.730f,.083f),.0062f,.0062f),HEAD,hair,FUR,.003f);U(cap(a,v(.036f,1.730f,.083f),v(.055f,1.723f,.067f),.0062f,.0045f),HEAD,hair,FUR,.003f);}else U(cap(a,v(.013f,1.721f,.092f),v(.054f,1.727f,.069f),.0095f,.0065f),HEAD,hair,FUR,.003f);U(ell(a,v(.079f,1.675f,-.004f),v(.01f,.026f,.017f)),HEAD,sk,SKIN,.006f);}
 
 static void divar(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=SD(p,KL,KR),A=SD(p,AL,AR),E=SD(p,EL,ER);
  const int sk=0x94664a,sk2=0x7c5340,dk=0x23242a,dk2=0x1a1b20,cr=0xa8977e,cr2=0x8d7c64,red=0x6b1b1c,red2=0x541315,gr=0x8e867a,gr2=0x6d665c;
