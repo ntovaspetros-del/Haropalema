@@ -115,7 +115,7 @@ const worth = i => i ? i.af.reduce((s, a) => s + a[1] / AF[a[0]][1], 0) + (i.pow
 const beamG = new T.CylinderGeometry(.05, .13, 5, 8, 1, true); beamG.translate(0, 2.5, 0);
 const beamM = RC.map((c, i) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(1.7), transparent: true, opacity: [.05, .14, .24, .42][i], blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
 function drop(x, z, it) { const g = new T.Group(), m = picMesh(picOf(it)); g.add(m, new T.Mesh(beamG, beamM[it.rar])); const o = { x: x + rnd(-1.6, 1.6), z: z + rnd(-1.6, 1.6), it, g, m, t: 0, sx: x, sz: z }; clampPos(o, .5); g.position.set(x, 0, z); scene.add(g); drops.push(o); if (it.rar === 3) { sfx.leg(); shake = Math.max(shake, .25) } }
-const LOOT = { foe: .03, leg: .25 }; // πόσο συχνά πέφτει αντικείμενο από απλό νεκρό, και πόσο συχνά δίνει θρυλικό ο δύσκολος. Τα υπόλοιπα κρύβονται σε σεντούκια (sentoukia.js)
+const LOOT = { foe: .145, leg: .25 }; // πόσο συχνά πέφτει αντικείμενο από απλό νεκρό, και πόσο συχνά δίνει θρυλικό ο δύσκολος. Τα υπόλοιπα κρύβονται σε σεντούκια (sentoukia.js)
 const rollR = (b = 0) => { const r = rnd() - b; return r < .045 ? 3 : r < .2 ? 2 : r < .6 ? 1 : 0 };
 function take(o) { const it = o.it; if (!P.eq[it.slot]) { P.eq[it.slot] = it; stats() } else if (P.bag.length < 16) P.bag.push(it); else { if (!o.w) { o.w = 1; num(P.x, 2.4, P.z, 'Ο ντορβάς γέμισε', '#f0d861', 17) } return } sfx.get(); num(P.x, 2.5, P.z, it.name, RC[it.rar], 18, 1.8); scene.remove(o.g); o.gone = 1; ui.bag() }
 
