@@ -225,19 +225,12 @@ function ritual() {
 function reward() { // μία φορά, ακόμα κι αν η σκηνή προσπεραστεί ή ξαναπαιχτεί
   FILO.filikiMember = 1; if (!FILO.filikiRewardClaimed) { FILO.filikiRewardClaimed = 1; gain(300); nums = [] } ui.bag(); goal(); save()
 }
-const EMBLEM = (() => { // σταυρός σε στεφάνι, δεκαέξι στύλοι δεμένοι χιαστί με ταινία, δύο λάβαρα ΗΕΑ και ΗΘΣ
-  const G9 = '#e0b35a', D9 = '#8d6a2c', leaf = (a, r, s) => `<ellipse cx="${120 + Math.sin(a) * r}" cy="${88 - Math.cos(a) * r}" rx="4.2" ry="10" fill="${G9}" transform="rotate(${a * 180 / PI + s * 62} ${120 + Math.sin(a) * r} ${88 - Math.cos(a) * r})"/>`; let L = ''; for (let i = 0; i < 13; i++) for (const q of [-1, 1]) { const a = q * (PI - .2 - i * .205); L += leaf(a, 57, -q) + leaf(a, 49, q) }
-  const flag = (q, t) => `<g transform="translate(120 150) rotate(${q * 34})"><path d="M0 62V-132" stroke="${D9}" stroke-width="4"/><path d="M0 -140l6 10h-12z" fill="${G9}"/><path d="M0 -124h${q * 62}l${-q * 9} 19 ${q * 9} 19H0z" fill="#efe4c6" stroke="${D9}" stroke-width="2"/><text x="${q * 28}" y="-98" text-anchor="middle" font-family="GFS Didot,serif" font-size="21" fill="#27405c">${t}</text></g>`;
-  const rods = [-1, 1].map(q => Array.from({ length: 8 }, (_, i) => `<path d="M${120 - q * 62 + i * 5.2 * 1} 178L${120 + q * 44 + i * 5.2 * 1} 236" stroke="${i % 2 ? G9 : D9}" stroke-width="3.4"/>`).join('')).join('');
-  return `<svg viewBox="-6 -6 252 258" role="img" aria-label="Έμβλημα της Φιλικής Εταιρείας">${flag(-1, 'ΗΕΑ')}${flag(1, 'ΗΘΣ')}<circle cx="120" cy="88" r="43" fill="#0d1615" stroke="${D9}" stroke-width="2"/>${L}<path d="M114 58h12v22h22v12h-22v26h-12V92H92V80h22z" fill="${G9}"/><g transform="translate(6 0)">${rods}</g><path d="M96 207q28-16 58 0M96 207q28 16 58 0" fill="none" stroke="#a3262c" stroke-width="5"/></svg>`
-})();
 function finish() {
   if (document.getElementById('seal')) return; talk.hidden = true; if (cine) { cine.wait = undefined; cine.skip = null; cine.cross = 0; cine.candle = ''; cine.touch = 0; cine.bow = 0; cine.sound = undefined; cine.ritual = 1; cine.hx = P.x; cine.hz = P.z } skipB.hidden = true; dropCandle(); reward();
-  const d = document.createElement('div'); d.id = 'seal'; d.innerHTML = `<div>${EMBLEM}<small>Αποστολή ολοκληρώθηκε</small><h2>Τα τρία καντήλια</h2><p>Νέα ιδιότητα: Μέλος της Φιλικής Εταιρείας</p><p>Πήρες τη Σφραγίδα της Φιλικής Εταιρείας</p><p>+300 εμπειρία</p><button class="go">Συνέχισε</button></div>`; document.body.append(d); sfx.bell(); const b = d.querySelector('button'); b.focus({ preventScroll: true });
+  const d = document.createElement('div'); d.id = 'seal'; d.innerHTML = `<div><small>Αποστολή ολοκληρώθηκε</small><h2>Τα τρία καντήλια</h2><p>Νέα ιδιότητα: Μέλος της Φιλικής Εταιρείας</p><p>+300 εμπειρία</p><button class="go">Συνέχισε</button></div>`; document.body.append(d); sfx.bell(); const b = d.querySelector('button'); b.focus({ preventScroll: true });
   const go = () => { d.remove(); if (cine) { cine.ritual = 0; cine.busy = 0; cine.vol = .35; cine.na = null } run9([page('Και τώρα, αν θέλεις τη συμβουλή μου, πήγαινε να φας κάτι και να ξεκουραστείς.\n\nΈχεις την όψη ανθρώπου που πέρασε τη νύχτα του πολεμώντας με πεθαμένους.'), page('Αύριο θα έχουμε αρκετή δουλειά.', () => FILIKOS.nod = 1)], () => { bye(); goal(); save() }) }; b.onclick = go; if (cine) cine.skip = go; skipB.hidden = true
 }
-/* η σφραγίδα: κειμήλιο αποστολής, έξω από τον ντορβά και τα μαγαζιά */
-{ const k = document.createElement('div'); k.id = 'kept'; k.hidden = true; k.innerHTML = `${pic('voulokeri')}<span class="r3">Σφραγίδα της Φιλικής Εταιρείας<small>Κειμήλιο. Μέλος της Φιλικής Εταιρείας</small></span>`; $('#stats').after(k); const old = ui.bag; ui.bag = () => { old(); $('#stats').insertAdjacentHTML('beforeend', virtueText()); k.hidden = !isFilikos() } }
+{ const old = ui.bag; ui.bag = () => { old(); $('#stats').insertAdjacentHTML('beforeend', virtueText() + (isFilikos() ? '<br>Μέλος της Φιλικής Εταιρείας' : '')) } }
 
 /* ---------- κάθε καρέ ---------- */
 {
