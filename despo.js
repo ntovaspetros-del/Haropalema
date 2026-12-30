@@ -54,11 +54,11 @@ function despDies() { DSP.st = 'dead'; DSP.a = .9; $('#boss').hidden = true; sfx
 
 /* ---------- η σκηνή ---------- */
 function ambushScene() {
-  zlogSet(); tambSet(1); DSP.st = 'none'; const X = DSP.home[0] - ZY.x, Z = DSP.home[1] - ZY.z, R = { desp: zrole('ψ', X, Z, { a: .3, pose: despo7.held }), a: zrole('β', X - .85, Z - .35, { a: 1.2, pose: grip }), b: zrole('β', X + 1.5, Z + .3, { a: -1.4, pose: loaf }), c: zrole('φ', 0, 0, { hid: 1, pose: aimP }), d: zrole('φ', 0, 0, { hid: 1, pose: aimP }), e: zrole('φ', 0, 0, { hid: 1, pose: aimP }) };
-  [['c', -2], ['d', .1], ['e', 2.1]].forEach(([k, u]) => { [R[k].x, R[k].z] = TAMB.at(u, 1.5); R[k].a = R[k].ta = TAMB.a + PI; R[k].up = -1.5 }); P.x = ZY.x; P.z = ZY.z + 70.4; P.a = PI; look.x = P.x; look.z = P.z;
+  zlogSet(); tambSet(1); DSP.st = 'none'; const X = DSP.home[0] - ZY.x, Z = DSP.home[1] - ZY.z, R = { desp: zrole('ψ', X, Z, { a: .3, pose: despo7.held }), a: zrole('β', X - .85, Z - .35, { a: 1.2, pose: grip }), b: zrole('β', X + 1.5, Z + .3, { a: -1.4, pose: loaf }), c: zrole('φ', 0, 0, { hid: 1, pose: aimP }), d: zrole('φ', 0, 0, { hid: 1, pose: aimP }) };
+  [['c', -1.3], ['d', 1.4]].forEach(([k, u]) => { [R[k].x, R[k].z] = TAMB.at(u, 1.5); R[k].a = R[k].ta = TAMB.a + PI; R[k].up = -1.5 }); P.x = ZY.x; P.z = ZY.z + 70.4; P.a = PI; look.x = P.x; look.z = P.z;
   function grip(J, t, o) { J.body.rotation.set(.08, .1, 0); mouth(J, t, isTalk('Ληστής')); hand(J, 'R', [-.12, 1.30, .48], .2); hand(J, 'L', [.22, 1.38, .44], .2); J.blade7.visible = false } function loaf(J, t) { J.body.rotation.set(-.04, 0, Math.sin(t * .8) * .03); mouth(J, t, isTalk('Δεύτερος ληστής')); hand(J, 'R', [-.34, 1.02, .16], .1); hand(J, 'L', [.24, 1.02, .16], .8) } function aimP(J, t, o) { POSE7.φ(Object.assign(o.r, { k7: o.pop ? 1 : 0 }), o.pop ? -1 : 0, 0) }
   const N1 = 'Ληστής', N2 = 'Δεύτερος ληστής';
-  stage({ roles: R, vol: .9, song: 'battle', hx: ZY.x + .6, hz: ZY.z + 61.6, ha: PI - .1, tick(dt, c) { for (const k of 'cde') { const q = R[k]; q.up = lerp(q.up, q.pop ? 0 : -1.5, Math.min(1, dt * 7)); q.r.g.position.y = q.up; q.r.g.visible = q.up > -1.2 } if (c.t < 1.3) c.vol = .3; else c.vol = .75 },
+  stage({ roles: R, vol: .9, song: 'battle', hx: ZY.x + .6, hz: ZY.z + 61.6, ha: PI - .1, tick(dt, c) { for (const k of 'cd') { const q = R[k]; q.up = lerp(q.up, q.pop ? 0 : -1.5, Math.min(1, dt * 7)); q.r.g.position.y = q.up; q.r.g.visible = q.up > -1.2 } if (c.t < 1.3) c.vol = .3; else c.vol = .75 },
     script: [
       [2.5, null, ['Δέσπω', 'Αφήστε με! Κάστανα κουβαλάω! Κάστανα έχω μονάχα!']],
       [0, null, [N1, 'Και ποιος σου είπε, μωρή, πως γυρεύουμε κάστανα;\n\nΟ καπετάνιος δίνει δέκα γρόσια για κάθε παραχωμένο.']],
@@ -67,7 +67,7 @@ function ambushScene() {
       [.8, () => { R.b.face = P; R.a.face = P; nz(.2, 500, 1, .3, 200) }, [N2, 'Στάσου. Έχουμε κόσμο.']],
       [0, null, [N1, 'Εσύ, ο φουστανελάς! Γύρνα πίσω στο Μισολόγγι και δεν είδες τίποτα.\n\nΟ δρόμος έκλεισε.']],
       [.5, () => { at(R.a, () => { tn(1900, 2500, .22, .2); tn(2500, 1700, .28, .2, 'sine', .24) }) }, null],
-      [.5, () => { R.c.pop = 1; nz(.1, 1800, 2, .3, 900) }, null], [.35, () => { R.d.pop = 1; nz(.1, 1900, 2, .3, 900) }, null], [.9, () => { R.e.pop = 1; nz(.1, 1700, 2, .3, 900); zflush(TAMB.x, TAMB.z, 7) }, null],
+      [.5, () => { R.c.pop = 1; nz(.1, 1800, 2, .3, 900) }, null], [.8, () => { R.d.pop = 1; nz(.1, 1900, 2, .3, 900); zflush(TAMB.x, TAMB.z, 7) }, null],
       [.7, c => { c.hz = ZY.z + 60.8 }, null],
       [.8, () => { R.a.pose = (J, t) => { J.body.rotation.set(.3, 0, 0); hand(J, 'R', [-.2, 1.2, .3], .2); hand(J, 'L', [-.05, 1.15, .3], .2) }; R.desp.pose = despo7.cower; tn(300, 180, .2, .3, 'sawtooth') }, ['Δέσπω', '(Του δαγκώνει το χέρι και σέρνεται πίσω από το κάρο.)\n\nΜην τους αφήσεις! Μη μ’ αφήσεις εδώ!']],
       [0, null, [N1, 'Μ’ έφαγε η σκύλα! Φάτε τους και τους δυο!']]
@@ -75,15 +75,13 @@ function ambushScene() {
 }
 function ambushFight() {
   tambSet(1); clearFoes(); Object.assign(DSP, { on: 1, hp: 100, st: 'cower', x: DSP.home[0], z: DSP.home[1], a: .5, cry: 0, n: 0, t: 0, dry: 0, tip: 0 }); P.keg = Math.max(P.keg, 2); P.fys = Math.max(P.fys, 6); $('#boss').hidden = false; $('#boss h2').textContent = 'Δέσπω';
-  const put = (k, x, z, o = {}) => { const e = spawn(k, x, z, { fast: 1 }); e.st = 'go'; e.tm = 0; e.cd = rnd(.5, 1.1); Object.assign(e, { x, z }, o); return e }; put('β', DSP.x - 1.6, DSP.z + .2, { vic: 1 }); put('β', DSP.x - .4, DSP.z + 2.4); put('β', DSP.x - 3.6, DSP.z + 1); [-2, .1, 2.1].forEach((u, i) => { const [x, z] = TAMB.at(u, 1.5); put('φ', x, z, { hold: 1, hx: x, hz: z, cd: 1.6 + i * .9 }) });
+  const put = (k, x, z, o = {}) => { const e = spawn(k, x, z, { fast: 1 }); e.st = 'go'; e.tm = 0; e.cd = rnd(.5, 1.1); Object.assign(e, { x, z }, o); return e }; put('β', DSP.x - 1.6, DSP.z + .2, { vic: 1 }); put('β', DSP.x - .4, DSP.z + 2.4); [-1.3, 1.4].forEach((u, i) => { const [x, z] = TAMB.at(u, 1.5); put('φ', x, z, { hold: 1, hx: x, hz: z, cd: 1.6 + i * .9 }) });
   toast('Σώσε τη Δέσπω', 'Τίναξε το ταμπούρι με βαρέλι. Τα βόλια σου δεν το περνάνε'); goal()
 }
 function dspStep(dt) { // όσο κρατά η ενέδρα
   DSP.t += dt; const L = E.filter(e => e.st !== 'dead'), free = L.filter(e => !e.hold); $('#bossF').style.width = clamp(DSP.hp, 0, 100) + '%';
   if (DSP.hp > 0) { if (!L.some(e => e.vic) && DSP.t > 4) { const c = free.filter(e => e.k === 'β').sort((a, b) => dist(a, DSP) - dist(b, DSP))[0]; if (c && (DSP.vt = (DSP.vt || 0) + dt) > 1.6) { DSP.vt = 0; c.vic = 1; num(c.x, 2.8, c.z, '«Τη γυναίκα!»', '#ffd0a0', 17, 1.6) } } }
-  if (DSP.n === 0 && free.length < 2 && TAMB.up && DSP.t > 5) { DSP.n = 1; for (const k of 'ββ') zspawn(k, 6) } // όσο στέκει το ταμπούρι έρχονται κι άλλοι
-  else if (DSP.n === 1 && !free.length && TAMB.up && (DSP.w = (DSP.w || 0) + dt) > 5) { DSP.w = 0; if (DSP.hp > 0) zspawn('β', 6).vic = 1; else zspawn('β', 6) }
-  if (!TAMB.up && DSP.n < 2) { DSP.n = 2; later(1.2, () => { for (const k of P.lv > 7 ? 'ββφ' : 'βφ') zspawn(k, 7) }) ; DSP.hold = 2.4 }
+  if (!TAMB.up && DSP.n < 2) { DSP.n = 2; later(1.2, () => { zspawn('β', 7) }) ; DSP.hold = 2.4 }
   if (TAMB.up && !P.keg && !keg7) { if ((DSP.dry += dt) > 4 && !DSP.pick) { DSP.pick = zadd(BAR, 5.4, 62.4); DSP.pick.scale.setScalar(.8); toast('Ένα βαρέλι κύλησε από το κάρο', 'Πάρ’ το') } } else DSP.dry = 0;
   if (DSP.pick) { if (rnd() < .2) spark(DSP.pick.position.x, 1, DSP.pick.position.z, 1, '#ffc870', { v: .3, up: 1, g: 0, l: .8, k: 2 }); if (hyp(P.x - DSP.pick.position.x, P.z - DSP.pick.position.z) < 1.3) { ZG.remove(DSP.pick); DSP.pick = null; P.keg++; sfx.get(); num(P.x, 2.8, P.z, '+1 βαρέλι', '#f0b060', 18, 1.4) } }
   if ((DSP.hold = (DSP.hold || 0) - dt) < 0 && !TAMB.up && DSP.n === 2 && !L.length && !timers.length) { DSP.on = 0; $('#boss').hidden = true; zCP = 'exo'; if (DSP.hp > 0) later(.7, thanksScene); else { ZYG.desp = 3; ZYG.desb = 0; quest(6, 'Η Δέσπω έμεινε στους πρόποδες', 'Κανείς δεν ξέρει ακόμα πώς τη λένε στο χωριό της'); goal(); save() } }
@@ -125,7 +123,7 @@ DIARY.push({ on: () => ZYG.desp === 2, t: 'Η Δέσπω', x: () => 'Στους 
 { const old = zGoal; zGoal = () => place === 'zygos' && DSP.on ? [TAMB.up ? (DSP.hp > 0 ? 'Σώσε τη Δέσπω. Ανατίναξε το ταμπούρι' : 'Ανατίναξε το ταμπούρι με βαρέλι') : 'Τελείωνε με τους ληστές', null] : old() }
 
 /* ---------- φυλαχτό: ταχύτητα που τρώει πνοή ---------- */
-const HASTE = { ms: 1.38, as: 1.45, eat: 13, back: 5.5, kill: 5, min: 15 }; P.mana = 100; P.hst = 0;
+const HASTE = { ms: 1.38, as: 1.45, eat: 13, back: 1.5, kill: 2, min: 30 }; P.mana = 100; P.hst = 0;
 const hstB = document.createElement('button'); hstB.id = 'hst'; hstB.hidden = true; hstB.setAttribute('aria-label', 'Φυλαχτό της Δέσπως'); hstB.innerHTML = pic('fylachto') + '<em>F</em>'; $('#hud').append(hstB); const mnB = $('#mn'), mnI = mnB.firstElementChild; mnB.title = 'Πνοή';
 const hstUI = () => { hstB.hidden = mnB.hidden = ZYG.desp !== 2 }, hstSet = v => { if (P.hst === v) return; P.hst = v; stats(); hstB.classList.toggle('lit', !!v); if (v) { decal(3, P.x, P.z, 0, 3, 3, .4, '#9fe4ff'); spark(P.x, .8, P.z, 26, '#9fe4ff', { v: 3, up: 3, g: 1, l: .7, k: 2.4 }); tn(330, 880, .35, .16, 'triangle'); nz(.4, 900, .8, .3, 3200) } else tn(620, 260, .3, .1, 'triangle') };
 cast.hst = () => { if (ZYG.desp !== 2) return; if (P.hst) return hstSet(0); if (P.mana < HASTE.min) return poor('Δεν έχεις πνοή'); hstSet(1) };
@@ -150,18 +148,11 @@ function liasScene() {
       [1.5, () => { R.l.tx = Q.x - 1.6; R.l.tz = Q.z - 1.6; R.l.sp = 2.2; R.m.tx = Q.x - 3.4; R.m.tz = Q.z - .9; R.m.sp = 2.5 }, [L, 'Στάσου! Μη χτυπάς ακόμα!\n\nΠρώτα βγάζω λόγο. Πάντα βγάζω λόγο.']],
       [.5, () => { R.l.wrong = 1; R.l.tx = undefined; R.l.face = { x: Q.x + 6, z: Q.z - 6 } }, [L, '(Ξεροβήχει. Σημαδεύει με το σπαθί ένα πουρνάρι.)\n\nΕσύ! Που ήρθες στο λημέρι μου και με κοιτάς κατάματα!']],
       [0, null, [B, 'Καπετάνιε… από δω είναι ο άνθρωπος.']],
-      [.4, () => { R.l.wrong = 0; R.l.face = P }, [L, 'Το ξέρω πού είναι ο άνθρωπος, Μπίλια! Το πουρνάρι φοβέριζα. Για να πάρει μάθημα.']],
-      [0, null, [L, 'Είμαι ο Στραβο-Λιάς! Με τρέμουν επτά βουνά!']],
+      [.3, () => { R.l.wrong = 0; R.l.face = P }, [L, 'Το πουρνάρι φοβέριζα, για να πάρει μάθημα! Εμένα με τρέμουν επτά βουνά!']],
       [0, null, [B, 'Τρία, καπετάνιε. Και το ένα είναι λόφος.']],
-      [0, null, [L, 'Δε μιλάς, ε; Κι η γυναίκα μου δε μιλούσε. Τριάντα μέρες δε μου μίλησε.\n\nΤην τριακοστή πρώτη έφυγε με τον γανωτή. Μου πήραν και το τηγάνι.']],
-      [0, null, [B, 'Καλό τηγάνι.']],
-      [.9, () => { R.l.sad = 1 }, [L, '(Η φωνή του χαμηλώνει.)\n\nΔυο αγόρια είχα. Τα πήρε η θέρμη την ίδια βδομάδα. Τα έθαψα με τούτα τα χέρια.\n\nΉρθε ένας και μου είπε: σκάψε για μένα, Λια, κι εγώ θα σου φέρω πίσω τα δικά σου.']],
-      [0, null, [L, 'Εκατό λάκκους άνοιξα. Στον εκατοστό μού έφερε τον μικρό.\n\nΕίχε το πρόσωπό του. Είχε τη φωνή του.\n\nΚαι μ’ έλεγε «κύριε».']],
-      [.7, null, [B, 'Καπετάνιε… κλαις;']],
-      [0, null, [L, 'Με το στραβό κλαίω. Το στραβό δε μετράει.']],
-      [.6, () => { R.l.sad = 0 }, [L, '(Σκουπίζεται με το ζωνάρι. Φουσκώνει το στήθος.)\n\nΠού είχα μείνει; Α, ναι.\n\nΘΑ ΣΕ ΣΦΑΞΩ!']],
-      [0, null, [B, 'Να χειροκροτήσω τώρα;']],
-      [0, null, [L, 'Μετά, Μπίλια. Μετά.', [['Χειροκρότησέ τον', () => { end7 = 1 }], ['Τράβα το σπαθί']]]],
+      [.9, () => { R.l.sad = 1 }, [L, '(Η φωνή του χαμηλώνει.)\n\nΔυο αγόρια είχα. Τα πήρε η θέρμη. Κι ήρθε ένας και μου είπε: σκάψε για μένα, Λια, να σου τα φέρω πίσω.']],
+      [0, null, [L, 'Εκατό λάκκους άνοιξα. Μου έφερε τον μικρό. Είχε τη φωνή του.\n\nΚαι μ’ έλεγε «κύριε».']],
+            [.6, () => { R.l.sad = 0 }, [L, '(Σκουπίζεται με το ζωνάρι.)\n\nΜε το στραβό κλαίω. Το στραβό δε μετράει.\n\nΠού είχα μείνει; Α, ναι. ΘΑ ΣΕ ΣΦΑΞΩ!', [['Χειροκρότησέ τον', () => { end7 = 1 }], ['Τράβα το σπαθί']]]],
       [.1, () => { if (end7) { R.m.clap = 1; for (let i = 0; i < 5; i++) later(.01, () => nz(.05, 1500, 1.5, .3, 900)) } }, null],
       [.2, c => { if (!end7) c.wait = 0 }, null],
       [.1, null, null]
