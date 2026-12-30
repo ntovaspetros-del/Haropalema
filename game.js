@@ -49,7 +49,7 @@ const sfx = {
 const HJ = [0, 1, 4, 5, 7, 8, 10, 12]; let nx = 0, dg = 3; const plucks = {};
 function pluck(n, v) { if (!ac || muted) return; if (!plucks[n]) { const fr = 146.8 * 2 ** (n / 12), N = Math.round(ac.sampleRate / fr), len = ac.sampleRate * 2.2 | 0, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++)d[i] = i < N ? rnd(-1, 1) * .6 : (d[i - N] + d[i - N + 1 > 0 ? i - N + 1 : 0]) * .4975; plucks[n] = b } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = plucks[n]; g.gain.value = v; s.connect(g); g.connect(master); s.start() }
 // Τρία πρωτότυπα κομμάτια που αλλάζουν ομαλά: εξερεύνηση, μάχη, bosses. Αν δεν φορτώσουν, παίζει το απλό λαούτο.
-const TRACKS = { town: .6, explore: .62, battle: .5, boss: .58 }, PRE = .5; let musicG, songs = {}, songOn = '', fightT = 0, songsUp = 0, stingers = null;
+const TRACKS = { town: .6, explore: .62, battle: .5, boss: .58, scholi: .6 }, PRE = .5; let musicG, songs = {}, songOn = '', fightT = 0, songsUp = 0, stingers = null;
 function loadMusic() {
   musicG = ac.createGain(); musicG.gain.value = 1; musicG.connect(master);
   for (const k in TRACKS) fetch('music_' + k + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer() }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { const g = ac.createGain(); g.gain.value = 0; g.connect(musicG); songs[k] = { buf, g, src: null }; songsUp++; if (songsUp === 1 && drones) drones.forEach(d => d.gain.setTargetAtTime(0, ac.currentTime, 1.2)) }).catch(() => { })
@@ -63,7 +63,7 @@ function music(dt) {
   if (!ac) return; if ((duckT -= dt) <= 0) duck = 1; if (musicG) musicG.gain.setTargetAtTime((cine ? cine.vol : paused ? .35 : P.dead ? .25 : place === 'church' ? .5 : 1) * duck, ac.currentTime, .3);
   if (songsUp) {
     const b = boss && boss.st !== 'dead', near = E.some(e => e.st !== 'dead' && !e.boss && dist(e, P) < 16); fightT = near ? 4.5 : fightT - (paused ? 0 : dt);
-    const want = b ? 'boss' : fightT > 0 ? 'battle' : place === 'town' && songs.town ? 'town' : 'explore'; if (b && songs.boss && songs.boss.src && songOn === 'boss' && boss.k !== stingers) { songOn = ''; const o = songs.boss.src; songs.boss.g.gain.setTargetAtTime(0, ac.currentTime, .4); o.stop(ac.currentTime + 2.5); songs.boss.src = null } if (b) stingers = boss.k; if (songs[want]) playSong(want, want === 'explore' || want === 'town' ? 4 : 1.4); if (songOn) return
+    const want = b ? 'boss' : fightT > 0 ? 'battle' : place === 'school' && songs.scholi ? 'scholi' : place === 'town' && songs.town ? 'town' : 'explore'; if (b && songs.boss && songs.boss.src && songOn === 'boss' && boss.k !== stingers) { songOn = ''; const o = songs.boss.src; songs.boss.g.gain.setTargetAtTime(0, ac.currentTime, .4); o.stop(ac.currentTime + 2.5); songs.boss.src = null } if (b) stingers = boss.k; if (songs[want]) playSong(want, want === 'explore' || want === 'town' ? 4 : want === 'scholi' ? 2.2 : 1.4); if (songOn) return
   }
   if (paused) return; nx -= dt; if (nx > 0) return; const f = E.length > 0; dg = clamp(dg + pick([-2, -1, -1, 1, 1, 2]), 0, 7); pluck(HJ[dg], f ? .3 : .22); if (rnd() < .22) pluck(-12, .3); nx = f ? pick([.2, .2, .4, .4]) : pick([.35, .7, .7, 1.4, 2.1]) }
 

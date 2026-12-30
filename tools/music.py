@@ -167,10 +167,38 @@ def town():
     for bar,ns,T in M: S.put(bowed([(a*b,n,o) for a,n,o in ns],T*b,.7),bar*B,.24,.35,.7); S.put(bowed([(a*b,n-12,0) for a,n,o in ns],T*b,.5),bar*B+.03,.07,.5,.7)
     for bar in(1,10,18,26): S.put(voices((-12,-5),5*B,'u'),bar*B-1,.13,0,.8)
     S.put(bell(-5),9*B,.09,.5,1.); S.put(bell(-5),9*B+2*b,.06,.5,1.); return S.mix(3.2,3800,1.,.105),S.n
+# ---------- 5. σχολή: ηπειρώτικη πεντατονική, φλογέρα και αραιό λαούτο. Κανένα τύμπανο, πολλή σιωπή
+def flute(notes,T,breath=.05):
+    """φλογέρα: notes=[(χρόνος, νότα, στολίδι)], γλιστρήματα από κάτω και ανάσα"""
+    n=int(T*SR); t=np.arange(n)/SR; f=np.zeros(n); amp=np.zeros(n)
+    for i,(s0,sm,orn) in enumerate(notes):
+        e1=notes[i+1][0] if i+1<len(notes) else T; a=int(s0*SR); e=int(e1*SR); k=t[a:e]-s0; g=sm-(1.1 if orn<0 else .35)*np.exp(-k/.06)
+        if orn>0: g=g+orn*((k>.06)&(k<.13))
+        f[a:e]=g+.14*np.sin(2*np.pi*4.6*k)*np.clip((k-.45)/.7,0,1); amp[a:e]=np.clip(.45+k/.12,0,1)*(1-.35*np.clip(k/max(.3,e1-s0),0,1))
+    f=lp(f-f[0],30,1)+f[0]; amp=lp(amp,14,1); ph=2*np.pi*np.cumsum(hz(f))/SR; x=np.sin(ph)+.20*np.sin(2*ph+.4)+.07*np.sin(3*ph)+.02*np.sin(4*ph)
+    b=bp(rng.normal(size=n),900,4200,1); x=x*amp+breath*b*amp*(1.2+np.sin(ph))*2; x*=np.minimum(1,t/.10)*np.minimum(1,(T-t)/.5); return lp(x/np.abs(x).max(),5200,1)
+@lru_cache(None)
+def santouri(sm,T=3.6):
+    """σαντούρι με μαλακή μπαγκέτα"""
+    t=np.arange(int(T*SR))/SR; x=np.zeros(len(t))
+    for d in(-.035,.0,.04):
+        for r,a in((1,1.),(2.003,.42),(3.01,.20),(4.03,.09),(5.06,.04)): x+=a*np.sin(2*np.pi*hz(sm+d)*r*t+r)*np.exp(-t*(1.1+.75*r))
+    x[:500]+=lp(rng.normal(size=500),1800)*np.linspace(1,0,500)*.25; x*=np.minimum(1,t/.004)*np.minimum(1,(T-t)/.3); return x/np.abs(x).max()
+def scholi():
+    b=60/54; B=4*b; S=Song(18*B); C=[(0,7,12),(0,7,15),(-2,5,12),(0,7,12),(3,10,15),(-2,5,10),(-5,2,7),(0,7,12),(0,7,12)]
+    for i,c in enumerate(C):
+        t=i*2*B; S.put(pad([x-12 for x in c],2*B+3,520),t-1.4,.17,.1,.7); S.put(voices((c[0]-12,c[0]-5),2*B+2.6,'u',1.8),t-1.2,.11,0,.9); S.put(pluck(c[0]-12,.28,3.2),t+rng.normal()*.01,.36,-.18,.5); S.put(pluck(c[1]-12,.25,3.),t+2*b,.20,-.12,.5)
+        for q,k,v in((1.5,2,.6),(4,1,.5),(5.5,2,.55),(6.5,0,.35)): S.put(pluck(c[k],.26+.1*v,2.8),t+q*b+rng.normal()*.016,.30*v,-.25,.6)
+    for bar,ns in((1,[(2,12),(2.5,15),(3,17)]),(3,[(1,19),(2,17),(3,15)]),(5,[(2,12),(3,10)]),(7,[(1,12),(1.5,15),(2.5,12)]),(9,[(0,15),(1,17),(2.5,22)]),(11,[(1,17),(2,15)]),(13,[(1,14),(2,12),(3,7)]),(15,[(0,12),(1,15),(2,19),(3,24)]),(17,[(1,19),(2,12)])):
+        for q,n in ns: S.put(santouri(n),bar*B+q*b+rng.normal()*.014,.13,.42,.9)
+    F=[(2,[(0,12,-1),(1.5,15,0),(2,17,2),(4,15,0),(4.5,12,0),(5,10,0),(6,12,-1)],9),(6,[(0,19,-1),(2,17,0),(2.5,15,0),(3,17,2),(5,12,0),(6,10,0),(6.5,7,0),(7,12,-1)],10),(11,[(0,15,-1),(1,17,0),(2,19,2),(3.5,22,0),(4,19,0),(5.5,17,0),(6,15,2),(7.5,12,0),(8,10,0),(9,12,-1)],12),(16,[(0,7,-1),(1,10,0),(2,12,2),(4,10,0),(4.5,7,0),(5,5,0),(6,0,-1)],9)]
+    for bar,ns,T in F: S.put(flute([(a*b,n,o) for a,n,o in ns],T*b),bar*B+rng.normal()*.02,.145,.18,1.)
+    for bar in(0,8): S.put(bell(0,6),bar*B,.045,-.4,1.)
+    return S.mix(3.6,3400,1.05,.092),S.n
 if __name__=='__main__':
     pre=int(.5*SR)
     pick=sys.argv[1:]
-    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss)):
+    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi)):
         if pick and name not in pick: continue
         m,n=fn(); x=np.concatenate([m[-pre:],m,m[:pre]]); p=(np.clip(x,-1,1)*32767).astype('<i2')
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k',f'music_{name}.mp3'],input=p.tobytes(),check=True); print(name,'loop',n/SR)
