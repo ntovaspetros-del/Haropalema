@@ -1,5 +1,5 @@
 // Αρχική οθόνη, θέσεις αποθήκευσης, μενού παύσης και το βελάκι που θυμίζει να σώσεις.
-// Η αυτόματη αποθήκευση μένει στο haropalema1. Οι έξι θέσεις του παίκτη στο haropalema_s, οι παλιές πρόοδοι στο haropalema_old. Κάθε εγγραφή: { d: δεδομένα, at: πότε σώθηκε }
+// Η αυτόματη αποθήκευση μένει στο haropalema1. Οι είκοσι θέσεις του παίκτη στο haropalema_s, οι παλιές πρόοδοι στο haropalema_old. Κάθε εγγραφή: { d: δεδομένα, at: πότε σώθηκε }
 /* ---------- ιστορία: κομμάτια που κλείνουν ---------- */
 // k: γράμμα που μένει στο ms με τη σειρά που έγιναν. on: διαβάζει δεδομένα αποθήκευσης. x: σχόλιο στη θέση. Νέο κεφάλαιο: νέες γραμμές εδώ και στο CHAP
 const zy7 = s => s.zyg || {}, MILE = [
@@ -11,7 +11,7 @@ const CHAP = [['Κεφάλαιο Α΄', 'Οι νεκροί δεν μένουν �
 const chap7 = s => CHAP.filter(c => c[2](s)).pop(), note7 = s => { const done = MILE.filter(m => m.on(s)), last = [...(s.ms || '')].reverse().map(k => done.find(m => m.k === k)).find(Boolean) || done[done.length - 1]; return last ? last.x(s) : 'Μόλις έφτασες στο Μισολόγγι' };
 let playT = 0, MS7 = '', due7 = 0, dueT = 0;
 /* ---------- αποθήκη ---------- */
-const SK7 = 'haropalema_s', OK7 = 'haropalema_old', NS7 = 6, rd7 = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } }, wr7 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } };
+const SK7 = 'haropalema_s', OK7 = 'haropalema_old', NS7 = 20, rd7 = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } }, wr7 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } };
 const pack7 = () => { const z = (place === 'zygos' || place === 'spilia') && ZYG.st > 0; return { lv: P.lv, xp: P.xp, eq: P.eq, bag: P.bag, lit, diff, kills: P.kills, t: clockT, ...extraSave(), pt: Math.round(playT), ms: MS7, pn: $('#place').textContent, ...(z ? { pl: 'zygos', cp: zCP } : {}) } };
 save = () => { if (run) wr7(KEY, pack7()) };
 const good7 = s => s && s.lit && s.lv, time7 = s => s.pt === undefined ? s.t || 0 : s.pt;

@@ -1,6 +1,6 @@
 // «Τα τρία καντήλια»: η εκκλησία στο Κοιμητήρι ανοίγει με το τρίτο καντήλι. Μέσα περιμένει ο Ιωάννης Παπαρρηγόπουλος.
 const CHURCH = { x: 500, z: 300, door: { x: -16.2, z: -89.5 }, exit: { x: 500, z: 305.1 } };
-const churchUnlocked = () => lit[1] && lit[2] && lit[3], isFilikos = () => !!FILO.filikiMember;
+const churchUnlocked = () => !!FILO.kantilia || lit[1] && lit[2] && lit[3], isFilikos = () => !!FILO.filikiMember;
 /* ---------- οι εικόνες πάνω σε ξύλο και σοβά: φθαρμένες μορφές, χωρίς συγκεκριμένο πρότυπο ---------- */
 const saintTex = (seedN, w, h, o = {}) => {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), R = n => { const v = Math.sin(seedN * 91.7 + n * 37.3) * 43758.5; return v - Math.floor(v) }, cx0 = w / 2, u = w / 100;
@@ -60,8 +60,8 @@ let churchDoor; const gate2 = []; // gate2: τα δύο φύλλα της πόρ
 // Μόνο νύχτα, και μόνο αφού ακουστεί η πρόσκληση του Παπαρρηγόπουλου. Κάθε νησάκι γεμίζει μία φορά σε κάθε ταξίδι. Τα καντήλια μένουν αναμμένα
 const nightHunt = () => !!night && churchUnlocked() && !!FILO.filikiInvitationReceived;
 const nightLevel = () => place === 'isles' && lit[region] && region && nightHunt() ? clamp((P.lv - 3) * .1, 0, 3) : 0; // δυναμώνουν μαζί σου, και δίνουν ανάλογη εμπειρία
-const nightLeft = () => [1, 2, 3].filter(k => !(wave[k] && wave[k].done)).length;
-const nightGoal = () => isFilikos() && nightHunt() ? (nightLeft() ? `Νύχτα στα νησάκια: ${3 - nightLeft()} από 3 ησύχασαν` : 'Ησύχασαν. Ο βαρκάρης περιμένει στη βάρκα') : '';
+const nightLeft = () => [1, 2, 3].filter(k => !(FILO.nq || '').includes(k)).length;
+const nightGoal = () => isFilikos() && nightHunt() && !ISL_BUSY() && FILO.ret !== 1 ? (nightLeft() ? `Νύχτα στα νησάκια: ${3 - nightLeft()} από 3 ησύχασαν` : 'Ησύχασαν. Ο βαρκάρης περιμένει στη βάρκα') : '';
 function nightQuiet(k) { const c = candles[k]; sfx.bell(); decal(3, c.x, c.z, 0, 10, 10, 1.1, '#ffb050'); P.hp = Math.min(S.hp, P.hp + S.hp * .5); if (nightLeft()) { const c2 = 12 + P.lv * 3; P.gold += c2; num(P.x, 2.6, P.z, '+' + c2 + ' γρόσια', '#d9b45a', 18, 1.6) } else drop(P.x, P.z, item(P.lv + 1, Math.max(2, rollR(.05)))); toast('Ησύχασαν για απόψε', nightLeft() ? '' : 'Θα ξαναβγούν όταν γυρίσεις νύχτα'); goal(); save() }
 
 /* ---------- η πόρτα που ανοίγει ---------- */
@@ -72,10 +72,10 @@ function churchOpens() { // μόλις ανάψει το τρίτο καντήλ
   duck = .12; duckT = 8; doorAt = time + 3.4; toast('Τα τρία καντήλια άναψαν'); later(1.1, farBell); later(3.4, () => creak(CHURCH.door, 1.6)); later(4.6, () => { toast('Η πόρτα της εκκλησίας άνοιξε', 'Μπες στην εκκλησία'); if (!calm) shake = Math.max(shake, .12) })
 }
 const churchGoal = () => isFilikos() ? (ZYG.st === 9 || (!ZYG.st && zygReady()) ? 'Μίλησε με τον Παπαρρηγόπουλο' : place === 'church' ? (ZYG.st > 0 && ZYG.st < 9 ? 'Πήγαινε στον Ζυγό, από τη βόρεια έξοδο' : 'Αύριο θα έχει δουλειά') : ZYG.st > 0 && ZYG.st < 9 ? 'Ο βαρκάρης σε γυρίζει για τον Ζυγό' : 'Ο βαρκάρης σε γυρίζει στο Μισολόγγι') : FILO.filikiInvitationReceived ? 'Ο Παπαρρηγόπουλος περιμένει την απάντησή σου' : place === 'church' ? 'Πλησίασε τον άνδρα με την κάπα' : 'Μπες στην εκκλησία';
-const churchTarget = () => { if (isFilikos() && nightHunt()) for (let k = 1; k < 4; k++) if (!(wave[k] && wave[k].done)) return { x: ISL[k].x, z: ISL[k].z, k }; if (!isFilikos() || ZYG.st === 9 || (!ZYG.st && zygReady())) return { ...CHURCH.door, k: 3 }; const b = NPCS.find(n => n.place === 'isles'); return { x: b.x, z: b.z, k: 0 } };
+const churchTarget = () => { if (isFilikos() && nightHunt() && !ISL_BUSY() && FILO.ret !== 1) for (let k = 1; k < 4; k++) if (!(FILO.nq || '').includes(k)) return { x: ISL[k].x, z: ISL[k].z, k }; if (!isFilikos() || ZYG.st === 9 || (!ZYG.st && zygReady())) return { ...CHURCH.door, k: 3 }; const b = NPCS.find(n => n.place === 'isles'); return { x: b.x, z: b.z, k: 0 } };
 let cameHunting = false; function goChurch() { cameHunting = nightHunt(); enter('church', CHURCH.x, CHURCH.z + 4.7, PI); inDoorK = inDoorGo = FILO.paparrigopoulosMet ? 1 : 0; churchTried = 0; toast('Η εκκλησία', FILO.paparrigopoulosMet ? '' : 'Κάποιος είναι ήδη μέσα') }
-function leaveChurch() { const w = wave; enter('isles', CHURCH.door.x + .2, CHURCH.door.z + .6, 0); region = 3; wave = cameHunting ? w : { 1: { done: 1 }, 2: { done: 1 }, 3: { done: 1 } }; goal(); save() }
-SPOTS.push({ place: 'isles', ...CHURCH.door, name: 'Εκκλησία', mark: () => churchUnlocked() && !isFilikos() ? '!' : '', talk: n => { if (!churchUnlocked()) return say(n, 'Η πόρτα της εκκλησίας είναι κλειδωμένη.', [['Εντάξει', bye]]); fadeTo(goChurch) } }, { place: 'church', ...CHURCH.exit, name: 'Η πόρτα', talk: () => { creak(CHURCH.exit, .6); fadeTo(leaveChurch) } });
+function leaveChurch() { const w = wave; enter('isles', CHURCH.door.x + .2, CHURCH.door.z + .6, 0); region = 3; wave = w; goal(); save() }
+SPOTS.push({ place: 'isles', ...CHURCH.door, name: 'Εκκλησία', free: () => churchUnlocked(), mark: () => churchUnlocked() && !isFilikos() ? '!' : '', talk: n => { if (!churchUnlocked()) return say(n, 'Η πόρτα της εκκλησίας είναι κλειδωμένη.', [['Εντάξει', bye]]); fadeTo(goChurch) } }, { place: 'church', ...CHURCH.exit, name: 'Η πόρτα', talk: () => { creak(CHURCH.exit, .6); fadeTo(leaveChurch) } });
 
 /* ---------- Ιωάννης Παπαρρηγόπουλος ---------- */
 const PAPA = { n: 'Ιωάννης Παπαρρηγόπουλος', u: 'Άγνωστος' }, HOME = [CHURCH.x + 2.35, CHURCH.z + .1]; let churchTried = 0;
@@ -223,7 +223,7 @@ function ritual() {
   const speak = () => { cine.bow = 1; run9([page('Κράτησε το κερί στο αριστερό σου χέρι.\n\nΆκουσε προσεκτικά τα λόγια που θα σου πω και επανάλαβέ τα από μέσα σου.'), ...OATH.map(t => page(t))], () => { talk.hidden = true; after(1.8, () => { cine.nx = X - .78; cine.nz = Z - 2.52; cine.na = -.2; let u = 0; const s = cine.step; cine.step = dt => { u = Math.min(1, u + dt / 1.1); cine.touch = u; cine.bow = 0; s(dt) }; after(1.5, () => say(FILIKOS, 'Από σήμερα είσαι αδελφός μας.\n\nΚαλώς όρισες στη Φιλική Εταιρεία.', [['Συνέχισε', () => { talk.hidden = true; KERI.on = false; nz(.4, 1800, .7, .2, 300); spark(KERI.g.position.x, KERI.g.position.y + .2, KERI.g.position.z, 14, '#8f8f8c', { v: .15, up: .7, g: -.25, l: 2, k: .3, s: .3 }); after(1.8, finish) }]])) }) }) }
 }
 function reward() { // μία φορά, ακόμα κι αν η σκηνή προσπεραστεί ή ξαναπαιχτεί
-  FILO.filikiMember = 1; if (!FILO.filikiRewardClaimed) { FILO.filikiRewardClaimed = 1; gain(300); nums = [] } ui.bag(); goal(); save()
+  if (!FILO.filikiMember) { FILO.ret = 1; wave = {} } FILO.filikiMember = 1; if (!FILO.filikiRewardClaimed) { FILO.filikiRewardClaimed = 1; gain(300); nums = [] } ui.bag(); goal(); save()
 }
 function finish() {
   if (document.getElementById('seal')) return; talk.hidden = true; if (cine) { cine.wait = undefined; cine.skip = null; cine.cross = 0; cine.candle = ''; cine.touch = 0; cine.bow = 0; cine.sound = undefined; cine.ritual = 1; cine.hx = P.x; cine.hz = P.z } skipB.hidden = true; dropCandle(); reward();
