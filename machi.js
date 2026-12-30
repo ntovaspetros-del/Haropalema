@@ -17,21 +17,22 @@ const MOVE7 = {
   spin: { arc: PI + .1, reach: .1, stun: .5, kb: 8, turn: TAU, e: [1, 0, 0], p: [[[-.56, 1.30, -.04], [-.90, .06, -.35], -.6, .02], [[-.34, 1.24, .42], [-.55, .0, .85], .1, .16], [[.05, 1.20, .50], [.35, -.05, .95], .45, .10]] }
 };
 /* ---------- τρία κουμπιά: συνεχίζω, αποφεύγω ή διακόπτω ----------
-   Κλικ κλικ κλικ: δύο κοφτές και μια βαριά. Κλικ, παύση, κλικ: διαγώνια που σπρώχνει και κλείνει τη σειρά. Οι βαριές δεσμεύουν ώσπου να τελειώσουν.
+   Κλικ κλικ κλικ: δύο κοφτές και μια βαριά. Κλικ, παύση, κλικ, ή πάτα και κράτα: διαγώνια που σπρώχνει και κλείνει τη σειρά. Οι βαριές δεσμεύουν ώσπου να τελειώσουν.
    Η κουμπουριά ανάμεσα δεν μετρά ως παύση: η σειρά συνεχίζει από εκεί που έμεινε. Ο ελιγμός κόβει μόνο τις κοφτές, και κλικ στην έξοδό του είναι αντεπίθεση.
    P.combo: πόσες κοφτές έγιναν, 0 μόλις κλείσει. P.gap: χρόνος αδράνειας από την τελευταία. PAY: από πόσο και πάνω λογίζεται παύση, OUT: πότε ξεχνιέται η σειρά */
 const PAY = .15, OUT = 1.05, TIM = { light: .83, third: 1.42, diag: 1.52, spin: 1.6, ctr: .80 }, DMG = { light: .85, third: 2.05, diag: 1.95, spin: 1.7, ctr: 1.35 };
 const HIP7 = 1.2; let side7e = 0; // side7e: σε ποια μεριά έμεινε το σπαθί, 1 αριστερά, -1 δεξιά
 // προς ποιον γυρίζει: ο κοντινός, μα με προτίμηση σε όποιον έχει ήδη μπροστά του. Αυτός που διάλεξες με το ποντίκι προηγείται
-function face7(tg) { if (tg && !touch) return angTo(P, tg); let b = null, q = 1e9; for (const e of E) if (e.st !== 'dead') { const d = dist(e, P) - e.r; if (d > TUNE.hero.range + .2) continue; const v = d + Math.abs(adiff(P.a, angTo(P, e))) * .75; if (v < q) { q = v; b = e } } return b ? angTo(P, b) : null }
+function face7(tg, cur) { // cur: με το ποντίκι, μετρά προς τα πού δείχνει ο κέρσορας
+  const A = cur ? Math.atan2(mouse.wx - P.x, mouse.wz - P.z) : P.a; if (tg && !touch) return angTo(P, tg); let b = null, q = 1e9; for (const e of E) if (e.st !== 'dead') { const d = dist(e, P) - e.r; if (d > TUNE.hero.range + .2) continue; const v = d + Math.abs(adiff(A, angTo(P, e))) * (cur ? 1.3 : .75); if (v < q) { q = v; b = e } } return b ? angTo(P, b) : cur ? A : null }
 function next7() {
   const fresh = time - (P.fresh || -9) < .45, cone = E.some(e => e.st !== 'dead' && dist(e, P) < 5 && Math.abs(adiff(P.da || 0, angTo(P, e))) < .75), ctr = time < (P.ctr || 0) && (cone || fresh); P.ctr = 0; if (P.gap > OUT) { P.combo = 0; side7e = 0 }
   let n = 0, bk = 0; const act8 = P.combo; if (ctr) { let b = null, q = 5; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.da, angTo(P, e))) < .75) { const d = dist(e, P); if (d < q) { q = d; b = e } } P.a = b ? angTo(P, b) : P.da }
   for (const e of E) if (e.st !== 'dead' && dist(e, P) - e.r < TUNE.hero.range + .5) { n++; if (Math.abs(adiff(P.a, angTo(P, e))) > 1.35) bk++ } P.wide = !ctr && n > 1 && bk > 0; let kind = 'light';
-  if (ctr) { kind = 'ctr'; P.combo = 1 } else if (!act8) P.combo = 1; else if (act8 === 1 && P.gap > PAY && !P.shot7) { kind = 'diag'; P.combo = 0 } else if (act8 === 1) P.combo = 2; else { kind = P.wide ? 'spin' : 'third'; P.combo = 0 }
+  if (ctr) { kind = 'ctr'; P.combo = 1 } else if (!act8) P.combo = 1; else if (act8 === 1 && !P.shot7 && (P.gap > PAY || (P.fresh || -9) < (P.at7 || 0))) { kind = 'diag'; P.combo = 0 } else if (act8 === 1) P.combo = 2; else { kind = P.wide ? 'spin' : 'third'; P.combo = 0 }
   // κάθε σπαθιά αρχίζει από τη μεριά όπου έμεινε το σπαθί. Ζωσμένος, ανοίγουν με όλο το σώμα και πιάνουν και όσους είναι πίσω
   const L = side7e === 1; P.move = kind === 'ctr' ? 'ctr' : kind === 'spin' ? 'spin' : kind === 'diag' ? (L ? 'diagL' : 'diag') : kind === 'third' ? pick(['over', 'over', 'lunge']) : P.wide ? pick(L ? ['ret', 'kesaL'] : ['hor', 'kesa']) : pick(L ? ['ret', 'kesaL', 'rise'] : ['hor', 'kesa', 'hor']);
-  P.hvy = kind === 'third' || kind === 'diag' || kind === 'spin' ? 1 : 0; P.kd = DMG[kind]; P.tk7 = TIM[kind] * (P.wide && !P.hvy ? 1.08 : 1); P.gap = 0; P.cue7 = P.shot7 = 0; const m = MOVE7[P.move]; side7e = m.side || (P.move === 'spin' ? 1 : 0);
+  P.hvy = kind === 'third' || kind === 'diag' || kind === 'spin' ? 1 : 0; P.kd = DMG[kind]; P.tk7 = TIM[kind] * (P.wide && !P.hvy ? 1.08 : 1); P.gap = 0; P.at7 = time; P.cue7 = P.shot7 = 0; const m = MOVE7[P.move]; side7e = m.side || (P.move === 'spin' ? 1 : 0);
   if (!P.root) { let d = 9; for (const e of E) if (e.st !== 'dead' && Math.abs(adiff(P.a, angTo(P, e))) < .7) d = Math.min(d, dist(e, P) - e.r - P.r); P.push = d > 8 ? 0 : clamp(d - (m.step ? .35 : .95), 0, m.step > 9 ? 1.9 : 1.05) } else P.push = 0;
   for (const k in QP7) QS7[k].copy(QP7[k]); P.tr7 = null; P.s7 = [P.yw7 || 0, P.pt7 || 0, P.hp7 || 0]; dodge7()
 }
