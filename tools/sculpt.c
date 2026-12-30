@@ -111,6 +111,9 @@ static void fa(V p){VAR=7;folk(p);}static void ff(V p){VAR=8;folk(p);}static voi
 #endif
 #ifdef ZYG
 #include "zygos.c"
+#ifdef ZYG2
+#include "zygos2.c"
+#endif
 #endif
 #ifdef MATH
 #include "mathites.c"

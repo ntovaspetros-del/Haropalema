@@ -76,7 +76,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 .s u{position:absolute;left:0;right:0;top:0;height:0;background:#000b}
 .s b{position:absolute;right:4px;top:2px;font-size:15px;text-shadow:0 0 4px #000}
 .s.no svg{opacity:.35}.s.lit{box-shadow:0 0 0 2px #ffb347,0 0 16px #ff8a30b0}.orb span small{display:block;font-size:12px;font-weight:500;line-height:1;margin-top:-26px;color:#f3dcb8}#pw span{align-content:center}#pw span small{margin-top:1px}
-#xp{width:100%;height:6px;background:#000a;box-shadow:0 0 0 1px #4d472f}#xp i{display:block;height:100%;width:0;background:#cfc08a}
+#mn{width:100%;height:8px;background:#000a;box-shadow:0 0 0 1px #3f5a68;position:relative}#mn i{display:block;height:100%;width:100%;background:linear-gradient(#8fd0e8,#2f7898)}#mn.low i{background:#5c6a70}#hst{position:absolute;left:calc(50% + 292px);bottom:22px;width:62px;height:62px;border-radius:50%;background:#101d20;box-shadow:0 0 0 2px #4d7f94,0 0 0 4px #14160f,0 4px 12px #000a;padding:0}#hst svg,#hst canvas,#hst span{pointer-events:none}#hst>:first-child{position:absolute;left:9px;top:7px;width:44px;height:44px}#hst em{position:absolute;left:0;right:0;bottom:3px;font:600 13px/1 var(--body);color:#cfe6ee;text-shadow:0 0 4px #000,0 0 4px #000}#hst.lit{box-shadow:0 0 0 3px #9fe4ff,0 0 20px #5fc4f0}#hst.no{opacity:.55}.touch #hst{left:auto;right:42px;bottom:276px}.touch #hst em{display:none}#xp{width:100%;height:6px;background:#000a;box-shadow:0 0 0 1px #4d472f}#xp i{display:block;height:100%;width:0;background:#cfc08a}
 #obj{position:absolute;left:18px;top:14px;max-width:min(320px,60vw);text-shadow:0 1px 5px #000,0 0 2px #000}
 #obj h2{font-size:23px}#obj p{margin:4px 0 0;color:#d5cbb4}
 #tr{position:absolute;right:14px;top:12px;display:flex;gap:7px}
@@ -92,7 +92,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 #hit{position:absolute;right:22px;bottom:158px;width:104px;height:104px;border-radius:50%;background:#b3202a88;box-shadow:0 0 0 2px #ffffff40;display:none}
 #hit svg{width:62px;height:62px}
 .touch #stick,.touch #hit{display:block}.touch .s em{display:none}.touch .s svg{top:9px}
-@media(max-width:700px){#map{width:150px;height:150px;top:172px}#tr{gap:5px}#tr button{padding:0 9px;font-size:15px}#bar{gap:7px;bottom:12px;width:calc(100% - 20px);justify-content:space-between}.orb{width:72px;height:72px;flex:none}.orb span{font-size:14px}.s{width:46px;height:52px}.s svg{width:34px;height:34px;left:6px}#sk{gap:5px}#sk .s:first-child{display:none}#obj{top:64px}#toast{top:19%}#boss{top:118px}#obj h2{font-size:19px}#obj p{font-size:15px}#stick{bottom:112px}#hit{bottom:122px}}
+@media(max-width:700px){#map{width:150px;height:150px;top:172px}#tr{gap:5px}#tr button{padding:0 9px;font-size:15px}#bar{gap:7px;bottom:12px;width:calc(100% - 20px);justify-content:space-between}.orb{width:72px;height:72px;flex:none}.orb span{font-size:14px}.s{width:46px;height:52px}.s svg{width:34px;height:34px;left:6px}#sk{gap:5px}#sk .s:first-child{display:none}#obj{top:64px}#toast{top:19%}#boss{top:118px}#obj h2{font-size:19px}#obj p{font-size:15px}#stick{bottom:112px}#hit{bottom:128px}.touch #hst{right:44px;bottom:248px;width:58px;height:58px}}
 </style>
 <div id="hud" hidden>
 <button id="act" hidden></button>
@@ -102,7 +102,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 <div id="toast"><h2></h2><p></p></div>
 <div id="stick"><i></i></div><button id="hit" aria-label="Χτύπα"></button>
 <div id="bar"><div class="orb" id="hp"><i></i><span></span></div>
-<div id="mid"><div id="sk"></div><div id="xp"><i></i></div></div>
+<div id="mid"><div id="sk"></div><div id="mn" hidden><i></i></div><div id="xp"><i></i></div></div>
 <div class="orb" id="pw" title="Φυσέκια"><i></i><span>12<small>φυσέκια</small></span></div></div>
 </div>
 
@@ -157,7 +157,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 <script src="quests.js"></script>
 <script src="tefteri.js"></script><script src="dyo.js"></script>
 <script src="khani.js"></script>
-<script src="church.js"></script><script src="scholi.js"></script><script src="mparouti.js"></script><script src="zygos.js"></script><script src="grammata.js"></script><script src="vounisia.js"></script><script src="sentoukia.js"></script>
+<script src="church.js"></script><script src="scholi.js"></script><script src="mparouti.js"></script><script src="zygos.js"></script><script src="grammata.js"></script><script src="vounisia.js"></script><script src="despo.js"></script><script src="sentoukia.js"></script>
 <script src="map.js"></script>
 <script>boot()</script>
 </body></html>

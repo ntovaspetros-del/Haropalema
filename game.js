@@ -2,7 +2,7 @@
 /* ---------- αριθμοί που αξίζει να πειράξεις ---------- */
 const TUNE = {
   hero: { hp: 110, hpLv: 16, dmg: 11, dmgLv: 2.6, speed: 5.6, atk: .46, range: 2.5 },
-  gun: { cd: .7, mult: 2.7, reach: 13, max: 12, find: .2 }, dash: { cd: 3.2, mult: 1.3, dist: 6.5 }, keg: { cd: .5, mult: 4.2, r: 4.1, max: 3, fuse: 9 }, raki: { heal: .5, max: 3 },
+  gun: { cd: .7, mult: 2.7, reach: 13, max: 12, find: .2 }, dash: { cd: 3.2, mult: 1.3, dist: 6.5 }, keg: { cd: .5, mult: 4.2, r: 4.1, max: 3, fuse: 9 }, raki: { heal: .45, max: 3, cd: 3 },
   v: { hp: 56, dmg: 14, speed: 2.5, r: .5, xp: 11, name: 'Βρικόλακας' },
   c: { hp: 25, dmg: 8, speed: 4.7, r: .4, xp: 6, name: 'Καλικάντζαρος' },
   l: { hp: 43, dmg: 13, speed: 2.9, r: .5, xp: 14, name: 'Λάμια' },
@@ -14,7 +14,7 @@ const TUNE = {
   h: { hp: 68, dmg: 12, speed: 2.4, r: .5, xp: 12, name: 'Ίσκιος αλατά' },
   q: { hp: 640, dmg: 12, speed: 3.5, r: .8, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
   g: { hp: 2300, dmg: 17, speed: 2.5, r: .5, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
-  waves: { 1: ['vvv', 'cccccc', 'vvvvcccc'], 2: ['cccccc', 'llvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
+  waves: { 1: ['vvv', 'ccccccc', 'vvvvccccc'], 2: ['ccccccv', 'llvvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
 };
 const ELITE = ['ο Άταφος', 'του Βάλτου', 'ο Αιμοβόρος', 'της Νύχτας', 'ο Τρισκατάρατος', 'της Πανούκλας'];
 
@@ -51,7 +51,7 @@ const sfx = {
 const HJ = [0, 1, 4, 5, 7, 8, 10, 12]; let nx = 0, dg = 3; const plucks = {};
 function pluck(n, v) { if (!ac || muted) return; if (!plucks[n]) { const fr = 146.8 * 2 ** (n / 12), N = Math.round(ac.sampleRate / fr), len = ac.sampleRate * 2.2 | 0, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < len; i++)d[i] = i < N ? rnd(-1, 1) * .6 : (d[i - N] + d[i - N + 1 > 0 ? i - N + 1 : 0]) * .4975; plucks[n] = b } const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = plucks[n]; g.gain.value = v; s.connect(g); g.connect(master); s.start() }
 // Τρία πρωτότυπα κομμάτια που αλλάζουν ομαλά: εξερεύνηση, μάχη, bosses. Αν δεν φορτώσουν, παίζει το απλό λαούτο.
-const TRACKS = { town: .6, explore: .62, battle: .5, boss: .58, scholi: .6 }, PRE = .5; let musicG, songs = {}, songOn = '', fightT = 0, songsUp = 0, stingers = null;
+const TRACKS = { town: .6, explore: .62, battle: .5, boss: .58, scholi: .6, lias: .62 }, PRE = .5; let musicG, songs = {}, songOn = '', fightT = 0, songsUp = 0, stingers = null;
 function loadMusic() {
   musicG = ac.createGain(); musicG.gain.value = 1; musicG.connect(master);
   for (const k in TRACKS) fetch('music_' + k + '.mp3').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer() }).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))).then(buf => { const g = ac.createGain(); g.gain.value = 0; g.connect(musicG); songs[k] = { buf, g, src: null }; songsUp++; if (songsUp === 1 && drones) drones.forEach(d => d.gain.setTargetAtTime(0, ac.currentTime, 1.2)) }).catch(() => { })
@@ -65,7 +65,7 @@ function music(dt) {
   if (!ac) return; if ((duckT -= dt) <= 0) duck = 1; if (musicG) musicG.gain.setTargetAtTime((cine ? cine.vol : paused ? .35 : P.dead ? .25 : place === 'church' ? .5 : 1) * duck, ac.currentTime, .3);
   if (songsUp) {
     const b = boss && boss.st !== 'dead', near = E.some(e => e.st !== 'dead' && !e.boss && dist(e, P) < 16); fightT = near ? 4.5 : fightT - (paused ? 0 : dt);
-    const want = b ? 'boss' : fightT > 0 ? 'battle' : place === 'school' && songs.scholi ? 'scholi' : (place === 'town' || place === 'baruti') && songs.town ? 'town' : 'explore'; if (b && songs.boss && songs.boss.src && songOn === 'boss' && boss.k !== stingers) { songOn = ''; const o = songs.boss.src; songs.boss.g.gain.setTargetAtTime(0, ac.currentTime, .4); o.stop(ac.currentTime + 2.5); songs.boss.src = null } if (b) stingers = boss.k; if (songs[want]) playSong(want, want === 'explore' || want === 'town' ? 4 : want === 'scholi' ? 2.2 : 1.4); if (songOn) return
+    const want = cine && cine.song && songs[cine.song] ? cine.song : b ? 'boss' : fightT > 0 ? 'battle' : place === 'school' && songs.scholi ? 'scholi' : (place === 'town' || place === 'baruti') && songs.town ? 'town' : 'explore'; if (b && songs.boss && songs.boss.src && songOn === 'boss' && boss.k !== stingers) { songOn = ''; const o = songs.boss.src; songs.boss.g.gain.setTargetAtTime(0, ac.currentTime, .4); o.stop(ac.currentTime + 2.5); songs.boss.src = null } if (b) stingers = boss.k; if (songs[want]) playSong(want, want === 'explore' || want === 'town' ? 4 : want === 'scholi' ? 2.2 : 1.4); if (songOn) return
   }
   if (paused) return; nx -= dt; if (nx > 0) return; const f = E.length > 0; dg = clamp(dg + pick([-2, -1, -1, 1, 1, 2]), 0, 7); pluck(HJ[dg], f ? .3 : .22); if (rnd() < .22) pluck(-12, .3); nx = f ? pick([.2, .2, .4, .4]) : pick([.35, .7, .7, 1.4, 2.1]) }
 
@@ -123,16 +123,21 @@ function take(o) { const it = o.it; if (!P.eq[it.slot]) { P.eq[it.slot] = it; st
 
 /* ---------- εχθροί ---------- */
 const ELG = new T.PlaneGeometry(2.6, 2.6).rotateX(-PI / 2), ELM = {}; // λάμψη κάτω από τους δύσκολους
+/* δυσκολία, όλη εδώ. hp, dmg, sp: πολλαπλασιαστές για κάθε εχθρό. lvHp, lvDmg: επιπλέον ανά επίπεδο του ήρωα πάνω από το 5. gear: πόσο ακολουθούν τα όπλα σου
+   cd: πόσο πιο γρήγορα ξαναχτυπούν. wind: πόσο πιο σύντομη η προειδοποίηση. mix: πόσοι μένουν όρθιοι όταν έρχεται το επόμενο κύμα */
+const HARD = { hp: 1.12, dmg: 1.26, sp: 1.08, lvHp: .07, lvDmg: .05, gear: .85, hero: .6, pow: .16, cd: .5, wind: .12, mix: 2 }; // hero: πόσο ακολουθούν τη ζωή σου. pow: ανά θρυλική δύναμη
+const hardK = () => clamp(((P.lv - 1) / 8) ** 1.7, .08, 1); // οι πρώτες μάχες μένουν βατές, η δυσκολία ανεβαίνει ως το επίπεδο 9
+const hardUp = e => { const K = hardK(); const h = TUNE.hero, over = Math.max(0, P.lv - 5), hs = P.hst ? 1.45 : 1, n = Object.values(P.eq).filter(i => i && i.power).length, pw = clamp(S.dmg * S.as / hs * (1 + S.crit / 100) / (h.dmg + (P.lv - 1) * h.dmgLv), 1, 5) ** (HARD.gear * K) * (1 + n * HARD.pow), body = clamp(S.hp / (h.hp + (P.lv - 1) * h.hpLv), 1, 3) ** (HARD.hero * K); e.max *= (1 + (HARD.hp - 1) * K) * (1 + over * HARD.lvHp) * (e.boss ? Math.sqrt(pw) : pw); e.hp = e.max; e.dmg *= (e.boss ? .88 : 1) * (1 + (HARD.dmg - 1) * K) * (1 + over * HARD.lvDmg) * (e.boss ? Math.sqrt(body) : body); e.sp *= 1 + (HARD.sp - 1) * K };
 function spawn(k, x, z, o = {}) {
   const el = k !== k.toLowerCase(); k = k.toLowerCase(); const t = TUNE[k], g = 'xsdqgσ'.includes(k), dif = diff + nightLevel(), s = 1 + (region - 1) * .28 + dif * .95; const e = rig(k), m = g ? 1 + dif : s * (el ? 5 : 1);
-  Object.assign(e, { k, boss: g, dif, x, z, a: rnd(TAU), t, el, max: t.hp * m, r: t.r * (el ? 1.1 : 1), dmg: t.dmg * (1 + (region - 1) * .16 + dif * .65) * (el ? 1.5 : 1), sp: t.speed * rnd(.9, 1.12) * (el ? 1.1 : 1), st: 'rise', tm: g ? 2.2 : rnd(.7, 1.2), walk: rnd(9), kx: 0, kz: 0, fl: 0, cd: rnd(.3, 1.2), side: rnd() < .5 ? -1 : 1, name: el ? t.name + ' ' + pick(ELITE) : t.name, sc: k === 'q' ? 2.3 : k === 'g' ? 1.27 : k === 'r' ? rnd(1.2, 1.4) * (el ? 1.2 : 1) : k === 'd' ? 1.32 : k === 's' ? 2.1 : g ? 1.85 : k === 'v' ? rnd(1.14, 1.24) * (el ? 1.07 : 1) : k === 'c' ? rnd(1.02, 1.18) * (el ? 1.1 : 1) : k === 'γ' ? rnd(1.15, 1.3) * (el ? 1.12 : 1) : k === 'π' ? (el ? 1.55 : rnd(1.1, 1.25)) : k === 'σ' ? 1.32 : el ? 1.3 : 1.24, // όλοι στο μπόι του ήρωα (1.24), πάνω κάτω. Οι δύσκολοι ξεχωρίζουν από χρώμα, όνομα και λάμψη στα πόδια
+  Object.assign(e, { k, boss: g, dif, x, z, a: rnd(TAU), t, el, max: t.hp * m, r: t.r * (el ? 1.1 : 1), dmg: t.dmg * (1 + (region - 1) * .16 + dif * .65) * (el ? 1.5 : 1), sp: t.speed * rnd(.9, 1.12) * (el ? 1.1 : 1), st: 'rise', tm: g ? 2.2 : rnd(.7, 1.2), walk: rnd(9), kx: 0, kz: 0, fl: 0, cd: rnd(.3, 1.2), side: rnd() < .5 ? -1 : 1, name: el ? t.name + ' ' + pick(ELITE) : t.name, sc: k === 'q' ? 2.3 : k === 'g' ? 1.27 : k === 'r' ? rnd(1.2, 1.4) * (el ? 1.2 : 1) : k === 'd' ? 1.32 : k === 's' ? 2.1 : g ? 1.85 : k === 'v' ? rnd(1.14, 1.24) * (el ? 1.07 : 1) : k === 'c' ? rnd(1.02, 1.18) * (el ? 1.1 : 1) : k === 'γ' ? rnd(1.15, 1.3) * (el ? 1.12 : 1) : k === 'π' ? (el ? 1.55 : rnd(1.1, 1.25)) : k === 'σ' ? 1.29 : el ? 1.3 : 1.24, // όλοι στο μπόι του ήρωα (1.24), πάνω κάτω. Οι δύσκολοι ξεχωρίζουν από χρώμα, όνομα και λάμψη στα πόδια
     seq: 0, dt: 0, slam: 0 }); e.hp = e.max; clampPos(e, e.r); e.rise0 = e.tm; e.g.scale.setScalar(e.sc); if (k === 'd') e.g.scale.x = e.g.scale.z = e.sc * 1.07; e.tint = el ? pick(['#5a0d12', '#0d4a52', '#4d3405']) : null; if (el) { const m = new T.Mesh(ELG, ELM[e.tint] || (ELM[e.tint] = new T.MeshBasicMaterial({ map: puff, color: new T.Color(e.tint).multiplyScalar(4), transparent: true, opacity: .8, blending: T.AdditiveBlending, depthWrite: false }))); m.position.y = .07; m.renderOrder = 2; e.g.add(m) } if (o.fast) e.tm = e.rise0 = .5;
-  scene.add(e.g); E.push(e); spark(e.x, .1, e.z, g ? 60 : 12, k === 'l' ? '#3aa090' : k === 's' ? '#ff8a5a' : g ? '#8fd6ea' : '#8a7a5a', { v: g ? 7 : 2.5, up: 3, k: g ? 2 : .5, s: .22 }); if (g) boss = e; gear7(e); return e
+  scene.add(e.g); E.push(e); spark(e.x, .1, e.z, g ? 60 : 12, k === 'l' ? '#3aa090' : k === 's' ? '#ff8a5a' : g ? '#8fd6ea' : '#8a7a5a', { v: g ? 7 : 2.5, up: 3, k: g ? 2 : .5, s: .22 }); if (g) boss = e; gear7(e); hardUp(e); return e
 }
 function hurtE(e, d, o = {}) {
   if (e.st === 'dead' || (e.boss && (e.st === 'rise' || e.st === 'sky'))) return; const cr = rnd(100) < S.crit + (o.crit || 0); d = d * rnd(.88, 1.14) * (cr ? 2 : 1); e.hp -= d; e.fl = e.boss ? .35 : 1; num(e.x + rnd(-.3, .3), e.k === 'q' ? 2.4 : e.k === 'r' || e.k === 'γ' || e.k === 'π' ? 1.3 : e.sc * 1.75, e.z, Math.round(d), cr ? '#ffcf4a' : '#fff4df', cr ? 29 : 20);
   const a = o.a === undefined ? angTo(P, e) : o.a, kb = (o.kb || 3.5) * (e.boss ? 0 : e.el ? .35 : 1); e.kx += Math.sin(a) * kb; e.kz += Math.cos(a) * kb; spark(e.x, e.k === 'q' ? 1 : e.k === 'r' ? .4 : e.sc, e.z, cr ? 16 : 8, { r: '#7c1420', q: '#7c1420', h: '#7f97a6', g: '#3a3d55', v: '#7c1420', c: '#8a1220', l: '#2fae86', x: '#8fd6ea', s: '#ffb08a', d: '#4f8a68', υ: '#3a2a1c' }[e.k] || '#7c1420', { a, v: 5, k: 1.7, s: .15 });
-  at(e, cr ? sfx.crit : sfx.hit); if (!calm) { slow = Math.max(slow, cr ? .07 : .035); shake = Math.max(shake, cr ? .22 : .1) } if (!e.boss && !e.el && e.st !== 'rise' && (cr || o.stun || rnd() < .45)) { e.st = 'stag'; e.tm = o.stun || .28; clearOwn(e) }
+  at(e, cr ? sfx.crit : sfx.hit); if (!calm) { slow = Math.max(slow, cr ? .07 : .035); shake = Math.max(shake, cr ? .22 : .1) } if (!e.boss && !e.el && e.st !== 'rise' && (o.stun || (time > (e.po || 0) && (cr || (e.st !== 'wind' && rnd() < .45 - .05 * hardK()))))) { e.po = time + 1.5 * hardK(); e.st = 'stag'; e.tm = o.stun || .28; clearOwn(e) }
   if (o.melee) { P.hp = Math.min(S.hp, P.hp + S.loh) } if (e.boss && e.hp > 0) { const q = Math.ceil(e.hp / e.max * 6); if (q < (e.fq || 6)) { e.fq = q; fysAdd(2) } } if (e.hp <= 0) kill(e, a)
 }
 const clearOwn = e => { for (const d of decals) if (d.own === e) d.t = d.life };
@@ -152,7 +157,7 @@ const shot = (o) => { const m = new T.Mesh(o.geo || sph, o.geo ? SILVER : glow(o
 function enemy(e, dt) {
   const J = e.J, g = e.g; e.fl = Math.max(0, e.fl - dt * (e.boss ? 14 : 7)); e.mat.emissive.set(e.tint || '#000').multiplyScalar(.55); e.mat.emissive.r += e.fl * .3; e.mat.emissive.g += e.fl * .15; e.mat.emissive.b += e.fl * .1;
   if (e.st === 'dead') { e.tm -= dt; const D = e.boss ? 3.4 : 1, t = 1 - e.tm / D; if (e.k === 's') { g.position.y = t * t * 7; g.rotation.y += dt * (1 + t * 9); g.scale.setScalar(e.sc * (1 - t * t * .9)); spark(e.x, 2 + t * 6, e.z, 5, '#ffb08a', { w: 1.2, v: 2, up: 1, g: 2, l: 1.4, s: .16, k: 2.5 }) } else if (e.boss && e.k !== 'q') { g.position.y = -t * 2.2; g.rotation.y += dt * t * 7; if (e.k === 'n') { g.rotation.x = -t * .35; if (rnd() < .3) splash(e.x + rnd(-1, 1), e.z + rnd(-1, 1), 8, .8) } spark(e.x, 2 - t, e.z, 3, '#8fe6ff', { w: .9, v: 1.5, up: 5, g: -2, l: 1.2 }) } else { g.rotation.set(0, 0, 0); g.rotateOnAxis(new T.Vector3(Math.cos(e.da), 0, -Math.sin(e.da)), Math.min(1.5, t * 5)); g.rotateY(e.a); g.position.y = t > .5 ? -(t - .5) * 2.4 : .1 } if (e.tm <= 0) { scene.remove(g); e.gone = 1; e.mat.dispose(); g.traverse(o => o.skeleton && o.skeleton.dispose()) } return }
-  e.tm -= dt; e.cd -= dt; e.x += e.kx * dt; e.z += e.kz * dt; const f = Math.exp(-dt * 8); e.kx *= f; e.kz *= f;
+  e.tm -= dt * (e.st === 'wind' && !e.boss ? 1 + HARD.wind * hardK() : 1); e.cd -= dt * (e.st === 'go' ? 1 + HARD.cd * hardK() : 1); e.x += e.kx * dt; e.z += e.kz * dt; const f = Math.exp(-dt * 8); e.kx *= f; e.kz *= f;
   const d = dist(e, P), a = angTo(e, P), turn = (r) => { e.a += clamp(adiff(e.a, a), -r * dt, r * dt) }; let mv = 0; const go = (ang, s) => { if (e.stk > 0 && e.st === 'go') ang += 1.5 * e.sd; mv = s / e.sp; e.x += Math.sin(ang) * s * dt; e.z += Math.cos(ang) * s * dt };
   let lift = e.lift || 0, swing = 0; const live = !P.dead;
   if (e.st === 'rise') { const q = Math.max(0, e.tm / e.rise0); lift = e.k === 's' ? 15 * q * q : -Math.pow(q, 1.4) * (e.boss ? 2.6 : 2.1); if (e.k === 's') { e.open = 1; spark(e.x, lift + 1, e.z, 3, '#ff9a6a', { w: 1, v: .6, up: .4, g: 1, k: 2, s: .25, l: .8 }) } if (rnd() < .3) spark(e.x, .1, e.z, 1, '#6a5c40', { v: 1.6, k: .5, w: .4 }); if (e.boss) e.a = a; if (e.tm <= 0) e.st = 'go' }
@@ -229,7 +234,7 @@ const cast = {
   gun() { if (P.cd.gun > 0 || P.dash > 0 || (P.atk > 0 && !P.struck)) return; if (NOFIRE()) return poor(NOFIRE()); const tg = gunTargets(); if (keg7 && keg7.st === 'set' && !touch && hyp(mouse.wx - keg7.x, mouse.wz - keg7.z) < 1.4 && dist(P, keg7) < TUNE.gun.reach) tg.unshift(keg7); if (!tg.length) return poor('Κανείς σε απόσταση βολής'); if (!P.fys) return dry(); P.atk = 0; P.fys--; P.cd.gun = TUNE.gun.cd; P.a = angTo(P, tg[0]); P.shoot = .38; const n = has('tri') ? 3 : 1; for (let i = 0; i < n; i++) { const a = P.a + (i - (n - 1) / 2) * .2; shot({ x: P.x + Math.sin(P.a) * .9, z: P.z + Math.cos(P.a) * .9, y: 1.35, a, v: 30, s: .1, c: '#ffc56a', k: 6, life: .5, d: S.dmg * TUNE.gun.mult * S.gun * (n > 1 ? .7 : 1), kb: 8, tg: tg[i % tg.length], trail: '#ffa850' }) } const X = P.x + Math.sin(P.a), Z = P.z + Math.cos(P.a); spark(X, 1.35, Z, 18, '#ffb050', { a: P.a, v: 9, up: 1.5, k: 3 }); spark(X, 1.4, Z, 12, '#8a8a80', { a: P.a, v: 2, up: 1.2, g: -.5, l: 1.3, k: .35, s: .7 }); flash.position.set(X, 1.6, Z); flash.intensity = 5; flash.color.set('#ffb050'); sfx.gun(); if (!calm) shake = Math.max(shake, .2) },
   dash() { if (P.cd.dash > 0 || P.dash > 0) return; if (P.root > 0) return poor('Σε κρατά το δίχτυ'); P.cd.dash = TUNE.dash.cd; let a; const m = moveKeys(); a = m ? Math.atan2(m[0], m[1]) : Math.atan2(mouse.wx - P.x, mouse.wz - P.z); P.a = P.da = a; P.dash = .24; P.inv = .32; P.atk = 0; P.dh = new Set; sfx.dash() },
   keg() { if (keg7) return kegBoom(); if (P.cd.keg > 0 || P.dash > 0) return; if (NOFIRE()) return poor(NOFIRE()); if (!P.keg) return poor('Δεν έχεις άλλο βαρέλι'); P.keg--; P.cd.keg = TUNE.keg.cd; kegThrow() },
-  raki() { if (P.cd.raki > 0 || !P.raki || P.hp >= S.hp) return; P.raki--; P.cd.raki = 1; P.hp = Math.min(S.hp, P.hp + S.hp * TUNE.raki.heal); num(P.x, 2.4, P.z, '+' + Math.round(S.hp * TUNE.raki.heal), '#9fe08a', 24); spark(P.x, 1, P.z, 24, '#cfe8ea', { v: 1.4, up: 3, g: -1, l: .9, k: 1.4 }); sfx.drink() }
+  raki() { if (P.cd.raki > 0 || !P.raki || P.hp >= S.hp) return; P.raki--; P.cd.raki = TUNE.raki.cd; P.hp = Math.min(S.hp, P.hp + S.hp * TUNE.raki.heal); num(P.x, 2.4, P.z, '+' + Math.round(S.hp * TUNE.raki.heal), '#9fe08a', 24); spark(P.x, 1, P.z, 24, '#cfe8ea', { v: 1.4, up: 3, g: -1, l: .9, k: 1.4 }); sfx.drink() }
 };
 let poorT = 0; const poor = (t = 'Όχι ακόμα') => { if (time - poorT > .8) { poorT = time; num(P.x, 2.4, P.z, t, '#e0913a', 17); tn(140, 120, .1, .2, 'square') } };
 const CA = Math.atan2(9, 13); // κλίση κάμερας: πλήκτρα κίνησης ως προς την οθόνη
@@ -267,7 +272,7 @@ function regions(dt) {
   if (place !== 'isles') return townStep(dt);
   for (let k = 0; k < 4; k++) if (hyp(P.x - ISL[k].x, P.z - ISL[k].z) < ISL[k].r - 1.5 && region !== k) { region = k; goal(); if (!E.length) toast(ISL[k].name) }
   if (P.dead) return; const k = region; if (!k || (lit[k] && !(nightHunt() && !(wave[k] && wave[k].done))) || hyp(P.x - ISL[k].x, P.z - ISL[k].z) > ISL[k].r - 2) return; const w = wave[k] || (wave[k] = { n: 0, t: .3 }), L = TUNE.waves[k], alive = E.filter(e => e.st !== 'dead').length;
-  if (alive > (w.n && w.n < L.length ? 1 : 0)) return; w.t -= dt; if (w.t > 0) return;
+  if (alive > (w.n && w.n < L.length ? (P.lv > 7 ? HARD.mix : 1) : 0)) return; w.t -= dt; if (w.t > 0) return;
   if (w.n < L.length) { const I = ISL[k]; for (const c of L[w.n]) { let x, z, i = 0; do { const a = rnd(TAU), r = rnd(3, I.r - 2); x = I.x + Math.sin(a) * r; z = I.z + Math.cos(a) * r } while (hyp(x - P.x, z - P.z) < 5 && i++ < 20); spawn(c, x, z) } w.n++; w.t = .9 } else { w.done = 1; lit[k] ? nightQuiet(k) : light(k) }
 }
 function clearFoes() { E.forEach(e => scene.remove(e.g)); shots.forEach(s => scene.remove(s.m)); decals.forEach(d => d.t = d.life); E = []; shots = []; zones = []; kegDrop(); boss = null; $('#boss').hidden = true; timers = []; clearFx() }
