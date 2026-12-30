@@ -9,13 +9,14 @@ const SKL = { blade: 0, gun: 0, dash: 0, keg: 0 }, chest = [], BASET = JSON.pars
 const STEP = { blade: 1, range: .1, gun: .08, dash: .07, keg: .07, kegR: .2 }, LVL = [1, 4, 8];
 const applySkills = () => { TUNE.hero.range = BASET.hero.range + SKL.blade * STEP.range; TUNE.hero.dmg = BASET.hero.dmg + SKL.blade * STEP.blade; TUNE.gun.mult = BASET.gun.mult * (1 + SKL.gun * STEP.gun); TUNE.dash.cd = BASET.dash.cd * (1 - SKL.dash * STEP.dash); TUNE.keg.r = BASET.keg.r + SKL.keg * STEP.kegR; TUNE.keg.mult = BASET.keg.mult * (1 + SKL.keg * STEP.keg) };
 const SEN = []; // σεντούκια που άνοιξαν (sentoukia.js)
-const extraSave = () => ({ place: place === 'isles' || place === 'church' ? 'isles' : 'town', night, Q2, Q3, pen: Q2pen, shoe, trk, raki: P.raki, Q1: Q1 === 4 || Q1 === 3 ? 2 : Q1, skl: SKL, fys: P.fys, keg: P.keg, chest, gold: P.gold, kh: KHS, fil: FILO, sen: SEN });
+const extraSave = () => ({ place: place === 'isles' || place === 'church' ? 'isles' : 'town', night, Q2, Q3, pen: Q2pen, shoe, trk, raki: P.raki, Q1: Q1 === 4 || Q1 === 3 ? 2 : Q1, skl: SKL, fys: P.fys, keg: P.keg, chest, gold: P.gold, kh: KHS, fil: FILO, sen: SEN, zyg: ZYG });
 function extraLoad(s) { night = tod = s.night ? 1 : 0; Q1 = s.Q1 || 0; Q2 = s.Q2 || 0; Q3 = s.Q3 || 0; Q2pen = s.pen || 0; shoe = s.shoe || 0; trk = s.trk || 1; P.raki = s.raki === undefined ? 3 : s.raki; P.fys = s.fys === undefined ? 12 : s.fys; P.keg = s.keg === undefined ? 3 : s.keg; Object.assign(SKL, s.skl || {}); chest.splice(0, 99, ...(s.chest || [])); P.gold = s.gold || 0; Object.assign(KHS, KHS0, s.kh || {}); Object.assign(FILO, FILO0, s.fil || {}); SEN.splice(0, 99, ...(s.sen || [])); applySkills() }
 const marsh = () => has('divari') && (place === 'pelada' || (place === 'isles' && region === 1)) ? 1.08 : 1;
 const freeze = t => { if (P.inv > 0 || P.dead) return; P.root = t * (has('divari') ? .8 : 1); num(P.x, 2.6, P.z, 'Πιάστηκες στο δίχτυ', '#c9c08a', 18, 1.2); nz(.3, 500, 1, .5, 1400) };
 
 /* ---------- ώρα και φως ---------- */
 const SKY = {
+  zygos: ['#40464c', .0135, '#a3b2c0', '#5c4c3a', .66, '#ffcfa6', 1.75, [-22, 16, -9], .9], zygosN: ['#0c171d', .0165, '#64899a', '#1b1812', .28, '#93bad8', 1.0, [-13, 24, -19], .1], spilia: ['#070605', .022, '#7f8b9b', '#4a3018', .40, '#b9a58c', .8, [5, 24, 9], .1],
   baruti: ['#120d09', .015, '#bca585', '#4d3a26', .50, '#ffcf95', 1.75, [-15, 11.5, 5], .1], barutiN: ['#080a0d', .019, '#7d93b5', '#3a2816', .34, '#a8c4ea', 1.05, [-15, 11.5, 5], .1],
   school: ['#17120c', .014, '#cbb48e', '#5d442b', .60, '#ffd6a0', 2.0, [-15, 11.5, 5], .1], schoolN: ['#080a0d', .018, '#7d93b5', '#3a2816', .36, '#a8c4ea', 1.15, [-15, 11.5, 5], .1],
   church: ['#07090d', .022, '#6f85a6', '#2c1f13', .27, '#a8c4ea', 1.5, [-15, 11.5, 5], .1], cellar: ['#06080a', .03, '#8f9bab', '#33261a', .5, '#cdb894', 1.1, [5, 24, 9], .1], store: ['#0d0b0a', .024, '#9aa0ac', '#4a3420', .55, '#ffcf9a', 1.3, [6, 24, 10], .1], // ομίχλη, πυκνότητα, ουρανός, έδαφος, ένταση, φως, ένταση φωτός, κατεύθυνση

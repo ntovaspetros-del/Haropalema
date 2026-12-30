@@ -395,7 +395,7 @@ const SPEC = {
 };
 const eyeG = new T.SphereGeometry(1, 10, 8), SHADE = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide, fog: false }); // αόρατο σώμα με λίγα τρίγωνα που ρίχνει τη σκιά
 function rig(kind) {
-  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsdbwtmeghafjpiouyzn'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
+  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsdbwtmeghafjpiouyznκλβφδσντυ'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
   const j = (n, x, y, z, par) => { const b = new T.Bone(), q = par ? W0[par] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); (par ? J[par] : g).add(b); J[n] = b; W0[n] = [x, y, z] };
   j('hip', 0, s.hip, 0); j('body', 0, s.hip, 0, 'hip'); j('head', 0, s.head[0], s.head[1], 'body');
   for (const [n, e, q] of [['aL', 'eL', 1], ['aR', 'eR', -1]]) { j(n, s.sh[0] * q, s.sh[1], s.sh[2], 'body'); const b = new T.Bone(); b.position.set(0, -s.el, 0); J[n].add(b); J[e] = b; J[n].rotation.z = ANG * q }

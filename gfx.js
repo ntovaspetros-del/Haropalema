@@ -4,7 +4,7 @@
 const mirRT = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), mirCam = new T.PerspectiveCamera(); mirU.tex.value = mirRT.texture; let mirrorOn = !COARSE; if (COARSE) { moon.shadow.mapSize.set(1024, 1024); comp.renderTarget1.samples = comp.renderTarget2.samples = 2 } // κινητό: μικρότερος χάρτης σκιάς, πιο φτηνό στρογγύλεμα ακμών
 
 const shoreGap = () => { // πόσο απέχει το κέντρο της εικόνας από νερό. Μέσα στην πόλη δεν χρειάζεται δεύτερο πέρασμα
-  if (inside()) return 1e3; if (place !== 'town') return 0; const x = look.x - TC.x, z = look.z; return rimAt(SHORE, Math.atan2(z, x)) - hyp(x, z) };
+  if (inside() || place === 'zygos') return 1e3; if (place !== 'town') return 0; const x = look.x - TC.x, z = look.z; return rimAt(SHORE, Math.atan2(z, x)) - hyp(x, z) };
 const mirClip = new T.Vector4(), mirQ = new T.Vector4(), mirP = new T.Plane(), mirN = new T.Vector3(0, 1, 0), mirV = new T.Vector3();
 function mirror() {
   const on = mirrorOn && run && shoreGap() < 17; mirU.k.value = on ? 1 : 0; if (!on) return;

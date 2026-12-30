@@ -1,6 +1,6 @@
 // Χωρικός ήχος: κάθε ήχος έχει θέση στον κόσμο, κι οι πηγές με όγκο (νερό, χορτάρι, φωτιά) σε τυλίγουν όταν μπεις μέσα τους.
 let sndAt = null, wet = null, ambG = null, amb = [], ambT = 0, roomNow = '';
-const RV = { cellar: [2.1, .5, 1700], store: [.9, .3, 2600], church: [2.6, .42, 2900], school: [.7, .2, 3400], baruti: [.5, .16, 2300], out: [1.5, .07, 3200] }, irs = {}; // διάρκεια, ποσότητα, πόσο ψηλά ακούγεται η αντήχηση
+const RV = { cellar: [2.1, .5, 1700], store: [.9, .3, 2600], church: [2.6, .42, 2900], school: [.7, .2, 3400], baruti: [.5, .16, 2300], spilia: [1.8, .45, 1900], out: [1.5, .07, 3200] }, irs = {}; // διάρκεια, ποσότητα, πόσο ψηλά ακούγεται η αντήχηση
 const setP = (p, x, y, z) => { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z } else p.setPosition(x, y, z) };
 function panner(x, y, z, ref, hr) { const p = ac.createPanner(); p.panningModel = hr ? 'HRTF' : 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.3; p.maxDistance = 60; setP(p, x, y, z); return p }
 // έξοδος για τους στιγμιαίους ήχους: από τη θέση του sndAt αν υπάρχει, αλλιώς στο κέντρο
