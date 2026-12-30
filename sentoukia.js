@@ -12,7 +12,14 @@ const CHESTS = [
   { k: 'katogi2', place: 'cellar', x: 307.7, z: 280.8, a: -.6, rar: 2, slot: 'garb' },
   { k: 'apothiki2', place: 'store', x: 392.3, z: 265.6, a: .7, g: 35 },
   // στα νησάκια, το θρυλικό
-  { k: 'koimitiri', place: 'isles', x: 6, z: -101.6, a: -.8, rar: 3, slot: 'charm' }
+  { k: 'koimitiri', place: 'isles', x: 6, z: -101.6, a: -.8, rar: 3, slot: 'charm' },
+  // στα αδιέξοδα του Ζυγού
+  { k: 'zpiges', place: 'zygos', x: ZY.x - 38.6, z: ZY.z + 41.6, a: 1.2, g: 25, raki: 2 },
+  { k: 'zmylos', place: 'zygos', x: ZY.x + 61.4, z: ZY.z + 8.6, a: -.3, rar: 2, slot: 'garb' },
+  { k: 'zkamini', place: 'zygos', x: ZY.x - 58.6, z: ZY.z - 30.6, a: 1.2, rar: 1, slot: 'charm' },
+  { k: 'zvigla', place: 'zygos', x: ZY.x - 67.2, z: ZY.z - 79.6, a: 1.3, rar: 2, slot: 'gun' },
+  { k: 'zkastro', place: 'zygos', x: ZY.x + 69.2, z: ZY.z - 53.6, a: -1.2, rar: 2, slot: 'blade' },
+  { k: 'zaski', place: 'zygos', x: ZY.x + 57.4, z: ZY.z - 78.4, a: 1, g: 60, raki: 3 }
 ];
 {
   const W1 = '#5a3a20', W2 = '#6b4729', IR = '#3b3a38', GO = '#b0823a', w = .46, d = .29, base = build(), lid = build(), halo = new T.PlaneGeometry(2.6, 2.6).rotateX(-PI / 2);

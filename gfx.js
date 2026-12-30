@@ -1,7 +1,7 @@
 // Γραφικά που δεν ανήκουν σε έναν τόπο: επίπεδη αντανάκλαση, προσαρμογή έκθεσης, πυκνή βλάστηση.
 
 /* ---------- επίπεδη αντανάκλαση: η σκηνή ξαναζωγραφίζεται καθρεφτισμένη, σε μισή ανάλυση ---------- */
-const mirRT = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), mirCam = new T.PerspectiveCamera(); mirU.tex.value = mirRT.texture; let mirrorOn = !COARSE; if (COARSE) { moon.shadow.mapSize.set(1024, 1024); comp.renderTarget1.samples = comp.renderTarget2.samples = 2 } // κινητό: μικρότερος χάρτης σκιάς, πιο φτηνό στρογγύλεμα ακμών
+const mirRT = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), mirCam = new T.PerspectiveCamera(); mirU.tex.value = mirRT.texture; let mirrorOn = !COARSE; if (COARSE) { moon.shadow.mapSize.set(1024, 1024); comp.renderTarget1.samples = comp.renderTarget2.samples = 4 } // κινητό: μικρότερος χάρτης σκιάς, πιο φτηνό στρογγύλεμα ακμών
 
 const shoreGap = () => { // πόσο απέχει το κέντρο της εικόνας από νερό. Μέσα στην πόλη δεν χρειάζεται δεύτερο πέρασμα
   if (inside() || place === 'zygos') return 1e3; if (place !== 'town') return 0; const x = look.x - TC.x, z = look.z; return rimAt(SHORE, Math.atan2(z, x)) - hyp(x, z) };

@@ -125,7 +125,7 @@ int main(int c,char**g){
 #else
  const int NM=7;const char*nm="kvclxKX";void(*fs[])(V)={hero,vryk,kali,lamia,haros,hero,haros};float st[]={.0172f,.0205f,.0178f,.0205f,.0225f,.0066f,.0100f};V lo[]={{-.8f,-.04f,-.62f},{-.95f,-.04f,-.4f},{-.75f,-.04f,-.55f},{-.8f,-.04f,-1.35f},{-1.05f,-.04f,-.72f},{-.24f,1.487f,-.26f},{-.3f,1.60f,-.42f}},hi[]={{.8f,1.575f,.55f},{.95f,1.86f,.42f},{.75f,1.22f,.5f},{.8f,1.86f,.4f},{1.05f,1.70f,.72f},{.24f,1.98f,.22f},{.3f,2.1f,.34f}};
 #endif
- for(int m=0;m<NM;m++){F=fs[m];float s=st[m]*FINE;if(c>1&&!strchr(g[1],nm[m]))continue;int nx=(hi[m].x-lo[m].x)/s,ny=(hi[m].y-lo[m].y)/s,nz=(hi[m].z-lo[m].z)/s;float*d=malloc(4L*nx*ny*nz);int*id=malloc(4L*nx*ny*nz);
+ for(int m=0;m<NM;m++){F=fs[m];float s=st[m]*(st[m]<.0095f?.42f:FINE);if(c>1&&!strchr(g[1],nm[m]))continue;int nx=(hi[m].x-lo[m].x)/s,ny=(hi[m].y-lo[m].y)/s,nz=(hi[m].z-lo[m].z)/s;float*d=malloc(4L*nx*ny*nz);int*id=malloc(4L*nx*ny*nz);
 #define I(x,y,z) ((long)(z)*ny*nx+(y)*nx+(x))
  rec=0;for(int z=0;z<nz;z++)for(int y=0;y<ny;y++)for(int x=0;x<nx;x++){d[I(x,y,z)]=ev(v(lo[m].x+x*s,lo[m].y+y*s,lo[m].z+z*s));id[I(x,y,z)]=-1;}
  int nv=0,ni=0;V*P=malloc(sizeof(V)*900000);int*T=malloc(4L*6000000);
@@ -136,7 +136,7 @@ int main(int c,char**g){
  for(int i=0;i<nv;i++){V p=P[i];float h=s*.45f;V n;for(int it=0;it<2;it++){rec=0;n=v(ev(v(p.x+h,p.y,p.z))-ev(v(p.x-h,p.y,p.z)),ev(v(p.x,p.y+h,p.z))-ev(v(p.x,p.y-h,p.z)),ev(v(p.x,p.y,p.z+h))-ev(v(p.x,p.y,p.z-h)));float l=len(n)+1e-9f;if(!it){float e=cl(ev(p)/(l/(2*h)),-s*.4f,s*.4f);p.x-=n.x/l*e;p.y-=n.y/l*e;p.z-=n.z/l*e;}else n=v(n.x/l,n.y/l,n.z/l);}
   float ao=0,w=1,ws=0;for(int j=1;j<6;j++){float t=.014f*j*j;ao+=w*cl(ev(v(p.x+n.x*t,p.y+n.y*t,p.z+n.z*t))/t,0,1);ws+=w;w*=.8f;}ao=ao/ws;
   np=npt=0;rec=1;skirtT=0;ev(p);rec=0;float bw[16]={0},cr=0,cgr=0,cb=0,cw=0,bd=1e9;int mt=0;for(int j=0;j<np;j++)if(L[j].d<bd){bd=L[j].d;mt=L[j].m;}
-  for(int j=0;j<np;j++){float e=L[j].d-bd,W=expf(-e*70);int b=L[j].b;if(b==100){float lw=.62f*skirtT*ss(0,.13f,fabsf(p.x));bw[HIP]+=W*(1-lw);bw[p.x>0?LL:LR]+=W*lw;}else bw[b]+=W;float K=expf(-e*1500);cr+=K*(L[j].c>>16);cgr+=K*(L[j].c>>8&255);cb+=K*(L[j].c&255);cw+=K;}
+  for(int j=0;j<np;j++){float e=L[j].d-bd,W=expf(-e*70);int b=L[j].b;if(b==100){float lw=.62f*skirtT*ss(0,.13f,fabsf(p.x));bw[HIP]+=W*(1-lw);bw[p.x>0?LL:LR]+=W*lw;}else bw[b]+=W;float K=expf(-e*800);cr+=K*(L[j].c>>16);cgr+=K*(L[j].c>>8&255);cb+=K*(L[j].c&255);cw+=K;}
   cr/=cw;cgr/=cw;cb/=cw;for(int j=0;j<npt;j++)if(PT[j].d<.0016f){float k=1-ss(-.0016f,.0016f,PT[j].d);cr=mix(cr,PT[j].c>>16,k);cgr=mix(cgr,PT[j].c>>8&255,k);cb=mix(cb,PT[j].c&255,k);if(k>.5f)mt=PT[j].m;}
   int b0=0,b1=0;for(int j=1;j<16;j++)if(bw[j]>bw[b0])b0=j;b1=b0?0:1;for(int j=0;j<16;j++)if(j!=b0&&bw[j]>bw[b1])b1=j;float wt=bw[b0]/(bw[b0]+bw[b1]);
   Q[i*3]=(p.x-hd[0])/(hd[3]-hd[0])*65535;Q[i*3+1]=cl((p.y-hd[1])/(hd[4]-hd[1]),0,1)*65535;Q[i*3+2]=(p.z-hd[2])/(hd[5]-hd[2])*65535;float vr=1+.07f*N(p,6);unsigned char*o=O+i*12;o[0]=(signed char)(n.x*127);o[1]=(signed char)(n.y*127);o[2]=(signed char)(n.z*127);o[3]=cl(ao,0,1)*255;o[4]=cl(cr*vr,0,255);o[5]=cl(cgr*vr,0,255);o[6]=cl(cb*vr,0,255);o[7]=mt;o[8]=b0;o[9]=b1;o[10]=wt*255;o[11]=0;}

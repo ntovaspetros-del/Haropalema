@@ -1,7 +1,7 @@
 // «Τα γράμματα του Ζυγού»: MAIN_ZYGOS_01 ο χαμένος αγγελιοφόρος, BOUNTY_ZYGOS_01 ο Στραβο-Λιάς, MAIN_GRAVES_01 οι ανοιγμένοι τάφοι (μόνο η αρχή). Ο χώρος και οι εχθροί στο zygos.js.
 // ZYG.st: 0 τίποτα, 1 πήρε την αποστολή, 2 μίλησε με τον Μήτρο, 3 βρήκε το ξωκλήσι, 4 είδε τους τάφους και ήρθαν οι νεκροί, 5 τους νίκησε, 6 βρήκε τον Νικόλα, 7 κρατά το γράμμα, 8 το έκαψε, 9 ο Νικόλας είναι στη στάνη, 10 έδωσε αναφορά
 // ZYG.lias: 0 ζει, 1 νεκρός, 2 πληρώθηκε. mak: ο Μακρής έδειξε τον δρόμο. bn: ποια επικήρυξη τρέχει, 0 καμία. bc: πόσους έριξε για αυτήν
-const ZYG0 = { st: 0, mak: 0, lias: 0, koufia: 0, schismi: 0, pougki: 0, tafoi: '', gr: 0, bn: 0, bc: 0 }, ZYG = { ...ZYG0 };
+const ZYG0 = { st: 0, mak: 0, lias: 0, koufia: 0, schismi: 0, pougki: 0, tafoi: '', gr: 0, bn: 0, bc: 0, lore: '', seen: '', sim: '', amb: '', rock: 0, log: 0, son: 0, prize: 0 }, ZYG = { ...ZYG0 };
 { const a = extraLoad; extraLoad = s => { a(s); Object.assign(ZYG, ZYG0, s.zyg || {}) } }
 const zygReady = () => isFilikos() && Q1 > 5 && Q2 > 2 && Q3 > 3; // διβαράς, γραφιάς, κυρα-Λένη, καντήλια και όρκος
 const ZDIARY = { name: 'Ημερολόγιο' }, zset = n => { if (ZYG.st < n) { ZYG.st = n; goal(); save() } };
@@ -14,7 +14,7 @@ const DIARY = [
   { on: () => ZYG.mak, t: 'Ο Στραβο-Λιάς', x: () => 'Επικεφαλής ομάδας ληστών που δρα στις παρυφές του Ζυγού. Έχει λεηλατήσει στάνες, δολοφονήσει αγωγιάτες και αποσπάσει χρήματα από κατοίκους των γύρω χωριών.' + ['\n\nΤο λημέρι του είναι αριστερά από τη χτυπημένη βελανιδιά.', '\n\nΔε θα ξαναβγεί στον δρόμο. Ο Μακρής περιμένει να το ακούσει.', '\n\nΗ επικήρυξη πληρώθηκε.'][ZYG.lias] },
   { on: () => ZYG.gr, t: 'Οι ανοιγμένοι τάφοι', x: () => 'Ο Παπαρρηγόπουλος μου ζήτησε να ερευνήσω τον τάφο του Αντρέα του ράφτη στο νεκροταφείο του Μεσολογγίου. Αν οι υποψίες του επιβεβαιωθούν, τα μυστικά της Φιλικής Εταιρείας κινδυνεύουν από ανθρώπους που έχουν πεθάνει προ πολλού.\n\n(Η συνέχεια σε επόμενο κεφάλαιο.)' }
 ];
-const diaryOne = (d, back7) => say(ZDIARY, d.t + '\n\n' + d.x(), back7 ? [['Πίσω', diary], ['Κλείσε', bye]] : [['Εντάξει', bye]]);
+let diaryOne = (d, back7) => say(ZDIARY, d.t + '\n\n' + d.x(), back7 ? [['Πίσω', diary], ['Κλείσε', bye]] : [['Εντάξει', bye]]);
 function diary() { const L = DIARY.filter(d => d.on()); say(ZDIARY, L.length ? 'Τι θέλεις να ξαναδιαβάσεις;' : 'Άγραφο ακόμα.', [...L.map(d => [d.t, () => diaryOne(d, 1)]).reverse(), ['Κλείσε', bye]]) }
 { const b = document.createElement('button'); b.className = 'btn q'; b.id = 'dbtn'; b.textContent = 'Ημερολόγιο'; b.style.marginTop = '10px'; $('#stats').after(b); b.onclick = e => { e.stopPropagation(); inv(false); diary() }; const old = ui.bag; ui.bag = () => { old(); b.hidden = !DIARY.some(d => d.on()) } }
 
@@ -98,16 +98,17 @@ const zburn = rdt => { if (!ZY.burn) return; ZY.burn -= rdt; const x = SPIL.fire
 /* ---------- πέρασμα, μάχες, μουσική ---------- */
 let zAt = '', zCP = 'exo', zClear = {}, zFight = null, zWind = 3, zHeard = 0;
 function zGo(id, dx = 0, dz = 0) { const q = ZDI[id]; enter('zygos', q.x + dx, q.z + dz, PI); clampPos(P, P.r); look.x = P.x; look.z = P.z; region = 3; zAt = id; zFight = null; ZG.visible = true; goal() }
-const toZygos = () => { zClear = {}; zCP = 'exo'; zGo('exo', 0, 2.5); toast('Ο Ζυγός', night ? 'Νύχτα στους πρόποδες' : 'Η υγρασία της λιμνοθάλασσας μένει πίσω'); save() };
+let toZygos = () => { zClear = {}; zCP = 'exo'; zGo('exo', 0, 2.5); toast('Ο Ζυγός', night ? 'Νύχτα στους πρόποδες' : 'Η υγρασία της λιμνοθάλασσας μένει πίσω'); save() };
 { const N = SPOTS.find(s => s.name === 'Βόρειος δρόμος'), old = N.talk; N.id = 'north'; Object.defineProperty(N, 'verb', { get: () => ZYG.st > 0 ? 'Βγες: ' : undefined }); Object.defineProperty(N, 'name', { get: () => ZYG.st > 0 ? 'Ο δρόμος για τον Ζυγό' : 'Βόρειος δρόμος' }); N.mark = () => ZYG.st > 0 && ZYG.st < 9 ? '!' : ''; N.talk = n => ZYG.st > 0 ? fadeTo(toZygos, 'Αφήνεις πίσω σου τα τελευταία σπίτια') : old(n) }
 // πού και τι βγαίνει. Τα πρώτα είναι μόνο άνθρωποι και σκυλιά, οι νεκροί έρχονται πιο πάνω
 const ZENC = [
   { id: 'rema1', w: ['ββ', 'γγγ', 'ββφ'] }, { id: 'rema2', w: ['βφγ', 'γγγβ'] }, { id: 'drys', w: ['γγγγ'], on: () => ZYG.st !== 9 }, { id: 'limeri', w: ['βββ', 'βφφγ'], boss: 1 },
-  { id: 'dasos1', w: ['δδ', 'βφδ'] }, { id: 'dasos2', w: ['δδφ', 'γγδδ', 'δδδβ'] }, { id: 'tafoi', w: ['υυ', 'δδυ', 'φφδδυυ'], on: () => ZYG.st > 4 || zHeard > 1 }, { id: 'perasma', w: ['υδ'], on: () => ZYG.st > 4 }
+  { id: 'dasos1', w: ['δδ', 'βφδ'] }, { id: 'dasos2', w: ['δδφ', 'γγδδ', 'δδδβ'] }, { id: 'tafoi', w: ['υυ', 'δδυ', 'φφδδυυ'], on: () => ZYG.st > 4 || zHeard > 1 }, { id: 'perasma', w: ['υδ'], on: () => ZYG.st > 4 },
+  { id: 'gefyri', w: ['βγγ', 'ββφ'] }, { id: 'kastania', w: ['ππ', 'Πγγ'] }, { id: 'promach', w: ['ββφ', 'βφφδ'] }, { id: 'kastro', w: ['υ', 'δυυ'] }, { id: 'tsioulka', w: ['ββφ', 'δδφφ'] }
 ];
 function zStep(dt) {
   if (P.dead) return; let at = ''; for (const q of ZD) if (hyp(P.x - q.x, P.z - q.z) < q.r - .6) at = q.id; const live = E.filter(e => e.st !== 'dead').length;
-  if (at && at !== zAt) { zAt = at; const q = ZDI[at]; if (q.name && !live) toast(q.name); if (['exo', 'drys', 'stani', 'xoklisi', 'spilia'].includes(at)) zCP = at; if (at === 'xoklisi' && ZYG.st > 0) { if (ZYG.st < 3) quest(6, 'Το παλιό ξωκλήσι', 'Κοίτα μέσα, και στο κοιμητήρι από πίσω'); zset(3) } goal() }
+  if (at && at !== zAt) { zAt = at; const q = ZDI[at]; if (q.name && !live) toast(q.name); if (['exo', 'drys', 'stani', 'xoklisi', 'spilia', 'proskyn', 'mylos', 'kamini', 'askitario', 'promach'].includes(at)) zCP = at; if (at === 'xoklisi' && ZYG.st > 0) { if (ZYG.st < 3) quest(6, 'Το παλιό ξωκλήσι', 'Κοίτα μέσα, και στο κοιμητήρι από πίσω'); zset(3) } goal() }
   // οι νεκροί έρχονται όταν γυρίσεις την πλάτη στους τάφους
   if (ZYG.st > 0 && ZYG.st < 5 && !zFight) { const T9 = ZDI.tafoi, d = hyp(P.x - T9.x, P.z - T9.z); if (at === 'tafoi' && ZYG.tafoi.length > 0 && !zHeard) zHeard = 1; if ((zHeard === 1 && d > 5.4 && ZYG.tafoi.length > 1) || at === 'perasma' || at === 'spilia') { zHeard = 2; at = 'tafoi'; zset(4); nz(1.4, 120, .7, 1, 40, 'lowpass'); tn(58, 40, 1.4, .5); toast('Κάτι σαλεύει πίσω από το ξωκλήσι'); zFight = { e: ZENC.find(q => q.id === 'tafoi'), n: 0, t: 1.4, x: P.x, z: P.z } } }
   if (!zFight && at && !live) { const e = ZENC.find(q => q.id === at); if (e && !zClear[at] && (!e.on || e.on()) && hyp(P.x - ZDI[at].x, P.z - ZDI[at].z) < ZDI[at].r * .72) zFight = { e, n: 0, t: .2, x: ZDI[at].x, z: ZDI[at].z } }
@@ -123,7 +124,8 @@ function zStep(dt) {
 
 /* ---------- στόχοι και βέλος ---------- */
 // ο πιο σύντομος δρόμος από ξέφωτο σε ξέφωτο: το βέλος δείχνει το επόμενο, όχι ίσια μέσα από το βουνό
-function zVia(t) { const near = o => { let b = 1e9, n = ''; for (const q of ZD) { const d = hyp(o.x - q.x, o.z - q.z) - q.r; if (d < b) { b = d; n = q.id } } return n }, a = near(P), b = near(t); if (a === b) return t; const prev = { [b]: '' }, Q9 = [b]; while (Q9.length) { const c = Q9.shift(); for (const [u, v] of ZE) for (const [m, n] of [[u, v], [v, u]]) if (m === c && !(n in prev)) { prev[n] = m; Q9.push(n) } } const A = ZDI[a], n1 = ZDI[prev[a]], c = ZC.find(q => (q.a === A && q.b === n1) || (q.b === A && q.a === n1)); const far = hyp(P.x - n1.x, P.z - n1.z) - n1.r, [, , u] = zSeg(c, P.x, P.z), u2 = clamp(u + (c.a === A ? .27 : -.27), 0, 1); if (far < 3) return n1; const [x, z] = [lerp(c.a.x, c.b.x, u2), lerp(c.a.z, c.b.z, u2)], k = Math.sin(u2 * PI) * 2.2, vx = c.b.x - c.a.x, vz = c.b.z - c.a.z, L = hyp(vx, vz); return { x: x - vz / L * k, z: z + vx / L * k } }
+function zVia(t) { const near = o => { let b = 1e9, n = ''; for (const q of ZD) { const d = hyp(o.x - q.x, o.z - q.z) - q.r; if (d < b) { b = d; n = q.id } } return n }, a = near(P), b = near(t); if (a === b) return t; const prev = { [b]: '' }, Q9 = [b]; while (Q9.length) { const c = Q9.shift(); for (const [u, v] of ZE) if (!zShut(u, v)) for (const [m, n] of [[u, v], [v, u]]) if (m === c && !(n in prev)) { prev[n] = m; Q9.push(n) } } const A = ZDI[a], n1 = ZDI[prev[a]], c = ZC.find(q => (q.a === A && q.b === n1) || (q.b === A && q.a === n1)); const far = hyp(P.x - n1.x, P.z - n1.z) - n1.r, [, , u] = zSeg(c, P.x, P.z), u2 = clamp(u + (c.a === A ? .27 : -.27), 0, 1); if (far < 3) return n1; const [x, z] = [lerp(c.a.x, c.b.x, u2), lerp(c.a.z, c.b.z, u2)], k = zBend(c, u2), vx = c.b.x - c.a.x, vz = c.b.z - c.a.z, L = hyp(vx, vz); return { x: x - vz / L * k, z: z + vx / L * k } }
+const zShut = (u, v) => !ZYG.log && u === 'promach' && v === 'xoklisi'; // ο πεσμένος κορμός
 const SP = id => SPOTS.find(s => s.id === id);
 function zGoal() { // [τι γράφει, πού δείχνει]
   const b = BNTY[ZYG.bn], s = ZYG.st;

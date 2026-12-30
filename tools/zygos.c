@@ -44,14 +44,17 @@ static void vounov(V p){vryk(p);float ax=fabsf(p.x);V a=v(ax,p.y,p.z);const int 
  for(int i=0;i<5;i++){float y=1.02f+i*.085f;U(cap(p,v(-.15f+.02f*(i&1),y,.13f),v(.13f,y+.05f*((i&1)?1:-1),.15f),.0075f,.0065f)-.002f*N(p,40),BODY,0x33261a,FUR,.004f);}
  U(cap(p,v(.05f,1.40f,.13f),v(.02f,1.60f,.215f),.010f,.006f),BODY,0x33261a,FUR,.006f);}
 // αγριόσκυλο: ψηλά πόδια, πλευρά που φαίνονται, κομμένο αυτί
-static void skylos(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=SD(p,KL,KR),f=SD(p,X1,X2);const int fu=0x5a4a38,fd=0x33291f,lt=0x7d6b52;float n=.007f*N(p,38)+.005f*N(p,75),hk=.014f*ss(.60f,.72f,p.y)*(1+tri(p.z*26))*.5f;
+static int FOX;
+static void skylos(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=SD(p,KL,KR),f=SD(p,X1,X2);const int fu=FOX?0xa8521f:0x5a4a38,fd=FOX?0x4a2413:0x33291f,lt=FOX?0xd8c6a6:0x7d6b52;float n=(FOX?.6f:1)*(.007f*N(p,38)+.005f*N(p,75)),hk=(FOX?0:.014f)*ss(.60f,.72f,p.y)*(1+tri(p.z*26))*.5f;
  U(ell(p,v(0,.565f,.17f),v(.105f,.150f,.200f))-n,BODY,fu,FUR,0);U(ell(p,v(0,.595f,-.06f),v(.082f,.100f,.200f))-n+.004f*sinf(p.z*70)*ss(.03f,.07f,ax),BODY,fu,FUR,.06f);U(ell(p,v(0,.590f,-.27f),v(.090f,.115f,.130f))-n,HIP,fu,FUR,.06f);U(cap(p,v(0,.665f,.20f),v(0,.690f,-.25f),.040f,.034f)-n-hk,BODY,fd,FUR,.03f);PAINT(mx(p.y-.50f,p.z*0-1),lt,FUR);
  U(cap(p,v(0,.62f,.28f),v(0,.755f,.42f),.082f,.062f)-n-hk,HEAD,fu,FUR,.05f);
  // κεφάλι
  U(ell(p,v(0,.785f,.475f),v(.066f,.064f,.078f))-n*.5f,HEAD,fu,FUR,.03f);U(cap(p,v(0,.765f,.52f),v(0,.735f,.645f),.042f,.027f)-n*.2f,HEAD,fu,FUR,.02f);U(cap(p,v(0,.725f,.52f),v(0,.703f,.625f),.026f,.017f),HEAD,fd,FUR,.008f);U(ell(p,v(0,.752f,.668f),v(.015f,.012f,.012f)),HEAD,0x0d0b0a,LEATHER,.004f);CUT(mx(cap(p,v(0,.722f,.56f),v(0,.716f,.66f),.007f,.007f),-1),.004f);PAINT(mx(cap(p,v(0,.722f,.55f),v(0,.716f,.66f),.014f,.014f),-1),0x5a1a1a,SKIN);for(int i=0;i<4;i++)U(cap(a,v(.018f,.730f,.575f+i*.020f),v(.017f,.712f,.578f+i*.020f),.0048f,.0018f),HEAD,0xc7bd9f,BONE,0);
- {V e=sub(a,v(.042f,.835f,.455f));float cut=p.x<0?.03f:0;U(mx(cap(e,v(0,0,0),v(.022f,.075f-cut,-.012f),.026f,.006f),-(e.z+.03f)*.6f),HEAD,fd,FUR,.006f);}U(cap(a,v(.012f,.822f,.530f),v(.046f,.815f,.505f),.012f,.010f),HEAD,fd,FUR,.01f);PAINT(len(sub(a,v(.034f,.798f,.538f)))-.011f,0x0d0a08,BONE);
+ {V e=sub(a,v(.042f,.835f,.455f));float cut=FOX?-.012f:p.x<0?.03f:0;U(mx(cap(e,v(0,0,0),v(.022f,.075f-cut,-.012f),.026f,.006f),-(e.z+.03f)*.6f),HEAD,fd,FUR,.006f);}U(cap(a,v(.012f,.822f,.530f),v(.046f,.815f,.505f),.012f,.010f),HEAD,fd,FUR,.01f);PAINT(len(sub(a,v(.034f,.798f,.538f)))-.011f,0x0d0a08,BONE);
  // πόδια
  U(cap(a,v(.075f,.53f,.20f),v(.082f,.30f,.17f),.050f,.030f)-n,f,fu,FUR,.03f);U(cap(a,v(.082f,.30f,.17f),v(.082f,.055f,.20f),.026f,.019f)-n*.4f,f,fd,FUR,.01f);U(ell(a,v(.082f,.024f,.225f),v(.028f,.024f,.042f)),f,fd,FUR,.012f);
  U(cap(a,v(.070f,.55f,-.29f),v(.085f,.34f,-.24f),.070f,.038f)-n,l,fu,FUR,.03f);U(cap(a,v(.085f,.34f,-.24f),v(.085f,.21f,-.37f),.034f,.022f)-n*.5f,k,fd,FUR,.01f);U(cap(a,v(.085f,.21f,-.37f),v(.085f,.05f,-.325f),.021f,.018f),k,fd,FUR,.01f);U(ell(a,v(.085f,.024f,-.300f),v(.027f,.024f,.042f)),k,fd,FUR,.012f);
- U(cap(p,v(0,.63f,-.37f),v(0,.50f,-.56f),.030f,.034f)-n*1.5f,X3,fu,FUR,.02f);U(cap(p,v(0,.50f,-.56f),v(0,.36f,-.70f),.034f,.012f)-n*1.5f,X4,fd,FUR,.02f);PAINT(N(p,9)>.5f?-.001f:1,fd,FUR);CUT(p.y,0);
+ if(FOX){U(cap(p,v(0,.61f,-.37f),v(0,.50f,-.58f),.030f,.070f)-n*2,X3,fu,FUR,.03f);U(cap(p,v(0,.50f,-.58f),v(0,.40f,-.86f),.070f,.018f)-n*2,X4,fu,FUR,.03f);PAINT(mx(p.z+.76f,-1),0xe2d6bd,FUR);PAINT(mx(ell(p,v(0,.70f,.58f),v(.05f,.035f,.10f)),-1),lt,FUR);}else{U(cap(p,v(0,.63f,-.37f),v(0,.50f,-.56f),.030f,.034f)-n*1.5f,X3,fu,FUR,.02f);U(cap(p,v(0,.50f,-.56f),v(0,.36f,-.70f),.034f,.012f)-n*1.5f,X4,fd,FUR,.02f);PAINT(N(p,9)>.5f?-.001f:1,fd,FUR);}CUT(p.y,0);
 }
+
+#include "zoa.c"
