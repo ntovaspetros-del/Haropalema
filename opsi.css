@@ -256,6 +256,8 @@ button[aria-pressed=true]{--m:var(--tealT,linear-gradient(var(--teal),#162b29))}
 #talk{bottom:10px;padding:0 6px 4px;--fr:24px}#talk p{margin:8px 0 14px}
 #jr .box{max-height:calc(100dvh - 20px)}#jr .tabs{padding:0 2px;gap:2px}#jr .tabs button{padding:8px 1px;font-size:var(--fs-2);letter-spacing:-.02em;white-space:nowrap}#jr .pg{padding:14px 16px 24px}
 .sl7 button{grid-template-columns:44px 1fr;padding:12px 16px}.sl7 .ic{width:44px;height:44px}.sl7 u{grid-column:2;grid-row:auto;text-align:left;white-space:normal}.sl7 u em{display:inline;margin-right:8px}}
+/* η έκρηξη του τέλους: για λίγα δευτερόλεπτα φεύγουν όλα από την οθόνη */
+#hud>*:not(#lin):not(#toast){transition:opacity var(--d4)}.fin9 #hud>*:not(#lin){opacity:0!important;pointer-events:none}
 /* μάχη με το τζίνι: ο χάρτης κρύβεται και η μπάρα ανεβαίνει, για να φαίνεται ολόκληρο */
 @media(max-width:700px) and (min-height:501px){.jin9 #hud #map{display:none}.jin9 #boss{top:118px}body.jin9:has(#boss:not([hidden])) #toast{top:auto;bottom:252px}.jin9 #lin{bottom:252px}.jin9 #hud #obj p{display:none}}
 /* στενό ή κοντό όρθιο κινητό */

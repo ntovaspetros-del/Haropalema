@@ -399,10 +399,20 @@ def tzini():
     for t0,sm,T,up,g,p in((2,19,2,7,.20,.5),(14,24,1.,9,.26,0),(26,24,2.,13,.24,-.2),(30,18,1.,12,.26,.5),(46,25,2.,-12,.22,.3)): S.put(scrape(sm,T*B,up),t0*B,g,p,.6)
     for t0,sm in((0,-24),(8,-24),(16,-23),(32,-24),(40,-23)): S.put(horn(sm,3.),t0*B,.30,-.2,.8); S.put(horn(sm+1.03,3.),t0*B+.04,.20,.3,.8); S.put(crash9(),t0*B,.30,.2,.6)
     return S.mix(2.0,6500,1.12,.150),S.n
+# ---------- 15. Μετά: η βροχή σταμάτησε. Μια φλογέρα, λίγο σαντούρι, μακριά η καμπάνα της πόλης
+def telos():
+    B=4.6; S=Song(12*B); n=S.n; t=np.arange(n)/SR; L=n/SR; w=bp(rng.normal(size=n),240,900)*(.55+.45*np.sin(2*np.pi*3*t/L))**2; S.put(w/np.abs(w).max(),0,.045,.2,.4)
+    for i,c in enumerate([(-24,-12,-5),(-24,-9,-5),(-26,-14,-7),(-19,-12,-4),(-24,-12,-5),(-16,-9,-4)]): S.put(pad(c,2*B+1.6,620),i*2*B-.8,.20,(-1)**i*.2,.7); S.put(voices(tuple(x+12 for x in c[:2]),2*B+1.,'u',2.4),i*2*B-.3,.07,0,1.)
+    S.put(flute([(0,7,0),(1.2,8,1),(2.0,7,0),(3.4,5,0),(4.4,3,-1),(5.2,2,0),(6.6,0,0)],2.1*B,.07),1*B,.26,-.1,.8)
+    S.put(flute([(0,0,0),(1.0,2,0),(1.8,3,1),(3.0,5,0),(4.0,7,-1),(5.6,3,0),(6.6,2,0),(7.6,0,0)],2.2*B,.07),4*B,.26,.1,.8)
+    S.put(flute([(0,12,0),(1.6,10,1),(2.4,8,0),(3.2,7,0),(5.0,5,0),(5.8,3,1),(6.8,2,-1),(8.0,0,0)],2.4*B,.07),7.4*B,.24,0,.9)
+    for t0,sm,g in((0,0,.16),(.9,7,.12),(2.0,3,.14),(3.2,-5,.14),(3.9,2,.12),(5.0,7,.13),(6.2,8,.11),(6.9,3,.14),(8.1,0,.14),(9.3,-4,.12),(10.0,2,.12),(10.7,7,.12),(11.3,0,.12)): S.put(santouri(sm),t0*B,g,.35,.8)
+    for t0 in(0,4,8): S.put(bell(-7,7),t0*B,.10,-.6,1.4)
+    return S.mix(4.2,3600,1.,.085),S.n
 if __name__=='__main__':
     pre=int(.5*SR)
     pick=sys.argv[1:]
-    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi),('omichli',omichli),('tzini',tzini)):
+    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi),('omichli',omichli),('tzini',tzini),('telos',telos)):
         if pick and name not in pick: continue
         m,n=fn(); x=np.concatenate([m[-pre:],m,m[:pre]]); p=(np.clip(x,-1,1)*32767).astype('<i2')
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k',f'music_{name}.mp3'],input=p.tobytes(),check=True); print(name,'loop',n/SR)
