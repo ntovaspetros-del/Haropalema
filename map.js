@@ -8,8 +8,8 @@ function mapBack() {
   const S = mapEl.width = mapEl.height = mapBg.width = mapBg.height = Math.round(mapEl.clientWidth * Math.min(2, devicePixelRatio || 1)), g = mapBg.getContext('2d'), rect = q => [[q.x - q.w, q.z - q.d], [q.x + q.w, q.z - q.d], [q.x + q.w, q.z + q.d], [q.x - q.w, q.z + q.d]];
   const ring = (x, z, r) => Array.from({ length: 40 }, (_, i) => { const a = i / 40 * TAU, q = typeof r === 'number' ? r : rimAt(r, a); return [x + Math.cos(a) * q, z + Math.sin(a) * q] });
   // το κρυφό δωμάτιο μένει κρυφό ώσπου να ανοίξει ο τοίχος
-  const R = inside() && ROOMS[place], floors = R ? R.walk.filter((q, i) => q.door ? q.open : i < 3 || R.doors[2].open).map(rect) : place === 'town' ? [ring(TC.x, 0, WALK)] : place === 'pelada' ? [ring(PEL.x, PEL.z, PEL.r)] : place === 'zygos' ? zMapD().map(q => ring(q.x, q.z, q.r)) : ISL.map(I => ring(I.x, I.z, I.r));
-  const lines = place === 'zygos' ? zMapC().map(c => ({ ax: c.a.x, az: c.a.z, bx: c.b.x, bz: c.b.z, z: 1 })) : place === 'isles' ? BR : place === 'town' ? [PIER, ...DECK7] : [], pts = floors.flat().concat(lines.map(b => [b.bx, b.bz])).map(p => mapTurn(...p)), U = pts.map(p => p[0]), V = pts.map(p => p[1]), lo = [Math.min(...U), Math.min(...V)], hi = [Math.max(...U), Math.max(...V)];
+  const R = inside() && ROOMS[place], floors = R ? R.walk.filter((q, i) => q.door ? q.open : i < 3 || (R.doors[2] || q).open).map(rect) : W8[place] ? W8[place].D.map(q => ring(q.x, q.z, q.r)) : place === 'town' ? [ring(TC.x, 0, WALK)] : place === 'pelada' ? [ring(PEL.x, PEL.z, PEL.r)] : place === 'zygos' ? zMapD().map(q => ring(q.x, q.z, q.r)) : ISL.map(I => ring(I.x, I.z, I.r));
+  const lines = W8[place] ? W8[place].C : place === 'zygos' ? zMapC().map(c => ({ ax: c.a.x, az: c.a.z, bx: c.b.x, bz: c.b.z, z: 1 })) : place === 'isles' ? BR : place === 'town' ? [PIER, ...DECK7] : [], pts = floors.flat().concat(lines.map(b => [b.bx, b.bz])).map(p => mapTurn(...p)), U = pts.map(p => p[0]), V = pts.map(p => p[1]), lo = [Math.min(...U), Math.min(...V)], hi = [Math.max(...U), Math.max(...V)];
   mapV = { u: (lo[0] + hi[0]) / 2, v: (lo[1] + hi[1]) / 2, s: S * .9 / Math.max(hi[0] - lo[0], hi[1] - lo[1]), c: S / 2, k: S / 230 };
   const path = L => { g.beginPath(); L.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...mapPt(...p))) }, fill = (L, c, e) => { path(L); g.closePath(); g.fillStyle = c; g.fill(); if (e) { g.strokeStyle = e; g.lineWidth = 1.2 * mapV.k; g.stroke() } }, line = (L, w, c) => { path(L); g.strokeStyle = c; g.lineWidth = w * mapV.s; g.lineCap = g.lineJoin = 'round'; g.stroke() };
   for (const b of lines) line([[b.ax, b.az], [b.bx, b.bz]], b.z ? 5 : 3, b.z ? '#4a5138' : '#8a6a42');
@@ -22,6 +22,7 @@ function drawMap() {
   mx.clearRect(0, 0, mapEl.width, mapEl.height); mx.drawImage(mapBg, 0, 0); mx.textAlign = 'center'; mx.lineJoin = 'round';
   if (place === 'town') for (const n of mapNames()) word(n[0], n[1], n[2], '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
   if (place === 'zygos') for (const [n, id] of zMapN()) word(n, ZDI[id].x, ZDI[id].z, '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (NAM8[place]) for (const n of NAM8[place]) word(n[0], n[1], n[2], '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
   if (place === 'isles') for (let i = 1; i < 4; i++) dot(candles[i], 3.6, lit[i] ? '#ffb347' : '#6d7472');
   for (const n of NPCS) if (n.place === place && zKnown(n)) dot(n, 2.4, '#e9dfc4'); for (const n of targets()) if (n.mark && n.mark() && zKnown(n)) word(n.mark(), n.x, n.z, '#ffc24a', 19, -4);
   for (const e of E) if (e.st !== 'dead') dot(e, e.boss ? 5 : 2.6, '#e0353c');

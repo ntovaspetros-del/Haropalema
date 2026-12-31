@@ -1,9 +1,9 @@
 // Δύο αποστολές: «Τα Γιατρικά της Κυρα-Λένης» και «Το Τεφτέρι των Πεθαμένων».
 /* ---------- ροή μέσα στους χώρους ---------- */
-const inside = () => place === 'cellar' || place === 'store' || place === 'church' || place === 'school' || place === 'baruti' || place === 'spilia', door7 = { cellar: { x: LANDMARK.trap.x, z: LANDMARK.trap.z + 1 }, store: { x: 305.2, z: 24.6 } };
+const inside = () => place === 'cellar' || place === 'store' || place === 'church' || place === 'school' || place === 'baruti' || place === 'spilia' || place === 'dexameni', door7 = { cellar: { x: LANDMARK.trap.x, z: LANDMARK.trap.z + 1 }, store: { x: 305.2, z: 24.6 } };
 const WAVES = { cellar: [['rrrrr', 'rrrhh'], ['hhhr', 'hhhrrr']], store: [['rrr', 'rrrr'], ['rrrrr', 'Rrrr']] }; let rm = { at: 0, w: 0, t: 1, met: 0 }, named = false, sink = 0;
 const gateSet = (i, open) => { const q = ROOMS[place].doors[i], m = ROOM.doors[place][i]; q.open = open; if (m) m.visible = !open };
-const doneIn = pl => pl === 'cellar' ? Q2 > 2 : pl === 'church' || pl === 'school' || pl === 'baruti' || pl === 'spilia' || Q3 > 1;
+const doneIn = pl => pl === 'cellar' ? Q2 > 2 : pl === 'church' || pl === 'school' || pl === 'baruti' || pl === 'spilia' || pl === 'dexameni' || Q3 > 1;
 function goIn(pl) { const o = ROOMS[pl].o; for (const [k, L] of Object.entries(ROOMS)) L.doors.forEach((q, i) => { q.open = doneIn(k) && i < 2; const m = ROOM.doors[k][i]; if (m) m.visible = !q.open }); const s = Q2pen && pl === 'cellar'; ROOMS.cellar.doors[2].open = s; ROOM.secret.position.y = s ? -3.6 : 0; sink = 0; rm = { at: 0, w: 0, t: 1.4, met: 0 }; named = false; enter(pl, pl === 'cellar' ? o.x + 3 : o.x - 3.3, pl === 'cellar' ? o.z + 3 : o.z + 1.1, PI); toast(pl === 'cellar' ? 'Το κατώγι των Αλατάδων' : 'Η αποθήκη της Σκάλας', pl === 'cellar' ? (doneIn(pl) ? 'Ησυχία' : 'Μια πένα γράφει κάπου βαθιά') : doneIn(pl) ? '' : 'Κάτι ροκανίζει στο σκοτάδι') }
 const goOut = pl => { const d = door7[pl]; toTown(d.x, d.z) };
 function roomStep(dt) {
