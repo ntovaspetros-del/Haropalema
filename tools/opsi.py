@@ -158,7 +158,8 @@ def leather():
     for x,y in v: dx=np.abs(X-x); dx=np.minimum(dx,N-dx); dy=np.abs(Y-y); dy=np.minimum(dy,N-dy); d=dx*dx+dy*dy; s2=np.where(d<from_,from_,np.minimum(s2,d)); from_=np.minimum(from_,d)
     cr=np.sqrt(s2)-np.sqrt(from_); h=np.clip(cr/3.2,0,1)*1.1+fbm(N,N,1.2,2)*.10; gy,gx=np.gradient(h); l=.5-(gx+gy)*.32; w=fbm(N,N,46,4); t=np.clip((l-.5)*1.7+.44+w*.10,0,1)[...,None]; c=hexc('#0e0a08')+(hexc('#4a3427')-hexc('#0e0a08'))*t; tex(c,'leather',80)
 def parchment():
-    N=640; f=fbm(N,N,70,5); fi=G(rng.normal(size=(N,N)),(.7,5),mode='wrap')+G(rng.normal(size=(N,N)),(5,.7),mode='wrap'); fi/=fi.std(); s=fbm(N,N,24,3); t=np.clip(.70+f*.15+fi*.024+np.clip(-s-1.1,0,1)*-.18,0,1)[...,None]; c=hexc('#8a6c46')+(hexc('#dfceaa')-hexc('#8a6c46'))*t; sp=G((rng.rand(N,N)>.99991).astype(float),1.0,mode='wrap')+G((rng.rand(N,N)>.99997).astype(float),9,mode='wrap')*40; sp/=sp.max(); c=c*(1-.22*sp)[...,None]; tex(c,'parchment',84)
+    N=640; f=fbm(N,N,70,5); fi=G(rng.normal(size=(N,N)),(.7,5),mode='wrap')+G(rng.normal(size=(N,N)),(5,.7),mode='wrap'); fi/=fi.std(); s=fbm(N,N,24,3); t=np.clip(.70+f*.15+fi*.024+np.clip(-s-1.1,0,1)*-.18,0,1)[...,None]; c=hexc('#0f0b08')+(hexc('#271d16')-hexc('#0f0b08'))*t; # σκούρα, να μην κουράζει το μάτι
+    sp=G((rng.rand(N,N)>.99991).astype(float),1.0,mode='wrap')+G((rng.rand(N,N)>.99997).astype(float),9,mode='wrap')*40; sp/=sp.max(); c=c*(1-.22*sp)[...,None]; tex(c,'parchment',84)
 def cloth():
     N=256; Y,X=np.mgrid[0:N,0:N].astype(float); a=np.sin(X/4*TAU)*np.sign(np.sin(Y/8*TAU+.01)); b=np.sin(Y/4*TAU)*np.sign(np.sin(X/8*TAU+.01)); w=.5+.16*a+.16*b+fbm(N,N,1.,2)*.06+fbm(N,N,30,3)*.06; dm=np.zeros((N,N)); p=Pen(N,N) # δαμασκί: ρόδακες που μόλις φαίνονται
     for x,y in((64,64),(192,192),(64,192),(192,64)): 
@@ -179,15 +180,15 @@ def bossbar():
     m0=metal(h,'silver',1.3); a=np.where(b,1.,0.); a=np.where(hole,np.exp(-(dd-9.5)/5.)*.8,a); c=np.where(hole[...,None],0,m0); aq=q.mask()[...,None]; hq=dome(q,3,4)+dome(q2,2.8,2.6)+dome(g2,3,3); c=c*(1-aq)+metal(hq,'silver',1.2,1.1)*aq; a=np.maximum(a*(1-aq[...,0]),aq[...,0]); save(c,a,'bar')
 # ---------- 8. επίτιτλο χειρογράφου: ζωγραφισμένο, με μελάνι, κιννάβαρι, λουλάκι και ώχρα
 def headpiece():
-    W,H=960,132; S=3; im=Image.new('RGBA',(W*S,H*S)); d=ImageDraw.Draw(im); T=lambda P:[(x*S,y*S) for x,y in P]; INK=(44,28,18,235); RED=(126,38,36,235); BLU=(44,66,92,230); OCH=(168,126,62,225); GRN=(58,86,72,225)
+    W,H=960,132; S=3; im=Image.new('RGBA',(W*S,H*S)); d=ImageDraw.Draw(im); T=lambda P:[(x*S,y*S) for x,y in P]; INK=(14,10,8,235); RED=(150,58,52,240); BLU=(74,102,136,240); OCH=(176,142,84,240); GRN=(82,112,94,240); LIN=(128,97,67,235)
     def leaf(x,y,a,L,w,c): 
         P=[]; co,si=math.cos(a),math.sin(a)
         for i in range(21): t=i/20; P.append((t*L,math.sin(math.pi*t**.75)*w/2))
         for i in range(20,-1,-1): t=i/20; P.append((t*L,-math.sin(math.pi*t**.75)*w/2))
         Q=T([(x+co*u-si*v,y+si*u+co*v) for u,v in P]); d.polygon(Q,fill=c); d.line(Q+[Q[0]],fill=INK,width=S)
         d.line(T([(x+co*L*.12,y+si*L*.12),(x+co*L*.8,y+si*L*.8)]),fill=INK,width=max(1,S//2))
-    for y,w,c in((10,2,INK),(16,5,RED),(23,1,INK),(H-23,1,INK),(H-16,5,RED),(H-10,2,INK)): d.line(T([(26,y),(W-26,y)]),fill=c,width=w*S)
-    for x in(26,W-26): d.line(T([(x,9),(x,H-9)]),fill=INK,width=2*S)
+    for y,w,c in((10,2,LIN),(16,5,RED),(23,1,LIN),(H-23,1,LIN),(H-16,5,RED),(H-10,2,LIN)): d.line(T([(26,y),(W-26,y)]),fill=c,width=w*S)
+    for x in(26,W-26): d.line(T([(x,9),(x,H-9)]),fill=LIN,width=2*S)
     m=H/2; n=10; st=(W-120)/n; pr=None
     P=[(60+t*st/24,m+26*math.sin(t/24*math.pi)) for t in range(n*24+1)]; d.line(T(P),fill=INK,width=6*S,joint='curve'); d.line(T(P),fill=OCH,width=3*S+1,joint='curve')
     for i in range(n):
@@ -196,7 +197,7 @@ def headpiece():
         S1=spiral(x,cy,19,1.05,s*1.4,-s); d.line(T(S1),fill=INK,width=5*S,joint='curve'); d.line(T(S1),fill=GRN,width=2*S+1,joint='curve')
         for k in range(6): leaf(x+math.cos(k/6*TAU)*3,cy+math.sin(k/6*TAU)*3,k/6*TAU,11,7,col)
         d.ellipse([(x-3)*S,(cy-3)*S,(x+3)*S,(cy+3)*S],fill=OCH,outline=INK,width=S); leaf(x-st*.42,m+s*8,-s*.9,20,9,GRN); leaf(x+st*.40,m+s*8,math.pi+s*.9,20,9,GRN)
-    d.ellipse([(W/2-46)*S,(m-46)*S,(W/2+46)*S,(m+46)*S],fill=(203,184,140,255),outline=INK,width=2*S); d.ellipse([(W/2-40)*S,(m-40)*S,(W/2+40)*S,(m+40)*S],outline=RED,width=3*S)
+    d.ellipse([(W/2-46)*S,(m-46)*S,(W/2+46)*S,(m+46)*S],fill=(24,18,14,255),outline=LIN,width=2*S); d.ellipse([(W/2-40)*S,(m-40)*S,(W/2+40)*S,(m+40)*S],outline=RED,width=3*S)
     for k in range(12): leaf(W/2+math.cos(k/12*TAU)*9,m+math.sin(k/12*TAU)*9,k/12*TAU,27,13,[RED,BLU][k%2])
     d.ellipse([(W/2-9)*S,(m-9)*S,(W/2+9)*S,(m+9)*S],fill=OCH,outline=INK,width=2*S); im=im.resize((W,H),Image.LANCZOS); a=np.asarray(im,float)/255; wear=np.clip(1.02-np.clip(fbm(H,W,5,3,False)-.55,0,1)*.75,0,1); a=a.copy(); a[...,3]*=wear; Image.fromarray((a*255).astype('uint8'),'RGBA').save('ui/epititlo.webp',quality=90,method=6)
 if __name__=='__main__':
