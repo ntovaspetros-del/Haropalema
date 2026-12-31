@@ -2,48 +2,12 @@
 <html lang="el"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Χαροπάλεμα</title>
-<meta name="claude:search" content="Χαροπάλεμα: a playable 3D dark fantasy action RPG prototype in Greek. You play a klepht in haunted Messolonghi in 1819, with a walkable town of shops, an inn and quests, seen from an isometric camera, fighting vrykolakes, kalikantzaroi and lamias, collecting loot, lighting three shrine candles and facing two original bosses on a marble threshing floor: a six-winged metal seraph and a drowned ferryman. Dark lagoon, fog, candlelight.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Alegreya+Sans:wght@400;500;700&display=swap">
-<style>
-:root{color-scheme:dark;--ink:#ece3cf;--dim:#a79f8c;--deep:#0a1413;--panel:#101b19f2;--line:#4a4a3a;--blood:#b3202a;--wax:#f2b04c;
---disp:'GFS Didot','Didot','Times New Roman',serif;--body:'Alegreya Sans','Segoe UI',sans-serif}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.45 var(--body);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-#gl,#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
-#ov{pointer-events:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:focus-visible{outline:2px solid var(--wax);outline-offset:3px}
-[hidden]{display:none!important}
-h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
-.go{font:400 23px/1 var(--disp);padding:15px 34px 16px;min-height:44px;background:var(--blood);color:#fff3e2;border-radius:2px;box-shadow:0 0 0 1px #e0605a66 inset,0 8px 30px #0009}
-.go:disabled{opacity:.6;cursor:default}.go:hover{background:#cc2b33}
-.alt{padding:12px 18px;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:#8a816d}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#shopX{flex:none;white-space:nowrap}#shop .top{gap:12px;align-items:flex-start}#shop .top h2{min-width:0}
-</style>
+<meta name="claude:search" content="Χαροπάλεμα: a playable 3D dark fantasy action RPG prototype in Greek. You play a klepht in haunted Messolonghi in 1819, with a walkable town, a two-storey inn, shops and quests, seen from an isometric camera, fighting vrykolakes, kalikantzaroi and lamias, collecting loot, lighting three shrine candles on lagoon islets and meeting an envoy of the Filiki Eteria in a small old church. Dark lagoon, fog, candlelight.">
+<link rel="stylesheet" href="opsi.css">
 <link rel="preload" as="image" href="items.webp">
-<style>
-.ic{display:block;width:46px;aspect-ratio:1;background:url(items.webp) 0 0/1200% 1000% no-repeat;filter:drop-shadow(0 2px 3px #000b)}
-.ic.none{opacity:.25;filter:grayscale(1)}.ic.sm{display:inline-block;width:30px;vertical-align:-9px;margin-right:8px}
-.ic.gift{float:right;width:112px;margin:-6px -4px 6px 16px}
-.s .ic{position:absolute;left:5px;top:1px;width:50px}.s.no .ic{opacity:.35}#hit .ic{width:78px;margin:auto}
-.touch .s .ic{top:5px}.bag .ic{width:92%}.eq .ic{width:52px;margin:-2px}
-.ihead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.ihead>div{min-width:0}.ihead h3{margin-bottom:4px!important}
-.frame{flex:none;width:104px;height:104px;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--rc) 34%,#0a1211),#0a1211 72%);box-shadow:0 0 0 1px var(--rc)}.frame .ic{width:94px}
-@media(max-width:700px){.s .ic{left:2px;width:42px}.ic.gift{width:84px}}
-</style></head><body>
+</head><body>
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 
-<style>
-#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4vh max(24px,7vw);background:linear-gradient(90deg,#060d0ce8 0,#060d0ca8 38%,#060d0c00 68%)}
-#title h1{font-size:clamp(50px,9vw,122px);letter-spacing:-.02em;text-shadow:0 4px 40px #000}
-#title p{max-width:25em;font-size:19px;margin:20px 0 28px;text-shadow:0 1px 8px #000}
-#title .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.keys{margin-top:34px;display:grid;grid-template-columns:auto 1fr;gap:3px 16px;color:var(--dim);font-size:16px}
-.keys b{color:var(--ink);font-weight:500}
-@media(max-width:700px){#title{background:linear-gradient(0deg,#060d0cf2 30%,#060d0c55 100%);justify-content:flex-end}#title p{font-size:17px;margin:12px 0 18px}.keys{margin-top:16px;font-size:15px}}
-</style>
 <section id="title">
 <h1>Χαροπάλεμα</h1>
 <p>Μισολόγγι, 1819. Δύο χρόνια πριν από την Επανάσταση, στα χάνια μιλούν χαμηλόφωνα για όσα βγαίνουν απ’ τη λιμνοθάλασσα μετά τη δύση. Οι νεκροί δεν μένουν κάτω.</p>
@@ -51,87 +15,23 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 <div class="keys" id="keys"></div>
 </section>
 
-<style>
-#hud{position:fixed;inset:0;pointer-events:none}
-#hud button{pointer-events:auto}
-#bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:14px}
-.orb{position:relative;width:112px;height:112px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#17201e,#050908);box-shadow:0 0 0 3px #2a2a20,0 0 0 5px #77694a,0 0 0 7px #1b1a13,0 8px 24px #000c}
-.orb i{position:absolute;left:0;right:0;bottom:0;transition:height .15s}
-.orb i::before{content:"";position:absolute;left:-10%;right:-10%;top:-4px;height:9px;border-radius:50%;background:inherit;filter:brightness(1.5)}
-.orb::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse 34% 20% at 36% 22%,#fff6,transparent),radial-gradient(circle at 50% 50%,transparent 55%,#000a)}
-.orb span{position:absolute;inset:0;display:grid;place-items:center;font-size:17px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000;z-index:1;font-variant-numeric:tabular-nums}
-#hp i{background:linear-gradient(#c4262f,#5d0a10)}#pw i{background:linear-gradient(#e0913a,#5a2c0c)}
-#mid{display:flex;flex-direction:column;gap:9px;align-items:center}
-#sk{display:flex;gap:7px}
-.s{position:relative;width:60px;height:60px;background:#121c1a;border-radius:3px;box-shadow:0 0 0 1px #77694a,0 0 0 3px #15160f,0 4px 12px #000a;overflow:hidden;padding:0}
-.s svg{width:42px;height:42px;position:absolute;left:9px;top:5px}
-.s em{position:absolute;left:0;right:0;bottom:1px;font:500 13px/1 var(--body);color:#d6ccb5;text-align:center;text-shadow:0 0 4px #000,0 0 4px #000}
-.s u{position:absolute;left:0;right:0;top:0;height:0;background:#000b}
-.s b{position:absolute;right:4px;top:2px;font-size:15px;text-shadow:0 0 4px #000}
-.s.no svg{opacity:.35}
-#xp{width:100%;height:6px;background:#000a;box-shadow:0 0 0 1px #4d472f}#xp i{display:block;height:100%;width:0;background:#cfc08a}
-#obj{position:absolute;left:18px;top:14px;max-width:min(320px,60vw);text-shadow:0 1px 5px #000,0 0 2px #000}
-#obj h2{font-size:23px}#obj p{margin:4px 0 0;color:#d5cbb4}
-#tr{position:absolute;right:14px;top:12px;display:flex;gap:7px}
-#tr button{min-width:44px;height:44px;padding:0 13px;background:#101b19cc;box-shadow:0 0 0 1px #5f573e;border-radius:3px;font-size:16px}
-#tr button[aria-pressed=true]{box-shadow:0 0 0 1px #d2a344;color:#f0d9a0}
-#map{position:absolute;right:14px;top:68px;width:230px;height:230px;background:#0c1715d9;box-shadow:0 0 0 1px #77694a,0 0 0 4px #0c1210,0 0 0 5px #3d3826;border-radius:3px}
-#boss{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(560px,86vw);text-align:center;text-shadow:0 1px 5px #000}
-#boss h2{font-size:24px;margin-bottom:7px}#boss div{height:13px;background:#000b;box-shadow:0 0 0 1px #77694a}#boss i{display:block;height:100%;background:linear-gradient(#d5dfe0,#5b7b86)}
-#toast{position:absolute;left:0;right:0;top:15%;text-align:center;opacity:0;transition:opacity .5s;padding:0 16px;text-shadow:0 2px 16px #000,0 0 4px #000}
-#toast.on{opacity:1}#toast h2{font-size:clamp(28px,3.6vw,44px)}#toast p{margin:6px 0 0;font-size:18px;color:#ded3ba}
-#stick{position:absolute;left:22px;bottom:150px;width:128px;height:128px;border-radius:50%;background:#0005;box-shadow:0 0 0 2px #ffffff2e;pointer-events:auto;display:none}
-#stick i{position:absolute;left:38px;top:38px;width:52px;height:52px;border-radius:50%;background:#ece3cf66}
-#hit{position:absolute;right:22px;bottom:158px;width:104px;height:104px;border-radius:50%;background:#b3202a88;box-shadow:0 0 0 2px #ffffff40;display:none}
-#hit svg{width:62px;height:62px}
-.touch #stick,.touch #hit{display:block}.touch .s em{display:none}.touch .s svg{top:9px}
-@media(max-width:700px){#map{width:150px;height:150px;top:172px}#tr{gap:5px}#tr button{padding:0 9px;font-size:15px}#bar{gap:7px;bottom:12px;width:calc(100% - 20px);justify-content:space-between}.orb{width:72px;height:72px;flex:none}.orb span{font-size:14px}.s{width:46px;height:52px}.s svg{width:34px;height:34px;left:6px}#sk{gap:5px}#sk .s:first-child{display:none}#obj{top:64px}#toast{top:19%}#boss{top:118px}#obj h2{font-size:19px}#obj p{font-size:15px}#stick{bottom:112px}#hit{bottom:122px}}
-</style>
 <div id="hud" hidden>
 <button id="act" hidden></button>
 <div id="obj"><h2 id="place"></h2><p id="goal"></p></div>
-<canvas id="map" role="img" aria-label="Χάρτης του τόπου" hidden></canvas><div id="tr"><button id="bMap">Χάρτης</button><button id="bInv">Ντορβάς</button><button id="bSnd" aria-label="Ήχος">Ήχος</button><button id="bPause">Παύση</button></div>
-<div id="boss" hidden><h2></h2><div><i id="bossF"></i></div></div>
+<canvas id="map" role="img" aria-label="Χάρτης του τόπου" hidden></canvas><div id="tr"><button id="bJour" title="Ημερολόγιο (J)"><i class="g7"></i><span>Ημερολόγιο</span><b></b></button><button id="bMap"><i class="g7"></i><span>Χάρτης</span></button><button id="bInv"><i class="g7"></i><span>Ντορβάς</span></button><button id="bSnd" aria-label="Ήχος"><i class="g7"></i><span>Ήχος</span></button><button id="bPause"><i class="g7"></i><span>Παύση</span></button></div>
+<div id="boss" hidden><h2></h2><div><i id="bossF"></i></div><p id="xar" hidden><i></i></p></div>
 <div id="toast"><h2></h2><p></p></div>
 <div id="stick"><i></i></div><button id="hit" aria-label="Χτύπα"></button>
-<div id="bar"><div class="orb" id="hp"><i></i><span></span></div>
-<div id="mid"><div id="sk"></div><div id="xp"><i></i></div></div>
-<div class="orb" id="pw"><i></i><span></span></div></div>
+<div id="bar"><div class="orb" id="hp" title="Ζωή"><div class="tasi"><canvas></canvas></div><span>0</span></div>
+<div id="mid"><div id="sk"></div><div id="mn" hidden><i></i></div><div id="xp"><i></i></div></div>
+<div class="orb" id="pw" title="Φυσέκια"><div class="tasi"><canvas></canvas></div><span>12<small>φυσέκια</small></span></div></div>
 </div>
 
-<style>
-.veil{position:fixed;inset:0;background:#040908c7;display:grid;place-items:center;padding:16px;overflow:auto}
-.box{background:var(--panel);box-shadow:0 0 0 1px #77694a,0 0 0 4px #0c1210,0 0 0 5px #3d3826,0 20px 70px #000;padding:24px;width:min(820px,100%);border-radius:3px}
-.box h2{font-size:32px}
-#inv .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:18px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.eq{display:grid;gap:7px}.eq button{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;text-align:left;background:#0a1211;box-shadow:0 0 0 1px #39382b;padding:6px;min-height:60px;line-height:1.2}
-.eq svg,.bag svg{width:46px;height:46px}.eq small{color:var(--dim);font-size:14px;display:block}
-.bag{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.bag button{aspect-ratio:1;background:#0a1211;box-shadow:0 0 0 1px #39382b;display:grid;place-items:center;padding:0;position:relative}
-.bag button b{position:absolute;right:4px;top:0;color:#8fc77a;font-size:16px}
-.sel{box-shadow:0 0 0 2px var(--wax)!important}
-#det{min-height:178px;margin-top:14px;font-size:16px;line-height:1.4}#det h3{font-size:22px}#det ul{margin:6px 0 10px;padding:0;list-style:none}#det .pw{color:#f0a35a}
-#stats{color:var(--dim);margin:14px 0 0;font-size:16px}#stats b{color:var(--ink);font-weight:500}
-.r0{color:#d8d2c2}.r1{color:#86b4ea}.r2{color:#f0d861}.r3{color:#f28b3c}
-.btn{padding:9px 18px;min-height:44px;background:#7e1a22;border-radius:2px}.btn.q{background:#26302d}
-#end .box{text-align:center;width:min(560px,100%);padding:38px 24px}#end h2{font-size:clamp(34px,7vw,54px)}#end p{margin:14px auto 24px;max-width:28em}
-@media(max-width:700px){#inv .g{grid-template-columns:1fr;gap:14px}.box{padding:16px}.veil{place-items:start center}#det{min-height:0}.bag{grid-template-columns:repeat(6,1fr)}.bag svg{width:36px;height:36px}}
-</style>
 <div class="veil" id="inv" hidden style="touch-action:pan-y"><div class="box"><div class="top"><h2>Ο ντορβάς σου</h2><button class="btn q" id="invX">Κλείσιμο</button></div>
 <div class="g"><div><div class="eq" id="eq"></div><p id="stats"></p></div><div><div class="bag" id="bag"></div><div id="det"></div></div></div></div></div>
-<style>
-#act{position:absolute;left:50%;bottom:168px;transform:translateX(-50%);padding:11px 22px;min-height:44px;background:#101b19ee;box-shadow:0 0 0 1px #b98f45,0 6px 20px #000a;border-radius:3px;font-size:18px;white-space:nowrap}
-#talk{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(760px,calc(100% - 24px));max-height:78vh;overflow:auto;background:var(--panel);box-shadow:0 0 0 1px #77694a,0 0 0 4px #0c1210,0 0 0 5px #3d3826,0 20px 70px #000;padding:20px 24px;border-radius:3px;touch-action:pan-y}
-#talk h2{font-size:26px;color:#e6c98a}#talk p{white-space:pre-line;font-size:19px;line-height:1.45;margin:10px 0 16px;max-width:36em}#talk div{display:flex;flex-direction:column;gap:7px;align-items:stretch}#talk .btn{text-align:left;line-height:1.25}
-#fade{position:fixed;inset:0;background:#04090a;opacity:0;pointer-events:none;transition:opacity .45s;display:grid;place-items:center;font:400 26px var(--disp);color:#d9ceb2;text-align:center;padding:24px}#fade.on{opacity:1;pointer-events:auto}
-#shop h3{font-size:20px;margin:0 0 8px}#shop .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;margin-top:14px}#sD{min-height:150px;margin-top:14px;font-size:16px}#sD ul{margin:6px 0 10px;padding:0;list-style:none}#sD .pw{color:#f0a35a}#sNote{color:#f0a35a;min-height:1.5em;margin:6px 0 0}#gold{color:#d9b45a;margin:4px 0 0}
-@media(max-width:700px){#act{bottom:238px;font-size:16px}#talk{padding:16px;bottom:12px}#talk p{font-size:17px}#shop .g{grid-template-columns:1fr;gap:14px}}
-</style>
 <div id="talk" hidden></div>
 <div class="veil" id="shop" hidden style="touch-action:pan-y"><div class="box"><div class="top"><h2 id="shopT"></h2><button class="btn q" id="shopX">Κλείσιμο</button></div><p id="gold"></p><div class="g"><div><h3 id="sLT">Εκεί</h3><div class="bag" id="sA"></div></div><div><h3>Ο ντορβάς σου</h3><div class="bag" id="sB"></div></div></div><div id="sD"></div><p id="sNote"></p></div></div>
 <div id="fade"></div>
-<div class="veil" id="end" hidden><div class="box"><h2></h2><p></p><button class="go" id="endB"></button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
@@ -141,14 +41,18 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.05}
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="models.js"></script>
-<script src="world.js"></script>
+<script src="world.js"></script><script src="spathia.js"></script>
 <script src="town.js"></script>
 <script src="rooms.js"></script>
+<script src="gfx.js"></script>
 <script src="bosses.js"></script>
 <script src="items.js"></script>
+<script src="sound.js"></script>
 <script src="game.js"></script>
 <script src="quests.js"></script>
-<script src="tefteri.js"></script>
-<script src="map.js"></script>
+<script src="tefteri.js"></script><script src="dyo.js"></script>
+<script src="khani.js"></script>
+<script src="agiografia.js"></script><script src="church.js"></script><script src="scholi.js"></script><script src="mparouti.js"></script><script src="zygos.js"></script><script src="grammata.js"></script><script src="vounisia.js"></script><script src="despo.js"></script><script src="sentoukia.js"></script>
+<script src="map.js"></script><script src="fylla.js"></script><script src="morfi.js"></script><script src="velos.js"></script><script src="machi.js"></script><script src="kinisi.js"></script><script src="zoes.js"></script><script src="dorvas.js"></script><script src="somata.js"></script><script src="dokimi.js"></script><script src="sosimo.js"></script><script src="imerologio.js"></script><script src="istoria.js"></script><script src="vasiladi.js"></script><script src="anthropoi.js"></script><script src="foresies.js"></script><script src="stolismos.js"></script><script src="naos.js"></script><script src="keimilia.js"></script><script src="vrysi.js"></script><script src="fotia.js"></script><script src="apokosmos.js"></script><script src="apovathra.js"></script><script src="anavasi.js"></script><script src="telonia.js"></script><script src="lakkoi.js"></script><script src="stoicheio.js"></script><script src="tzini_m.js"></script><script src="retzep.js"></script><script src="anapafsi.js"></script><script src="tasia.js"></script>
 <script>boot()</script>
 </body></html>

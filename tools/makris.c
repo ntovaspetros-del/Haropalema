@@ -1,0 +1,24 @@
+// Δημήτριος Μακρής: βγαλμένος από τον ήρωα. Χωρίς κάπα, κεντητό γιλέκο, σελάχι με δυο κουμπούρες, γιαταγάνι, πλούσιο μουστάκι
+static void makris(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=SD(p,KL,KR),A=SD(p,AL,AR),E=SD(p,EL,ER);const int sk=0xa8744f,wh=0xdcd6c6,red=0x18202e,blk=0x15110f,gold=0x8f6c34,wool=0x2c241e;
+ V z=v(p.x,p.y,p.z/.74f);
+ U(cap(z,v(0,1.02f,0),v(0,1.12f,0),.162f,.160f)*.8f,BODY,0x7a1c1e,CLOTH,0);U(cap(z,v(0,1.16f,0),v(0,1.34f,-.01f),.162f,.188f)*.8f,BODY,red,CLOTH,.03f);
+ U(cap(a,v(0,1.415f,-.01f),v(.155f,1.425f,-.012f),.068f,.060f),BODY,red,CLOTH,.05f);U(ell(a,v(.07f,1.32f,.085f),v(.085f,.075f,.05f)),BODY,red,CLOTH,.04f);
+ {float t=atan2f(p.x,p.z);PAINT(mx(mx(fabsf(p.x)-.05f-.02f*ss(1.2f,1.42f,p.y),-p.z),mx(1.12f-p.y,p.y-1.47f)),wh,CLOTH);PAINT(mx(mx(fabsf(ax-.064f-.02f*ss(1.2f,1.42f,p.y))-.012f,-p.z),mx(1.13f-p.y,p.y-1.46f)),gold,CLOTH);PAINT(mx(mx(fabsf(ax-.115f)-.009f,-p.z),mx(1.16f-p.y,p.y-1.4f)),gold,CLOTH);PAINT(mx(mx(fabsf(p.y-1.165f)-.01f,-p.z),mx(.05f-ax,ax-.16f)),gold,CLOTH);(void)t;float s1=ax-.105f-.014f*sinf(p.y*46);PAINT(mx(mx(fabsf(s1)-.0055f,-p.z),mx(1.18f-p.y,p.y-1.41f)),gold,CLOTH);PAINT(mx(mx(fabsf(ax-.145f+.01f*sinf(p.y*60))-.004f,-p.z),mx(1.2f-p.y,p.y-1.36f)),gold,CLOTH);}
+ // ζώνη και κουμπούρες
+ {float r=len(v(p.x,0,p.z/.74f));U(mx(fabsf(p.y-1.085f)-.035f,r-.178f-.004f*sinf(p.y*160))*.8f,BODY,0x7a1c1e,CLOTH,.008f);U(mx(mx(fabsf(p.y-1.08f)-.052f,r-.19f),.05f-p.z)*.8f,BODY,0x4a2714,LEATHER,.006f);PAINT(mx(mx(fabsf(fabsf(p.y-1.08f)-.04f)-.005f,.05f-p.z),r-.2f),gold,METAL);V q=v(p.x-.02f,p.y-1.12f,p.z-.156f);U(cap(q,v(.05f,-.03f,0),v(-.05f,.06f,.012f),.018f,.016f),BODY,0x4a2a16,LEATHER,0);U(ell(q,v(-.06f,.075f,.014f),v(.024f,.022f,.022f)),BODY,gold,METAL,0);U(cap(q,v(-.02f,-.03f,.004f),v(.085f,.075f,.006f),.013f,.012f),BODY,0x9a9486,METAL,0);
+  V w=v(-(p.x+.03f),p.y-1.12f,p.z-.158f);U(cap(w,v(.05f,-.03f,0),v(-.055f,.07f,.012f),.018f,.016f),BODY,0x3a2012,LEATHER,0);U(ell(w,v(-.066f,.085f,.014f),v(.024f,.022f,.022f)),BODY,0xa8a294,METAL,0);
+  V g=v(p.x-.12f,p.y-1.06f,p.z-.12f);U(cap(g,v(-.03f,.10f,.03f),v(.02f,-.02f,.03f),.015f,.016f),BODY,0xcfc4a4,BONE,0);U(cap(g,v(.02f,-.02f,.03f),v(.085f,-.2f,.045f),.018f,.017f),HIP,0x8f6c34,METAL,0);U(cap(g,v(.085f,-.2f,.045f),v(.17f,-.36f,.03f),.017f,.010f),HIP,0x8f6c34,METAL,0);}
+ // φουστανέλα
+ {float t=cl((1.07f-p.y)/.55f,0,1),r=len(v(p.x,0,p.z)),th=atan2f(p.z,p.x),R=mix(.142f,.40f,powf(t,.8f)),w=th*30/6.2832f+.35f*sinf(th*5);R+=.030f*(.25f+t)*tri(w)*ss(0,.25f,t)+.022f*t*sinf(th*4+1);float d=(r-R)*.62f;d=mx(d,mx(p.y-1.07f,.52f+.012f*sinf(th*9)-p.y));skirtT=t;U(d,100,wh,CLOTH,.01f);PAINT(mx(fabsf(tri(w)+1)-.35f,mx(p.y-1.03f,.4f-r-p.y*0))*(r>.16f?1:9),0x9b9382,CLOTH);CUT(mx((r-R+.05f)*.6f,p.y-.86f),.01f);}
+ // πόδια
+ U(cap(a,v(.095f,.96f,0),v(.095f,.52f,.006f),.088f,.056f),l,wh,CLOTH,.0f);U(cap(a,v(.095f,.52f,.006f),v(.095f,.1f,-.012f),.054f,.036f),k,0xc9c1ad,CLOTH,.02f);U(ell(a,v(.097f,.38f,-.026f),v(.05f,.12f,.05f)),k,0xc9c1ad,CLOTH,.03f);{float q=len(v(ax-.095f,0,p.z));U(mx(q-.061f,fabsf(p.y-.475f)-.016f),k,blk,CLOTH,.004f);}
+ U(cap(a,v(.095f,.045f,-.05f),v(.1f,.042f,.12f),.041f,.047f),k,0x55190f,LEATHER,.02f);U(cap(a,v(.1f,.05f,.13f),v(.1f,.105f,.205f),.034f,.012f),k,0x55190f,LEATHER,.02f);U(len(sub(a,v(.1f,.105f,.165f)))-.046f-.012f*N(p,70),k,blk,FUR,0);CUT(p.y-.0f,0);
+ // χέρια
+ {V q=arm(p,v(.178f,1.425f,-.012f));float th=atan2f(q.z,q.x),t=cl(-q.y/.42f,0,1);V c=q;float R=.062f+.062f*t*t+.012f*t*sinf(th*6+q.y*9)+.007f*sinf(q.y*42+th*2)*ss(0,.3f,t);float d=mx(len(v(c.x,0,c.z))-R,mx(-.45f-c.y-.012f*sinf(th*3),c.y-.01f))*.75f;U(mn(d,len(q)-.062f),t>.68f?E:A,q.y>-.05f?red:wh,CLOTH,.03f);if(rec&&t>.45f){L[np-1].b=A;L[np-1].e=0;L[np].d=d+.10f*(1-ss(.45f,.95f,t));L[np].b=E;L[np].c=wh;L[np].m=CLOTH;np++;}CUT(mx(len(v(c.x,0,c.z))-R+.032f,mx(-.5f-c.y,c.y+.33f)),.006f);
+  U(cap(q,v(0,-.27f,0),v(0,-.56f,.006f),.044f,.029f),E,sk,SKIN,0);hand(q,-.565f,1,E,sk,SKIN,0,0);U(ell(q,v(.012f,-.045f,0),v(.078f,.062f,.078f)),A,red,CLOTH,.012f);PAINT(mx(fabsf(len(v(q.x-.012f,q.y+.045f,q.z))-.083f)-.02f,mx(fabsf(q.y+.085f)-.014f,-1)),gold,CLOTH);}
+ // κεφάλι
+ YNG=FEM=NOBROW=0;face(p,sk,blk,0x85503f,.1f);
+ U(cap(a,v(.004f,1.633f,.101f),v(.046f,1.622f,.083f),.0185f,.0145f),HEAD,blk,FUR,.004f);U(cap(a,v(.046f,1.622f,.083f),v(.088f,1.632f,.052f),.0145f,.007f),HEAD,blk,FUR,.004f);
+ {float st=.006f*sinf(atan2f(p.x,-p.z)*26+p.y*18);float d=ell(p,v(0,1.695f,-.022f),v(.09f,.1f,.095f))-st;d=mx(d,p.z-.03f);U(d,HEAD,blk,FUR,.01f);PAINT(mx(fabsf(p.z-.005f)-.03f,mx(p.y-1.72f,1.64f-p.y))+.006f*sinf(p.y*200),0x57504a,FUR);}
+ {V q=rx(sub(p,v(0,1.765f,-.012f)),-.12f);float R=mix(.09f,.073f,cl(q.y/.11f,0,1));U(mx(len(v(q.x,0,q.z))-R,mx(-.012f-q.y,q.y-.105f))-.004f,HEAD,0x7f1519,CLOTH,0);U(cap(q,v(0,.108f,0),v(.05f,.1f,-.055f),.009f,.01f),HEAD,blk,FUR,0);U(cap(q,v(.05f,.1f,-.055f),v(.062f,-.1f,-.115f),.0105f,.024f)-.003f*sinf(atan2f(q.x-.06f,q.z+.1f)*7),HEAD,blk,FUR,.004f);}
+}

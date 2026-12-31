@@ -8,6 +8,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const hyp = Math.hypot;
 let seed = 1821; const sr = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const r = seed / 2147483647; return b === undefined ? r * a : a + r * (b - a) };
+const gvU = { value: 0 }; // γραφικά: 0 κλασικά, 1 νέα (morfi.js). Κάθε shader ανακατεύει τα δύο με αυτό, οπότε η αλλαγή είναι άμεση
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- renderer ---------- */
@@ -27,20 +28,27 @@ const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
 const comp = new T.EffectComposer(renderer, rt); comp.addPass(new T.RenderPass(scene, cam));
 const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .42, .7, .9); comp.addPass(bloom);
 const grade = new T.ShaderPass({
-  uniforms: { tDiffuse: { value: null }, t: { value: 0 }, hurt: { value: 0 }, dead: { value: 0 } },
+  uniforms: { gv: gvU, px: { value: new T.Vector2(1, 1) }, tDiffuse: { value: null }, tE: { value: null }, t: { value: 0 }, hurt: { value: 0 }, dead: { value: 0 } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse;uniform float t,hurt,dead;varying vec2 u;
-  vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-  void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=u-.5;float v=dot(q,q);
-  c*=1.5*(1.-v*1.1);c=aces(c);c=pow(c,vec3(1./2.2));float L=dot(c,vec3(.3,.59,.11));c=mix(vec3(L),c,.86);c=mix(c*vec3(.93,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,L));
+  fragmentShader: `uniform sampler2D tDiffuse,tE;uniform float t,hurt,dead,gv;uniform vec2 px;varying vec2 u;
+  // AgX: τα δυνατά φώτα ξεθωριάζουν προς το λευκό αντί να καίγονται σε καθαρό χρώμα
+  vec3 agx(vec3 c){c=mat3(.842479,.0423282,.0423757,.0784336,.8784686,.0784336,.0792237,.0791661,.879143)*c;c=clamp((log2(max(c,1e-7))+12.47393)/16.5,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;
+  float l=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c,0.),vec3(1.5));l=pow(max(l,0.),1.5);c=l+(c-l)*1.3;return clamp(mat3(1.196879,-.0528969,-.0529716,-.0980209,1.151903,-.0980435,-.0990297,-.0989612,1.1510737)*c,0.,1.);}
+  void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=u-.5;float v=dot(q,q);float ex=texture2D(tE,vec2(.5)).g;
+  if(gv>.5){ // όξυνση που δεν κάνει φωτοστέφανα, έκθεση, και χωριστοί τόνοι: μελάνι στις σκιές, παλιό κερί στα φώτα
+    vec3 n1=texture2D(tDiffuse,u+vec2(px.x,0.)).rgb,n2=texture2D(tDiffuse,u-vec2(px.x,0.)).rgb,n3=texture2D(tDiffuse,u+vec2(0.,px.y)).rgb,n4=texture2D(tDiffuse,u-vec2(0.,px.y)).rgb;vec3 lo=min(c,min(min(n1,n2),min(n3,n4))),hi=max(c,max(max(n1,n2),max(n3,n4)));c=clamp(c+(c*4.-n1-n2-n3-n4)*.16,lo,hi);
+    c*=3.1*(1.-v*1.2)*ex;c=agx(c);float L=dot(c,vec3(.3,.59,.11));vec3 sh=c-L;float warm=smoothstep(.02,.16,sh.r-sh.b);c=L+sh*mix(.80,.98,warm*smoothstep(.35,.8,L));
+    c=mix(c,c*c*(3.-2.*c),.30);L=dot(c,vec3(.3,.59,.11));c=mix(c,L*vec3(.72,.98,1.20)+vec3(.004,.010,.015),(1.-smoothstep(.0,.30,L))*.55);c*=mix(vec3(1.),vec3(1.035,1.,.935),smoothstep(.35,.85,L));
+  }else{
+  c*=2.5*(1.-v*1.1)*ex;c=agx(c);float L=dot(c,vec3(.3,.59,.11));c=mix(vec3(L),c,.86);c=mix(c*vec3(.93,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,L));}
   float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g)*vec3(.8,.95,1.),dead*.85);
   c=mix(c,vec3(.45,.02,.03),hurt*smoothstep(.12,.5,v)*.85);
-  c+=(fract(sin(dot(u*vec2(812.3,533.7)+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.028;gl_FragColor=vec4(c,1.);}` });
+  c+=(fract(sin(dot(u*vec2(812.3,533.7)+t,vec2(12.9898,78.233)))*43758.5453)-.5)*mix(.028,.020,gv);gl_FragColor=vec4(c,1.);}` });
 comp.addPass(grade);
 let W = 1, H = 1, PR = 1; const ov = $('#ov'), cx = ov.getContext('2d');
 function resize(q) {
   W = innerWidth; H = innerHeight; PR = Math.min(devicePixelRatio || 1, q || 1.5);
-  renderer.setPixelRatio(PR); renderer.setSize(W, H, false); comp.setSize(W * PR, H * PR);
+  renderer.setPixelRatio(PR); renderer.setSize(W, H, false); comp.setSize(W * PR, H * PR); grade.uniforms.px.value.set(1 / (W * PR), 1 / (H * PR));
   cam.aspect = W / H; cam.updateProjectionMatrix();
   const d = Math.min(devicePixelRatio || 1, 2); ov.width = W * d; ov.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
 }
@@ -48,28 +56,53 @@ addEventListener('resize', () => resize(PR)); resize();
 
 /* ---------- υλικά: ανάγλυφη λεπτομέρεια, τραχύτητα και σκίαση ανά είδος ---------- */
 const [SKIN, CLOTH, LEATHER, STONE, METAL, FUR, BONE, SCALE, PLASTER, WOOD] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-const loadT = (u, srgb) => { const t = new T.TextureLoader().load(u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; return t };
-const detail = { value: loadT('detail.png') }, windU = { value: 0 };
+const loadT = (u, srgb) => { const t = new T.TextureLoader().load(u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); if (srgb) t.encoding = T.sRGBEncoding; return t };
+const detail = { value: loadT('detail.png') }, leafT = { value: null }, windU = { value: 0 }, stepU = { value: new T.Vector2() };
 function real(m) {
   m.onBeforeCompile = s => {
-    s.uniforms.tD = detail;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM,aO;flat varying float vM;varying float vO;varying vec3 vQ,vQN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position;vQN=normal;vM=aM;vO=aO;');
+    s.uniforms.tD = detail; s.uniforms.gv = gvU; s.uniforms.wt = windU; s.uniforms.tL = leafT;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM,aO;attribute vec3 aL,aC;uniform float gv,wt;flat varying float vM;varying float vO,vD;varying vec3 vQ,vQN,vW7,vL;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvL=vec3(0.,0.,-1.);vD=1.;bool lv7=aM>19.5,st7=gv>.5&&(lv7||(aL.z<-.2&&aL.z>-.4));if(st7){vec3 n7=vec3(aL.xy,1.-abs(aL.x)-abs(aL.y));if(n7.z<0.)n7.xy=(1.-abs(n7.yx))*vec2(n7.x<0.?-1.:1.,n7.y<0.?-1.:1.);n7=normalize(n7);if(lv7){float z7=mod(aL.z,64.),c7=floor(z7/8.);vD=(fract(z7)-.02)/.96;vL=vec3(mod(c7,2.)-.5,floor(c7/2.)*.5-.5,mod(floor(z7),8.));objectNormal=normalize(mix(objectNormal,n7,.82));}else objectNormal=n7;}').replace('#include <project_vertex>', '#include <project_vertex>\nvW7=(modelMatrix*vec4(transformed,1.)).xyz;if(gv>.5?(aL.z<-1.5||(aM>19.5&&fract(aL.z)<.57)):((aL.z<-.5&&aL.z>-1.5)||aL.z>63.9))gl_Position=vec4(0.,0.,-2.,1.);').replace('#include <begin_vertex>', '#include <begin_vertex>\nif(st7)transformed=aC;vQ=position;vQN=normal;vM=aM;vO=aO;if(aM>19.5&&gv>.5){float w7=wt*1.25+position.x*1.3+position.z*1.7;transformed+=vec3(sin(w7),sin(w7*1.7+2.)*.4,cos(w7*.83))*.022+vec3(1.,0.,.6)*sin(wt*.55+position.y*.5)*.018*max(position.y-1.,0.);}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN;float dH;float dK[10];float dA[10];float dB[10];float dR[10];`)
+uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN,vW7,vL;varying float vD;uniform float gv;uniform sampler2D tL;bool lf7=false;float dH;float dK[11];float dA[11];float dB[11];float dR[11];
+float wv7(vec2 p){float w=fwidth(p.x)+fwidth(p.y);return mix(sin(p.x)*sin(p.y)*.5+.5,.5,smoothstep(1.,2.6,w));}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 dK[0]=2.6;dK[1]=4.5;dK[2]=2.2;dK[3]=.62;dK[4]=2.;dK[5]=3.2;dK[6]=3.;dK[7]=3.6;dK[8]=.34;dK[9]=.75;
 dA[0]=.30;dA[1]=.34;dA[2]=.45;dA[3]=.62;dA[4]=.5;dA[5]=.75;dA[6]=.45;dA[7]=.5;dA[8]=.55;dA[9]=.8;
 dB[0]=.004;dB[1]=.007;dB[2]=.010;dB[3]=.055;dB[4]=.003;dB[5]=.02;dB[6]=.006;dB[7]=.012;dB[8]=.03;dB[9]=.045;
 dR[0]=.52;dR[1]=.92;dR[2]=.55;dR[3]=.86;dR[4]=.34;dR[5]=.8;dR[6]=.6;dR[7]=.3;dR[8]=.93;dR[9]=.8;
-int k=int(clamp(vM+.5,0.,9.));float ks=dK[k];vec3 bw=pow(abs(normalize(vQN)),vec3(4.));bw/=bw.x+bw.y+bw.z;
+dK[10]=1.;dA[10]=0.;dB[10]=0.;dR[10]=.16;float vm7=vM;vec4 lt7=vec4(1.);if(vM>19.5){vm7=vM-20.;if(gv>.5){lf7=true;float c7=floor(vL.z+.5);vec2 q7=clamp(vL.xy+.5,.004,.996);lt7=texture2D(tL,(vec2(mod(c7,4.),floor(c7/4.))+q7)*vec2(.25,.5));if((lt7.a-.5)/max(fwidth(lt7.a),.08)+.62<.5)discard;}}int k=int(clamp(vm7+.5,0.,10.));float ks=dK[k];vec3 bw=pow(abs(normalize(vQN)),vec3(4.));bw/=bw.x+bw.y+bw.z;
 vec3 dt=texture2D(tD,vQ.zy*ks).rgb*bw.x+texture2D(tD,vQ.xz*ks).rgb*bw.y+texture2D(tD,vQ.xy*ks).rgb*bw.z;
+if(gv>.5){dA[9]=.52;dB[9]=.030;dA[5]=.55;}
 dH=(k==1||k==5||k==9)?dt.g*.7+dt.r*.3:(k==7)?dt.b:dt.r*.6+dt.b*.4;
-diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.62,.66,.55),vec3(1.05),smoothstep(.3,.62,dt.b));diffuseColor.rgb*=mix(.35,1.,vO);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(dR[k]+(.5-dH)*.45,.12,1.);')
+
+#ifdef SKN
+// άνθρωποι και θηρία: λείο δέρμα, ψιλή ύφανση που σβήνει με την απόσταση, μαλακές αποχρώσεις αντί για ραβδώσεις
+vec3 lw=texture2D(tD,vQ.zy*.9).rgb*bw.x+texture2D(tD,vQ.xz*.9).rgb*bw.y+texture2D(tD,vQ.xy*.9).rgb*bw.z;float so=lw.r*.5+lw.b*.5,raw=dH;
+if(k==1){vec2 wq=bw.x>.5?vQ.zy:bw.y>.5?vQ.xz:vQ.xy;dH=.5+(wv7(wq*1300.)-.5)*.5;diffuseColor.rgb*=1.+(so-.5)*.22;dA[1]=.10;dB[1]=.0012;dR[1]=.88;}
+else if(k==0){dH=mix(.5,raw,.35);diffuseColor.rgb*=1.+(so-.5)*vec3(.10,.16,.18);dA[0]=.10;dB[0]=.0012;dR[0]=.50;}
+else if(k==5){dA[5]=.40;dB[5]=.008;dR[5]=.70;}else if(k==2){dA[2]=.26;dB[2]=.004;dR[2]=.50;}else if(k==6){dA[6]=.22;dB[6]=.003;}else if(k==4){dA[4]=.25;dB[4]=.0015;}
+#endif
+diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.62,.66,.55),vec3(1.05),smoothstep(.3,.62,dt.b));diffuseColor.rgb*=mix(.35,1.,vO);
+if(lf7){diffuseColor.rgb=vColor.rgb*(lt7.rgb*1.75)*mix(vec3(.80,.86,.92),vec3(1.08,1.02,.88),texture2D(tD,vW7.xz*.06).b)*mix(.34,1.,smoothstep(.25,1.,vD));dH=.5;dB[k]=0.;float l7=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(l7),diffuseColor.rgb,.80);}else if(gv>.5){ // φθορά από τον τόπο: ξεθωριασμένες βαφές, υγρασία που ανεβαίνει από το χώμα, σκόνη πάνω, λέρα στις εσοχές
+float l7=dot(diffuseColor.rgb,vec3(.3,.59,.11));vec3 o7=diffuseColor.rgb;float g7=texture2D(tD,vW7.xz*.11+vW7.y*.07).b,m7=texture2D(tD,vec2(vW7.x+vW7.z,vW7.y*1.7)*.23).b;
+#ifdef SKN
+float sat=k==0?.86:k==3||k==8?.62:k==9?.60:.74;
+#else
+float sat=.75;
+#endif
+float mx7=max(o7.r,max(o7.g,o7.b)),ch7=(mx7-min(o7.r,min(o7.g,o7.b)))/max(mx7,.01);if(k!=0)sat*=1.-.34*smoothstep(.45,.85,ch7);diffuseColor.rgb=mix(vec3(l7),o7,sat);if(k==9)diffuseColor.rgb*=mix(vec3(.74,.76,.80),vec3(1.),g7);
+if(k==3||k==8||k==9){float r7=(1.-smoothstep(.0,.95,vW7.y-.55*m7))*step(-.4,vW7.y);diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.55,.50),r7*.8);float st=smoothstep(.50,.80,m7)*smoothstep(3.2,.4,vW7.y);diffuseColor.rgb*=1.-.28*st;}
+if(k==8)diffuseColor.rgb*=mix(vec3(.80,.86,.92),vec3(1.02,1.,.96),smoothstep(.35,.65,g7))*(.80+.35*m7);
+diffuseColor.rgb*=.80+.34*dH;}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(dR[k]+(.5-dH)*.45,.12,1.);if(gv>.5){roughnessFactor=k==4?clamp(.46+(.5-dH)*.5,.3,.8):k==0?.60:k==2?clamp(.66+(.5-dH)*.4,.45,1.):k==9?clamp(.86+(.5-dH)*.3,.6,1.):max(roughnessFactor,.78);if(lf7)roughnessFactor=.58;}')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=k==4?.82:0.;')
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*dB[k],hy=dFdy(dH)*dB[k];vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dd=dot(sx,r1);vec3 gr=sign(dd)*(hx*r1+hy*r2);normal=normalize(max(abs(dd),1e-9)*normal-gr);}`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO;');
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(lf7)normal*=faceDirection;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if(!lf7){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*dB[k],hy=dFdy(dH)*dB[k];vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dd=dot(sx,r1);vec3 gr=sign(dd)*(hx*r1+hy*r2);normal=normalize(max(abs(dd),1e-9)*normal-gr);}`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+#ifdef USE_CLEARCOAT
+material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:k==10?1.:0.)*vO*(.55+.9*dH);material.clearcoat*=1.-gv;material.clearcoatRoughness=k==4?.12:k==10?.05:k==7?.1:k==2?.24:.34;
+#endif`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nif(lf7){float b7=saturate(-dot(geometry.normal,directionalLights[0].direction)*.7+.3);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.10,.125,.15)*(.5+vD);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.2,1.12,.55)*directionalLights[0].color*b7*.075*vD;}\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO*mix(1.,k==4?1.1:k==0?.55:.42,gv);if(lf7){reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.35;reflectedLight.directDiffuse*=.88;}\n#ifdef SKN\n{float fr=1.-saturate(dot(geometry.normal,geometry.viewDir));fr*=fr*fr;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(k==0?vec3(.60,.34,.26):vec3(.30,.33,.38))*fr*vO*.55;if(k==0)reflectedLight.directDiffuse*=vec3(1.05,.99,.95);}\n#endif');
   }; m.customProgramCacheKey = () => 'real'; return m;
 }
 // νυχτερινός ουρανός για αντανακλάσεις
@@ -78,28 +111,103 @@ diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.
   s.add(sky); const g = new T.PMREMGenerator(renderer); scene.environment = g.fromScene(s, .02).texture;
 }
 
+const oct7 = (o, v) => { const l = Math.abs(v.x) + Math.abs(v.y) + Math.abs(v.z) || 1, a = v.x / l, b = v.y / l, S = q => q < 0 ? -1 : 1; v.z < 0 ? o.push((1 - Math.abs(b)) * S(a), (1 - Math.abs(a)) * S(b)) : o.push(a, b) };
+const LEAFG = new Set, CARD = (() => { let g = new T.PlaneGeometry(1.6, 1.6, 1, 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (.25 - p.getY(i) ** 2) * .35); return g.toNonIndexed() })();
 /* ---------- geometry builder: many coloured parts -> one mesh ---------- */
 function build() {
-  const pos = [], nor = [], col = [], kind = [], m = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
+  const pos = [], nor = [], col = [], kind = [], lf = [], lc = [], m = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(), v = new T.Vector3(), nm = new T.Matrix3();
   const f = (g, color, p = [0, 0, 0], r = [0, 0, 0], s = 1, vary = .12) => {
+    // φύλλωμα: κάθε leafQ γίνεται φύλλο με κλωνάρι από τον άτλαντα (morfi.js). Στα κλασικά γραφικά ο shader το ξανακόβει στο παλιό σχήμα
+    let cell = -1, cm = null; if (g.userData && g.userData.leaf && Array.isArray(s) && s[0] / s[1] > .14 && (f.lc !== undefined || f.k === CLOTH)) { cell = f.lc === undefined ? 7 : f.lc; cm = new T.Matrix4().compose(new T.Vector3(...p), new T.Quaternion().setFromEuler(new T.Euler(...r)), new T.Vector3(Math.max(s[0], s[1] * .85), s[1], s[2])) }
     g = g.index ? g.toNonIndexed() : g; if (!g.attributes.normal) g.computeVertexNormals();
     m.compose(new T.Vector3(...p), q.setFromEuler(new T.Euler(...r)), typeof s === 'number' ? new T.Vector3(s, s, s) : new T.Vector3(...s)); nm.getNormalMatrix(m);
     const P = g.attributes.position, N = g.attributes.normal; c.set(color); let k = 1; const lum = c.r + c.g + c.b, kd = f.k !== undefined ? f.k : c.r > c.b * 2.1 && lum < 1 ? WOOD : STONE;
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i).applyMatrix4(m); pos.push(v.x, v.y, v.z);
       v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); nor.push(v.x, v.y, v.z);
-      if (i % 3 === 0) k = 1 + sr(-vary, vary); col.push(c.r * k, c.g * k, c.b * k); kind.push(kd);
+      if (i % 3 === 0) k = 1 + sr(-vary, vary); if (g.attributes.tint) { const t = g.attributes.tint; col.push(c.r * k * t.getX(i), c.g * k * t.getY(i), c.b * k * t.getZ(i)) } else col.push(c.r * k, c.g * k, c.b * k); kind.push(cell < 0 ? kd : kd + 20);
+      const alt = g.userData && g.userData.alt; if (cell >= 0 || f.v || alt) { const n = pos.length / 3 - 1; for (let q = lf.length / 3; q < n; q++) { lf.push(0, 0, 0); lc.push(0, 0, 0) } if (cell >= 0) { // θέση στο aC, κανονική από το κέντρο της φυλλωσιάς στο aL.xy, γωνία + κελί + βάθος στο aL.z
+        const Q = CARD.attributes.position, X = Q.getX(i), Y = Q.getY(i), o = f.nc; v.set(X, Y, Q.getZ(i)).applyMatrix4(cm); lc.push(v.x, v.y, v.z); let D = .8; if (o) { v.set(v.x - o[0], v.y - o[1], v.z - o[2]).normalize(); D = Math.min(1, o[3] || 1) } else v.set(0, 1, 0); oct7(lf, v); lf.push((f.v === 1 ? 64 : 0) + ((X > 0 ? 1 : 0) + (Y > .1 ? 4 : Y < -.1 ? 0 : 2)) * 8 + cell + .02 + D * .96) } else if (alt && !f.v) { v.fromArray(alt.n, i * 3).applyMatrix3(nm).normalize(); oct7(lf, v); lf.push(-.3); v.fromArray(alt.p, i * 3).applyMatrix4(m); lc.push(v.x, v.y, v.z) } else { lf.push(0, 0, -f.v); lc.push(0, 0, 0) } }
     } return f;
   };
-  f.flat = false; f.kind = k => { f.k = k; return f };
-  f.geo = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('aM', new T.Float32BufferAttribute(kind, 1)); g.setAttribute('aO', new T.Float32BufferAttribute(kind.map((_, i) => .55 + .45 * clamp(pos[i * 3 + 1] / .45, 0, 1)), 1)); return g };
+  f.flat = false; f.kind = k => { f.k = k; return f }; f.only = v => { f.v = v; return f }; // only(1): μόνο στα νέα γραφικά, only(2): μόνο στα κλασικά, only(0): και στα δύο
+  f.geo = () => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setAttribute('aM', new T.Float32BufferAttribute(kind, 1)); g.setAttribute('aO', new T.Float32BufferAttribute(kind.map((_, i) => .55 + .45 * clamp(pos[i * 3 + 1] / .45, 0, 1)), 1)); if (lf.length) { while (lf.length < pos.length) { lf.push(0); lc.push(0) } g.setAttribute('aL', new T.Float32BufferAttribute(lf, 3)); g.setAttribute('aC', new T.Float32BufferAttribute(lc, 3)); LEAFG.add(g) } return g };
   return f;
 }
-const Box = (x, y, z) => new T.BoxGeometry(x, y, z), Cyl = (a, b, h, n = 8, open) => new T.CylinderGeometry(a, b, h, n, 1, !!open), Sph = (r, a = 10, b = 7) => new T.SphereGeometry(r, a, b), Ico = (r, d = 0) => new T.IcosahedronGeometry(r, d), Cone = (r, h, n = 6) => new T.ConeGeometry(r, h, n);
-const vmat = o => real(new T.MeshStandardMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55 }, o)));
-const PROP = vmat();
+// σκληρές επιφάνειες: κάθε κουτί και κύλινδρος έχει λοξή ακμή. Οι έδρες κρατούν ίσιες κανονικές, οπότε μόνο η ακμή πιάνει φως
+const COARSE = matchMedia('(pointer:coarse)').matches, boxes = {};
+function facet(pos, nor, quads) { // γωνίες με τη σωστή φορά, ώστε να κοιτούν έξω
+  const idx = [], v = i => new T.Vector3(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]), n = i => new T.Vector3(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]), tri = (a, b, c) => { const A = v(a), N = v(b).sub(A).cross(v(c).sub(A)); N.dot(n(a).add(n(b)).add(n(c))) < 0 ? idx.push(a, c, b) : idx.push(a, b, c) };
+  for (const q of quads) { tri(q[0], q[1], q[2]); if (q.length > 3) tri(q[0], q[2], q[3]) }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+}
+function Box(x, y, z) {
+  const m = Math.min(x, y, z), key = [x, y, z].map(v => v.toFixed(3)).join(); if (m < .05 || COARSE) return new T.BoxGeometry(x, y, z); if (boxes[key]) return boxes[key];
+  const b = Math.min(.024, m * .17), H = [x / 2, y / 2, z / 2], pos = [], nor = [], id = (s, ax) => ((s[0] > 0) * 4 + (s[1] > 0) * 2 + (s[2] > 0)) * 3 + ax, Q = [], S = [-1, 1];
+  for (const a of S) for (const c of S) for (const d of S) for (let ax = 0; ax < 3; ax++) { const s = [a, c, d]; for (let i = 0; i < 3; i++) { pos.push(s[i] * (H[i] - (i === ax ? 0 : b))); nor.push(i === ax ? s[i] : 0) } }
+  for (let ax = 0; ax < 3; ax++) { const u = (ax + 1) % 3, w = (ax + 2) % 3, at = (e, p, r) => { const s = []; s[ax] = e; s[u] = p; s[w] = r; return s };
+    for (const e of S) Q.push([id(at(e, -1, -1), ax), id(at(e, 1, -1), ax), id(at(e, 1, 1), ax), id(at(e, -1, 1), ax)]);
+    for (const p of S) for (const r of S) Q.push([id(at(-1, p, r), u), id(at(1, p, r), u), id(at(1, p, r), w), id(at(-1, p, r), w)]) }
+  for (const a of S) for (const c of S) for (const d of S) Q.push([0, 1, 2].map(ax => id([a, c, d], ax)));
+  return boxes[key] = facet(pos, nor, Q);
+}
+function Cyl(a, b, h, n = 8, open) {
+  const m = Math.min(a, b); if (open || n < 10 || m < .03 || h < .035 || COARSE) return new T.CylinderGeometry(a, b, h, n, 1, !!open);
+  const c = Math.min(.02, m * .2, h * .2), sl = (b - a) / h, pos = [], nor = [], Q = []; [[b - c, -h / 2, 0, -1], [b, -h / 2 + c, 1, sl], [a, h / 2 - c, 1, sl], [a - c, h / 2, 0, 1]].forEach(([r, y, nr, ny]) => { const l = hyp(nr, ny); for (let i = 0; i < n; i++) { const t = i / n * TAU; pos.push(Math.sin(t) * r, y, Math.cos(t) * r); nor.push(Math.sin(t) * nr / l, ny / l, Math.cos(t) * nr / l) } });
+  pos.push(0, -h / 2, 0, 0, h / 2, 0); nor.push(0, -1, 0, 0, 1, 0); for (let i = 0; i < n; i++) { const j = (i + 1) % n; for (let r = 0; r < 3; r++) Q.push([r * n + i, r * n + j, r * n + n + j, r * n + n + i]); Q.push([4 * n, i, j], [4 * n + 1, 3 * n + i, 3 * n + j]) } return facet(pos, nor, Q);
+}
+const Sph = (r, a = 10, b = 7) => new T.SphereGeometry(r, a, b), Ico = (r, d = 0) => new T.IcosahedronGeometry(r, d), Cone = (r, h, n = 6) => new T.ConeGeometry(r, h, n);
+// βερνίκι (clearcoat) ανά είδος: λαδωμένο δέρμα, γυαλισμένο μέταλλο, βρεγμένα λέπια. Ύφασμα, πέτρα, σοβάς και γούνα μένουν ματ
+const coats = [], vmat = o => { const m = real(new T.MeshPhysicalMaterial(Object.assign({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55, clearcoat: COARSE ? 0 : 1 }, o))); m.defines = Object.assign(m.defines || {}, { SKN: 1 }); coats.push(m); return m };
+const PROP = vmat(); const STEEL = vmat({ envMapIntensity: 3, emissive: new T.Color('#20272b') });
 // οργανικά σχήματα: σφαίρα που παραμορφώνεται, με σωστές κανονικές
 const n3 = (x, y, z) => Math.sin(x * 1.7 + Math.sin(y * 2.3 + z)) * .5 + Math.sin(y * 2.9 + Math.sin(z * 1.9 + x * 1.3)) * .3 + Math.sin(z * 4.1 + x * 3.3 + y * 2.1) * .2;
+/* ---------- πανί και παλιό ξύλο ---------- */
+// Οι τυχαίοι αριθμοί τους δεν πειράζουν τη σειρά του sr, για να μη μετακινηθεί τίποτα άλλο στον κόσμο. spend: όσους ξόδευε η παλιά κατασκευή
+const aside = (spend, f) => { for (let i = 0; i < spend; i++) sr(); const s = seed; seed = 4711 + spend; try { return f() } finally { seed = s } };
+// επιφάνεια από συνάρτηση (u, v) -> θέση, με χρώμα ανά κορυφή. Φτιάχνει και την ανάποδη όψη, πιο σκούρα
+function sheet7(f, color, nu, nv, pos, tint, thick = .012) {
+  const p = [], t = [], ix = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { p.push(...pos(i / nu, j / nv)); t.push(...tint(i / nu, j / nv)) } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; ix.push(a, b, d, a, d, c) }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('tint', new T.Float32BufferAttribute(t, 3)); g.setIndex(ix); g.computeVertexNormals(); f(g, color, [0, 0, 0], [0, 0, 0], 1, .035);
+  const h = g.clone(), P = h.attributes.position, N = h.attributes.normal, Q = h.attributes.tint, X = [...ix]; for (let i = 0; i < P.count; i++) { P.setXYZ(i, P.getX(i) - N.getX(i) * thick, P.getY(i) - N.getY(i) * thick, P.getZ(i) - N.getZ(i) * thick); N.setXYZ(i, -N.getX(i), -N.getY(i), -N.getZ(i)); Q.setXYZ(i, Q.getX(i) * .62, Q.getY(i) * .58, Q.getZ(i) * .52) } for (let i = 0; i < X.length; i += 3) [X[i + 1], X[i + 2]] = [X[i + 2], X[i + 1]]; h.setIndex(X); f(h, color, [0, 0, 0], [0, 0, 0], 1, .035)
+}
+const rope7 = (f, a, b, sag = .06, r = .011) => { const A = new T.Vector3(...a), B = new T.Vector3(...b), M = A.clone().lerp(B, .5); M.y -= sag; f.kind(CLOTH)(new T.TubeGeometry(new T.QuadraticBezierCurve3(A, M, B), 8, r, 5), '#8a7650', [0, 0, 0], [0, 0, 0], 1, .2) }, peg7 = (f, x, z, a) => f.kind(WOOD)(Cyl(.018, .026, .34, 6), '#5b4229', [x, .1, z], [Math.cos(a) * .5, 0, -Math.sin(a) * .5]);
+// βρομιές, ξεθώριασμα, λωρίδες του αργαλειού. y: ύψος από το χώμα, s: κατά μήκος
+const wear7 = (x, y, s, o) => { const st = n3(x * 2.1 + o, y * 1.7, s * 1.9), sp = n3(x * 7 + o * 3, y * 6, s * 7), loom = Math.floor(s / .52 + o) % 3, seam = Math.abs((s / .52 + o) % 1 - .02) < .045 ? .62 : 1, mud = Math.exp(-Math.max(0, y) * 4.2), k = (.94 + [0, -.13, .08][Math.abs(loom)] + st * .24 + (sp > .5 ? -.20 * Math.min(1, (sp - .5) * 4) : 0) + n3(x * 17 + o, y * 19, s * 17) * .045 + Math.min(.16, y * .07)) * seam; return [k * (1 - mud * .50), k * (1 - mud * .55), k * (1 - mud * .60)] };
+// αντίσκηνο από υφαντό γιδόμαλλο ή καναβάτσο: κρεμάει ανάμεσα στους στύλους, τραβιέται στα παλούκια, έχει ραφές, μπάλωμα και σχοινιά
+function tent7(col, o = {}) {
+  const f = build().kind(CLOTH), W = o.w || 1.55, H = o.h || 1.95, L = o.l || 1.75, nu = COARSE ? 14 : 24, nv = COARSE ? 22 : 40, k = o.k || 1, ridge = t => H - .13 * Math.sin(t * PI) + .015 * Math.sin(t * 19);
+  const side = q => (u, v) => { const z = (v - .5) * 2 * L * (1 + .03 * u), e = Math.abs(Math.sin(v * PI * 3)), y0 = ridge(v), y = y0 * (1 - u) + .07 * u * u * e, sag = Math.sin(u * PI) * (.15 + .05 * Math.sin(v * PI)), fold = (Math.sin(z * 6.5 + k) * .030 + Math.sin(z * 14 + k * 2 + u * 2) * .016 + Math.sin(z * 31 + k) * .005) * (.35 + u) + n3(z * 2 + k, u * 3, q) * .028 * Math.sin(u * PI); return [q * (u * W * (1 - .035 * u * e) - sag * .62 + fold), y - sag * .42 + fold * .4, z] };
+  for (const q of [-1, 1]) { const S = side(q); sheet7(f, col, nu, nv, q > 0 ? (u, v) => S(u, 1 - v) : S, (u, v) => { const a = S(u, q > 0 ? 1 - v : v); return wear7(a[0], a[1], a[2] + 5, k + q) }) }
+  const wall = (z, dir, u0, u1, open) => { const at = (u, v) => { const s = lerp(u0, u1, u), top = H * (1 - Math.abs(s)) - .02, x = s * W * (1 - .10 * Math.sin(v * PI)), y = top * (1 - v) + .02; const b = Math.sin(v * PI) * .07 + (Math.sin(s * 15 + k) * .022 + Math.sin(s * 27) * .009) * (.25 + v); return open ? [x + open * v * .30 * (1 - u), y, z + dir * (b + v * .38 * (1 - u))] : [x, y, z + dir * b] }; sheet7(f, col, nu, nu, dir > 0 ? at : (u, v) => at(1 - u, v), (u, v) => { const a = at(dir > 0 ? u : 1 - u, v); return wear7(a[2], a[1], a[0] + 9, k + 7) }) };
+  wall(-L * .97, -1, -1, 1, 0); wall(L * .99, 1, -.04, -1, -1); wall(L * .99, 1, .30, 1, 1); // πίσω κλειστό, μπροστά δύο φύλλα μισάνοιχτα
+  { const S = side(1), P = [], T7 = []; for (let i = 0; i <= 5; i++) P.push(i); sheet7(f, '#6f5a3e', 8, 8, (u, v) => { const a = S(.42 + u * .2, .66 - v * .15); return [a[0] + .016, a[1] + .012, a[2]] }, (u, v) => { const e = Math.min(u, 1 - u, v, 1 - v); const n = e < .10 ? .55 : 1 + n3(u * 9, v * 8, 2) * .1; return [n, n, n] }) } // μπάλωμα
+  f.kind(WOOD); for (const q of [-1, 1]) { f(Cyl(.036, .05, H + .32, 8), '#5a4129', [sr(-.02, .02), (H + .20) / 2, q * L * .985], [q * .03, 0, sr(-.03, .03)], 1, .2); for (const s of [-1, 1]) f(Cyl(.014, .024, .17, 6), '#5a4129', [s * .035, H + .36, q * L], [0, 0, -s * .5]) } f(Cyl(.034, .038, L * 2 + .34, 8), '#644a30', [0, H + .015, 0], [PI / 2, 0, .01], 1, .2);
+  for (const q of [-1, 1]) { rope7(f, [0, H + .26, q * L], [q * .25, .12, q * (L + 1.15)], .05, .013); peg7(f, q * .25, q * (L + 1.18), q > 0 ? 0 : PI); for (const v of [0, 1 / 3, 2 / 3, 1]) { const z = (v - .5) * 2 * L; rope7(f, [q * W * .985, .06, z], [q * (W + .30), .05, z * 1.04], .01, .009); peg7(f, q * (W + .32), z * 1.04, q > 0 ? PI / 2 : -PI / 2) } for (let i = 0; i < 4; i++) f.kind(CLOTH)(new T.TorusGeometry(.045, .010, 5, 12), '#8a7650', [0, H - .03 + i * .018, q * L * .985], [PI / 2, 0, 0]) }
+  if (!o.bare) { sheet7(f, '#5d2b26', 14, 18, (u, v) => [(u - .5) * 1.15 + n3(v * 4, u * 3, 1) * .03, .045 + Math.max(0, n3(u * 5, v * 5, 3)) * .05, (v - .5) * 2.3], (u, v) => { const b = v * 12 % 3 < .5 ? 1.5 : 1, n = (1 + n3(u * 9, v * 9, 4) * .18) * b; return [n, n * (b > 1 ? 1.5 : 1), n * (b > 1 ? 1.1 : 1)] }); f(Sph(.2, 12, 8), '#8a7c60', [.05, .12, -L * .62], [0, 0, 0], [1.7, .5, .8]) } return f
+}
+// τέντα του πάγκου: ένα φύλλο λινό που κρεμάει, με δυο ξεθωριασμένες ούγιες, στρίφωμα που τρώγεται και σχοινιά στις γωνιές
+function awn7(f, j) {
+  const base = ['#a2926f', '#94876b', '#a89670'][j % 3], dye = [[.72, .40, .33], [.80, .56, .34], [.46, .56, .60]][j % 3], k = j * 3.1, nu = COARSE ? 20 : 34, nv = COARSE ? 14 : 22;
+  const S = (u, v) => { const x = (u - .5) * 2.96, cx = Math.sin(u * PI), sag = .17 * cx * Math.sin(Math.min(1, v * 1.02) * PI) + .035 * cx, fold = Math.sin(x * 5.2 + k + v * 1.3) * .026 + Math.sin(x * 12 + k * 2 + v) * .013 * (.4 + v) + Math.sin(x * 27 + k) * .004 + n3(x * 1.6 + k, v * 3, 1) * .022 * Math.sin(v * PI), z = lerp(-.98, 1.16, v); return [x * (1 - .018 * Math.sin(v * PI)), lerp(2.45, 2.06, v) - sag * Math.min(1, (1 - v) * 5) * Math.min(1, v * 6) + fold * Math.min(1, .3 + (1 - v) * 4), z + .02 * cx] };
+  const T7 = (u, v) => { const x = (u - .5) * 2.96, w = wear7(x, 2 + v * .2, x + 4 + k * .1, k), sun = 1.10 - .16 * v, e = Math.min(u, 1 - u), b = (e > .05 && e < .085) || (e > .105 && e < .118), n = n3(x * 1.3 + k, v * 2.2, 5), wet = n > .55 ? .78 : 1, h = v > .97 || v < .03 ? .7 : 1; return [0, 1, 2].map(i => w[i] * sun * wet * h * (b ? lerp(dye[i], 1, .18 + .25 * Math.max(0, n)) : 1)) };
+  f.kind(CLOTH); sheet7(f, base, nu, nv, (u, v) => S(1 - u, v), (u, v) => T7(1 - u, v));
+  // το μπροστινό ποδόγυρο: πέφτει ελεύθερο, άνισο
+  const V = (u, v) => { const a = S(u, 1), x = a[0], h = .22 + .035 * Math.sin(x * 4 + k) + .03 * n3(x * 6, k, 1); return [x, a[1] - v * h, a[2] + .012 + Math.sin(x * 9 + k) * .022 * v + Math.sin(x * 21) * .008 * v] }; sheet7(f, base, nu * 2, 5, (u, v) => V(u, 1 - v), (u, v) => { const t = T7(u, .9), n = v < .12 ? .62 : 1; return t.map(q => q * n * .96) });
+  if (j === 1) sheet7(f, '#94835f', 6, 6, (u, v) => { const a = S(.31 - u * .085 + v * .012, .58 + v * .13 + u * .02); return [a[0], a[1] + .010, a[2]] }, (u, v) => { const n = Math.min(u, 1 - u, v, 1 - v) < .1 ? .72 : 1; return [n, n, n] });
+  f.kind(WOOD); f(Cyl(.030, .034, 2.96, 8), '#5a4129', [0, 1.975, .90], [0, 0, PI / 2 + .012], 1, .2); f(Cyl(.030, .034, 2.9, 8), '#5a4129', [0, 2.345, -.84], [0, 0, PI / 2 - .01], 1, .2); for (const q of [-1, 1]) { f(Cyl(.022, .026, .75, 7), '#5a4129', [q * 1.3, 1.78, .62], [-.85, 0, 0]); for (let i = 0; i < 3; i++) f.kind(CLOTH)(new T.TorusGeometry(.066, .011, 5, 12), '#8a7650', [q * 1.3, 1.95 + i * .022, .92], [PI / 2 + .2, 0, 0]); rope7(f, [q * 1.42, 2.02, 1.14], [q * 1.32, 1.52, .95], .02); rope7(f, [q * 1.44, 2.42, -.96], [q * 1.75, .05, -1.35], .04); peg7(f, q * 1.76, -1.38, q > 0 ? PI / 2 : -PI / 2); f.kind(WOOD) }
+}
+// σανίδα παλιωμένη: νερά, ραγάδες, μαύρισμα κάτω, στρογγυλεμένη ακμή. x0: κέντρο, w: πλάτος, h: ύψος
+const plank7 = (f, col, x0, w, h, z, k, dy = 0) => { const at = (u, v) => { const e = Math.min(u, 1 - u) * w, r = e < .014 ? (.014 - e) * .8 : 0; return [x0 + (u - .5) * w, dy + .012 + v * (h - .012 + .014 * Math.sin(k * 5)), z - r + n3(u * 3 + k, v * 9, k) * .0045] }; f.kind(WOOD); sheet7(f, col, 8, 26, at, (u, v) => { const gr = Math.sin(u * 30 + n3(u * 2 + k, v * 3, 1) * 5 + k) * .13, cr = Math.abs(u - .5 - .12 * n3(v * 3, k, 2)) < .035 && n3(v * 4, k * 3, 1) > .1 ? .45 : 1, low = 1 - .5 * Math.exp(-v * h * 5), hand = 1 + .22 * Math.exp(-(((v * h - 1.05) / .28) ** 2)) * (k % 7 > 4 ? 1 : .3), ed = Math.min(u, 1 - u) < .07 ? .42 : 1, n = (1 + gr + n3(u * 2, v * 6, k) * .1) * cr * low * hand * ed; return [n, n * .97, n * .92] }, .07) };
+function woodDoor(w = 1.6, h = 2.05) {
+  const f = build(), N = 6, C = ['#59483a', '#4b3b2e', '#604d3b', '#524032', '#5a4634', '#48382b']; for (let i = 0; i < N; i++) { const a = w / N; plank7(f, C[i], -w / 2 + (i + .5) * a, a - .012, h + (i % 2 ? -.02 : .0), .055, i * 2.7 + 1) }
+  f.kind(WOOD); f(Box(w - .02, h - .04, .03), '#1c120a', [0, h / 2, .0]); // το σκοτάδι ανάμεσα στις σανίδες
+  // σιδερένιοι μεντεσέδες που τελειώνουν σε έλικα, σφυρήλατα καρφιά, κρίκος, κλειδαριά, αμπάρα
+  f.kind(METAL); const IR = '#3a3431', RU = '#5a3a28'; for (const y of [.36, h - .34]) { for (let i = 0; i < 9; i++) f(Box(w * .80 / 9 + .004, lerp(.092, .044, i / 8), .014), i % 4 === 2 ? RU : IR, [-w / 2 + .04 + (i + .5) * w * .80 / 9, y, .068 + .002 * Math.sin(i)], [0, 0, 0], 1, .2); for (const q of [-1, 1]) f(new T.TorusGeometry(.05, .0095, 6, 16, PI * 1.35), IR, [w * .33, y + q * .052, .07], [0, 0, q > 0 ? -PI / 2 : PI * .15]); f(Cyl(.028, .028, .17, 10), IR, [-w / 2 - .015, y, .06]); for (let i = 0; i < 6; i++) f(Sph(.0165, 8, 6), '#4a423d', [-w / 2 + .12 + i * .2, y, .08], [0, 0, 0], [1, 1, .6]) }
+  for (let i = 0; i < N; i++) for (const y of [.62, 1.02, 1.42]) f(Sph(.0135, 7, 5), '#4a423d', [-w / 2 + (i + .5) * w / N + sr(-.03, .03), y + sr(-.02, .02), .066], [0, 0, 0], [1, 1, .6]); f(Cyl(.055, .06, .014, 14), IR, [w * .34, 1.1, .072], [PI / 2, 0, 0]); f(new T.TorusGeometry(.068, .0115, 7, 20), '#4b443e', [w * .34, 1.035, .092], [.18, 0, 0]); f(Box(.12, .17, .012), RU, [w * .35, .84, .072]); f(Cyl(.013, .013, .01, 10), '#0c0806', [w * .35, .86, .081], [PI / 2, 0, 0]); f(Box(.010, .045, .008), '#0c0806', [w * .35, .83, .081]);
+  // κάσα από δοκάρια, πελεκημένη, και κατώφλι φαγωμένο
+  for (const q of [-1, 1]) { const c = q * (w / 2 + .11); f.kind(WOOD); f(Box(.19, h + .10, .26), '#40332a', [c, (h + .1) / 2, 0], [0, 0, q * .006], 1, .1); plank7(f, '#4e3f33', c, .185, h + .08, .137, 21 + q) } f(Box(w + .62, .24, .30), '#43352b', [0, h + .19, .01], [0, 0, .008], 1, .1); f(Box(w + .60, .035, .32), '#514236', [0, h + .315, .012], [0, 0, .008]); f.kind(STONE); f(Box(w + .3, .07, .36), '#7d7462', [0, .025, .10]); return f
+}
 function blob(seg, fn) { const g = new T.IcosahedronGeometry(1, seg), P = g.attributes.position, N = g.attributes.normal, a = new T.Vector3(), t = new T.Vector3(), b = new T.Vector3(), at = d => { d.normalize(); const k = fn(d.x, d.y, d.z); return d.clone().multiply(k) }; for (let i = 0; i < P.count; i++) { a.fromBufferAttribute(P, i).normalize(); t.set(0, 1, 0); if (Math.abs(a.y) > .9) t.set(1, 0, 0); t.cross(a).normalize(); b.crossVectors(a, t); const p = at(a.clone()), u = at(a.clone().addScaledVector(t, .06)).sub(p), v = at(a.clone().addScaledVector(b, .06)).sub(p); P.setXYZ(i, p.x, p.y, p.z); u.cross(v).normalize(); if (u.dot(a) < 0) u.negate(); N.setXYZ(i, u.x, u.y, u.z) } return g }
 // πελεκημένη πέτρα τοίχου, στρογγυλεμένη
 const ASH = Array.from({ length: 6 }, (_, j) => blob(2, (x, y, z) => { const e = .3, q = Math.pow(Math.pow(Math.abs(x), 1 / e) + Math.pow(Math.abs(y), 1 / e) + Math.pow(Math.abs(z), 1 / e), -e) * (1 + n3(x * 2 + j * 3, y * 2, z * 2 + j) * .1); return new T.Vector3(q, q, q) }));
@@ -111,34 +219,38 @@ const ISL = [
   { x: 0, z: 0, r: 12, name: 'Το λημέρι' },
   { x: 2, z: -37, r: 16, name: 'Οι Καλαμιές' },
   { x: 32, z: -66, r: 18, name: 'Τα Χαλάσματα' },
-  { x: -6, z: -92, r: 18, name: 'Το Κοιμητήρι' },
-  { x: -6, z: -138, r: 17, name: 'Τ’ αλώνι του Χάρου' }];
-const BR = [[0, 1], [1, 2], [2, 3], [3, 4]].map(([a, b]) => { const A = ISL[a], B = ISL[b]; return { ax: A.x, az: A.z, bx: B.x, bz: B.z, w: 1.75, a, b, open: b < 4 } });
+  { x: -6, z: -92, r: 18, name: 'Το Κοιμητήρι' }];
+const BR = [[0, 1], [1, 2], [2, 3]].map(([a, b]) => { const A = ISL[a], B = ISL[b]; return { ax: A.x, az: A.z, bx: B.x, bz: B.z, w: 1.75, a, b, open: true } });
 const COL = [], BOX = []; // εμπόδια
 const tex = (w, draw, rep = 1) => { const c = document.createElement('canvas'); c.width = c.height = w; draw(c.getContext('2d'), w); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.repeat.set(rep, rep); t.anisotropy = 4; return t };
-const GT = { md: loadT('mud_d.jpg', 1), mn: loadT('mud_n.jpg'), gd: loadT('grass_d.jpg', 1), gn: loadT('grass_n.jpg'), sd: loadT('marble_d.jpg', 1), sn: loadT('marble_n.jpg') };
+const GT = { md: loadT('mud_d.jpg', 1), mn: loadT('mud_n.jpg'), gd: loadT('grass_d.jpg', 1), gn: loadT('grass_n.jpg') };
+// καυστικές: το φως που μαζεύει ο κυματισμός στον βυθό
+const CAUS = `
+float caus(vec2 p){vec2 q=mod(p*1.7,6.2831853)-250.,i=q;float c=1.;for(int n=0;n<4;n++){float k=t*.75*(1.-3.5/float(n+1));i=q+vec2(cos(k-i.x)+sin(k+i.y),sin(k-i.y)+cos(k+i.x));c+=1./length(vec2(q.x/(sin(i.x+k)/.005),q.y/(cos(i.y+k)/.005)));}c=1.17-pow(c/4.,1.4);return min(pow(abs(c),8.),3.);}`;
+const mirU = { tex: { value: null }, m: { value: new T.Matrix4() }, k: { value: 0 } }; // επίπεδη αντανάκλαση, τη ζωγραφίζει το gfx.js
+const waterU = { t: { value: 0 }, fog: { value: FOG.clone() }, c: { value: new T.Vector3() }, sd: { value: new T.Vector3(-.4, .75, -.5) }, sc: { value: new T.Color() }, sk: { value: new T.Color() }, aw: { value: 0 } }; // aw: πόσο ανταριασμένο είναι το νερό
 const isl5 = { value: ISL.map(i => new T.Vector3(i.x, i.z, i.r)) };
 // έδαφος: λάσπη και χορτάρι που μπλέκονται ανάλογα με το ύψος, βρεγμένα κοντά στο νερό
 function soil(k) {
-  const mar = k === 4, m = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: mar ? .8 : .7 }), q = [.33, .66, .3, .55, 0, .4][k];
+  const m = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: .7 }), q = [.33, .66, .3, .68, 0, .4][k];
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { d0: { value: mar ? GT.sd : GT.md }, n0: { value: mar ? GT.sn : GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q } });
+    Object.assign(s.uniforms, { d0: { value: GT.md }, n0: { value: GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, gv: gvU, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q }, t: waterU.t, sc: waterU.sc });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I;uniform float gq;varying vec3 wP;vec3 gN;float wet;')
-      .replace('#include <color_fragment>', (mar ? `vec2 uv=(wP.xz-I.xy)/(2.*(I.z+.6))+.5;vec3 nn=texture2D(n0,uv).rgb;gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);vec3 c=texture2D(d0,uv).rgb;float fine=texture2D(tD,wP.xz*.6).b;c*=.72+.5*fine;wet=smoothstep(.52,.68,texture2D(tD,wP.xz*.045).b)*(1.-nn.b*.35);c*=1.-.45*wet;` : `vec2 u=wP.xz/4.6;vec2 u2=mat2(.8,.6,-.6,.8)*wP.xz/7.7;vec3 a=texture2D(d0,u).rgb,a2=texture2D(d0,u2).rgb,na=texture2D(n0,u).rgb;vec3 b=texture2D(d1,u*1.35).rgb,b2=texture2D(d1,u2*1.2).rgb,nb=texture2D(n1,u*1.35).rgb;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I,sc;uniform float gq,t,gv;varying vec3 wP;vec3 gN;float wet;' + CAUS)
+      .replace('#include <color_fragment>', (`vec2 u=wP.xz/4.6;vec2 u2=mat2(.8,.6,-.6,.8)*wP.xz/7.7;vec3 a=texture2D(d0,u).rgb,a2=texture2D(d0,u2).rgb,na=texture2D(n0,u).rgb;vec3 b=texture2D(d1,u*1.35).rgb,b2=texture2D(d1,u2*1.2).rgb,nb=texture2D(n1,u*1.35).rgb;
       float big=texture2D(tD,wP.xz*.021).b,mid=texture2D(tD,wP.xz*.075+.3).b;float r=length(wP.xz-I.xy)/I.z;float g=smoothstep(-.09,.09,(big*.6+mid*.4-.5)*2.2+gq-.5+(nb.b-na.b)*.28);
-      vec3 c=mix(mix(a,a2,.35),mix(b,b2,.4),g);vec3 nn=mix(na,nb,g);gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);float shore=smoothstep(.0,-.55,wP.y)+smoothstep(.93,1.04,r+(mid-.5)*.12);wet=clamp(max(shore,smoothstep(.6,.78,1.-mid)*(1.-g))*(1.15-nn.b*.5),0.,1.);c*=mix(vec3(1.),mix(vec3(.62,.72,.66),vec3(.8,.74,.6),big),g);c*=mix(1.05,.4,wet)*(.55+.8*big)*smoothstep(-.75,.0,wP.y);c=mix(c,c*vec3(1.1,.98,.8),mid);`) + 'diffuseColor.rgb=c;')
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(${mar ? '.62' : '.95'},${mar ? '.36' : '.34'},wet);if(wP.y<-.03)roughnessFactor=.95;`)
-      .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);');
-  }; m.customProgramCacheKey = () => 'soil' + mar; return m;
+      vec3 c=mix(mix(a,a2,.35),mix(b,b2,.4),g);vec3 nn=mix(na,nb,g);gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);float shore=smoothstep(.0,-.55,wP.y)+smoothstep(.93,1.04,r+(mid-.5)*.12);wet=clamp(max(shore,smoothstep(.6,.78,1.-mid)*(1.-g))*(1.15-nn.b*.5),0.,1.);c*=mix(vec3(1.),mix(vec3(.62,.72,.66),vec3(.8,.74,.6),big),g);c*=mix(1.05,.4,wet)*(.55+.8*big)*smoothstep(-.75,.0,wP.y);c=mix(c,c*vec3(1.1,.98,.8),mid);`) + 'if(gv>.5){float l7=dot(c,vec3(.3,.59,.11));c=mix(vec3(l7),c,.70)*mix(vec3(.80,.88,.96),vec3(1.),mid)*(.74+.42*nn.b);}diffuseColor.rgb=c;')
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(.95,.34,wet);if(wP.y<-.03)roughnessFactor=.95;`)
+      .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);' + ('reflectedLight.indirectDiffuse+=diffuseColor.rgb*sc*caus(wP.xz*.8)*.32*smoothstep(.02,-.3,wP.y);'));
+  }; m.customProgramCacheKey = () => 'soil'; return m;
 }
 function island(I, k) {
-  const pos = [], uv = [], col = [], idx = [], S = 72, R = 9, mar = k === 4;
-  const edge = Array.from({ length: S }, (_, i) => { const a = i / S * TAU; return mar ? .5 : 1 + Math.sin(a * 3 + k) * .35 + Math.sin(a * 7 + k * 2) * .3 + sr(.35) });
+  const pos = [], uv = [], col = [], idx = [], S = 72, R = 9;
+  const edge = Array.from({ length: S }, (_, i) => { const a = i / S * TAU; return 1 + Math.sin(a * 3 + k) * .35 + Math.sin(a * 7 + k * 2) * .3 + sr(.35) });
   for (let r = 0; r <= R + 2; r++) for (let s = 0; s < S; s++) {
     const a = s / S * TAU, e = I.r + edge[s], rr = r <= R ? e * r / R : e + (r - R) * 1.15, y = r <= R ? (r === R ? -.12 : 0) : r === R + 1 ? -.55 : -2.2;
     const x = Math.cos(a) * rr, z = Math.sin(a) * rr; pos.push(x, y, z);
-    mar ? uv.push(.5 + x / (2 * (I.r + .6)), .5 + z / (2 * (I.r + .6))) : uv.push((x + I.x) / 9, (z + I.z) / 9);
+    uv.push((x + I.x) / 9, (z + I.z) / 9);
     const d = r > R ? .3 : r === R ? .55 : .85 + sr(.3); col.push(d, d, d);
   }
   for (let r = 0; r < R + 2; r++) for (let s = 0; s < S; s++) { const a = r * S + s, b = r * S + (s + 1) % S, c = a + S, d = b + S; idx.push(a, b, c, b, d, c) }
@@ -148,22 +260,32 @@ function island(I, k) {
 ISL.forEach(island);
 
 // νερό
-let waterMesh; const waterU = { t: { value: 0 }, fog: { value: FOG.clone() }, c: { value: new T.Vector3() } };
+let waterMesh;
 {
-  waterU.tD = detail; waterU.I = isl5; waterU.lp = { value: new T.Vector3() }; waterU.dk = { value: .12 }; waterU.tw = { value: 0 }; waterU.fd = { value: .0004 }; waterU.TR = { value: new Float32Array(32) }; waterU.pel = { value: new T.Vector3(1e4, 1e4, 1) }; waterU.tc = { value: new T.Vector2(300, 0) };
+  waterU.tD = detail; waterU.mud = { value: GT.md }; waterU.mir = mirU.tex; waterU.mirM = mirU.m; waterU.mirK = mirU.k; waterU.I = isl5; waterU.lp = { value: new T.Vector3() }; waterU.dk = { value: .12 }; waterU.tw = { value: 0 }; waterU.fd = { value: .0004 }; waterU.TR = { value: new Float32Array(32) }; waterU.pel = { value: new T.Vector3(1e4, 1e4, 1) }; waterU.tc = { value: new T.Vector2(300, 0) };
   const w = waterMesh = new T.Mesh(new T.PlaneGeometry(420, 420), new T.ShaderMaterial({
     uniforms: waterU, vertexShader: 'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader: `uniform float t,dk,tw,fd;uniform float TR[32];uniform vec3 pel;uniform vec2 tc;uniform vec3 fog,lp;uniform sampler2D tD;uniform vec3 I[5];varying vec3 w;
+    fragmentShader: `uniform float t,dk,tw,fd,aw;uniform float TR[32];uniform vec3 pel;uniform vec2 tc;uniform vec3 fog,lp;uniform sampler2D tD;uniform vec3 I[4];uniform vec3 sd,sc,sk;uniform sampler2D mud,mir;uniform mat4 mirM;uniform float mirK;varying vec3 w;${CAUS}
     float hh(vec2 p){return texture2D(tD,p*vec2(.045,.08)+t*vec2(.006,.011)).b*1.+texture2D(tD,p*vec2(.12,.19)-t*vec2(.013,.008)).b*.42+texture2D(tD,p*.42+t*vec2(.02,-.017)).b*.13;}
-    void main(){vec2 p=w.xz;float d=distance(cameraPosition,w);float e=.12,a=hh(p);vec3 N=normalize(vec3(a-hh(p+vec2(e,0)),e*1.25,a-hh(p+vec2(0,e))));
+    void main(){vec2 p=w.xz;float d=distance(cameraPosition,w);float e=.16,a=hh(p);vec3 N=normalize(vec3(a-hh(p+vec2(e,0)),e*2.3/(1.+aw*2.4),a-hh(p+vec2(0,e))));
     vec3 V=normalize(cameraPosition-w),R=reflect(-V,N);R.y=abs(R.y);float fr=.03+.97*pow(1.-max(dot(N,V),0.),5.);
-    vec3 sky=mix(vec3(.05,.08,.09),vec3(.10,.17,.21),smoothstep(0.,.8,R.y))*.8;float m=max(dot(R,normalize(vec3(-.5,.8,-.6))),0.);sky+=vec3(.6,.8,.92)*(pow(m,10.)*.12+min(pow(m,220.)*2.2,1.1));
-    sky=mix(sky,sky*vec3(1.5,1.2,1.)+vec3(.13,.08,.045)*smoothstep(.6,0.,R.y),dk);float s=9.;for(int i=0;i<5;i++)s=min(s,length(p-I[i].xy)-I[i].z-1.1);if(tw>.5){vec2 q=p-tc;float u=mod(atan(q.y,q.x)/6.2831853+1.,1.)*32.;float f=fract(u);f=f*f*(3.-2.*f);int i0=int(floor(u))%32;float r0=0.,r1=0.;for(int i=0;i<32;i++){if(i==i0)r0=TR[i];if(i==(i0+1)%32)r1=TR[i];}s=min(length(q)-mix(r0,r1,f)-.6,length(p-pel.xy)-pel.z-1.1);s=min(s,9.);}
-    vec3 deep=mix(vec3(.055,.05,.032),vec3(.006,.014,.015),smoothstep(-.3,3.2,s+a*.8));vec3 c=deep+sky*(fr*1.35+.05);
-    float foam=smoothstep(.55,.0,abs(s-.35-sin(t*.7+p.x*.4)*.16+(a-.75)*1.6))*smoothstep(.5,.66,texture2D(tD,p*.5+t*.01).b);c+=vec3(.13,.15,.14)*foam;
+    vec3 sky=mix(vec3(.05,.08,.09),vec3(.10,.17,.21),smoothstep(0.,.8,R.y))*.8;    sky=mix(sky,sky*vec3(1.5,1.2,1.)+vec3(.13,.08,.045)*smoothstep(.6,0.,R.y),dk);float s=9.;for(int i=0;i<4;i++)s=min(s,length(p-I[i].xy)-I[i].z-1.1);if(tw>.5){vec2 q=p-tc;float u=mod(atan(q.y,q.x)/6.2831853+1.,1.)*32.;float f=fract(u);f=f*f*(3.-2.*f);int i0=int(floor(u))%32;float r0=0.,r1=0.;for(int i=0;i<32;i++){if(i==i0)r0=TR[i];if(i==(i0+1)%32)r1=TR[i];}s=min(length(q)-mix(r0,r1,f)-.6,length(p-pel.xy)-pel.z-1.1);s=min(s,9.);}
+    // βυθός: διάθλαση της ματιάς, καυστικές, και απορρόφηση ανά χρώμα όσο μακραίνει ο δρόμος στο νερό (Beer-Lambert)
+    float dep=clamp(.1+s*.27+(texture2D(tD,p*.03).b-.5)*1.5*smoothstep(1.,5.,s),.06,2.8);vec3 Q=refract(-V,N,.75);float way=dep/max(-Q.y,.35);vec2 bp=p+Q.xz*way;vec3 ab=vec3(1.5,.62,.8);
+    vec3 bed=texture2D(mud,bp/4.6).rgb*mix(vec3(.5,.62,.42),vec3(1.05,1.,.85),texture2D(tD,bp*.07).b);float cs=caus(bp*.62)*.7+caus(bp*.41+3.)*.5;
+    bed*=sk*.9+sc*max(sd.y,.2)*exp(-ab*dep/max(sd.y,.35))*(.3+cs*1.7);vec3 under=bed*exp(-ab*way)+(sk*.5+sc*.12)*vec3(.018,.05,.045)*(1.-exp(-ab*way*.8));
+    float F=clamp(fr*1.3+.09,0.,1.);if(mirK>0.){vec4 q=mirM*vec4(w.x+N.x*1.1,w.y,w.z+N.z*1.1,1.);vec4 r=texture2D(mir,q.xy/q.w);sky=mix(sky,r.rgb*1.15,r.a*mirK);F=mix(F,min(F+.24,1.),r.a*mirK);}
+    float gl=max(dot(R,sd),0.);vec3 c=under*(1.-F)+sky*F+sc*(pow(gl,90.)*.10+pow(gl,16.)*.02);
+    float foam=smoothstep(.55,.0,abs(s-.35-sin(t*.7+p.x*.4)*.16+(a-.75)*1.6))*smoothstep(.5,.66,texture2D(tD,p*.5+t*.01).b);c+=vec3(.13,.15,.14)*foam*(1.+aw)+vec3(.10,.12,.125)*aw*smoothstep(.86,1.12,a);
     c=mix(c,fog,1.-exp(-d*d*fd));gl_FragColor=vec4(c,1.);}` }));
   w.rotation.x = -PI / 2; w.position.set(5, -.5, -70); scene.add(w);
 }
+
+/* ---------- το κοιμητήρι: μονοπάτι και σειρές τάφων ---------- */
+const YARD = { path: [[10.4, -80.8], [5, -84.6], [-1, -87.4], [-6, -88.3], [-11.5, -88.4], [-16.2, -88.6]], graves: [] };
+for (const [z, x0, x1] of [[-78.9, -13, -1.5], [-83.2, -17.2, -5.6], [-91.4, 0, 8.8], [-95.6, -1.2, 9.4], [-99.8, -12.4, 7.2], [-104, -11, -.5]]) { const n = Math.round((x1 - x0) / 2.85); for (let i = 0; i <= n; i++) YARD.graves.push([x0 + i * (x1 - x0) / n, z]) } // σταυρός στο z, ο τάφος απλώνεται 2 μέτρα προς τη μεριά της κάμερας
+const pathD = (x, z) => { let m = 1e9; for (let i = 1; i < YARD.path.length; i++) { const [ax, az] = YARD.path[i - 1], [bx, bz] = YARD.path[i], vx = bx - ax, vz = bz - az, t = clamp(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0, 1); m = Math.min(m, hyp(ax + vx * t - x, az + vz * t - z)) } return m };
+const tidy = (x, z) => pathD(x, z) < 1.25 || hyp(x + 6, z + 91) < 2.3 || YARD.graves.some(([a, b]) => Math.abs(a - x) < .62 && z > b - .35 && z < b + 2.15);
 
 /* ---------- props ---------- */
 const flames = []; const candles = [];
@@ -171,7 +293,16 @@ const flameM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blen
   vertexShader: 'varying vec2 u;varying float o;void main(){u=uv;vec4 c=modelMatrix*vec4(0.,0.,0.,1.);o=c.x*3.+c.z;float s=length(modelMatrix[0].xyz);vec4 p=viewMatrix*c;p.xy+=vec2(position.x,position.y+.5)*s;gl_Position=projectionMatrix*p;}',
   fragmentShader: `uniform float t;varying vec2 u;varying float o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec2 p=u;vec2 q=vec2(p.x*4.+o,p.y*3.2-t*2.6);float f=n(q)*.55+n(q*2.1+3.)*.3+n(q*4.3)*.15;p.x+=(f-.5)*.42*p.y;float w=.27*pow(max(1.-p.y,0.),.8)*smoothstep(-.12,.2,p.y);float a=1.-abs(p.x-.5)/max(w,.001);a=clamp(a+(f-.55)*1.5*p.y,0.,1.);a*=smoothstep(1.,.55,p.y+f*.25)*smoothstep(0.,.08,p.y);vec3 c=mix(vec3(1.5,.16,.01),vec3(2.4,.95,.18),smoothstep(.15,.6,a));c=mix(c,vec3(2.9,2.1,1.),smoothstep(.65,1.,a)*(1.-p.y));gl_FragColor=vec4(c*a,a);}` });
-function flame(x, y, z, s) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), flameM); m.position.set(x, y, z); m.scale.setScalar(s); scene.add(m); flames.push(m); return m }
+// Κερί: ψηλή, σχεδόν ακίνητη φλόγα με γαλάζια ρίζα και σκούρο φιτίλι, και γύρω λίγο φως που σβήνει στο σκοτάδι. Για κάθε φλόγα ως .25
+const candM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { t: flameM.uniforms.t },
+  vertexShader: flameM.vertexShader.replace('vec2(position.x,position.y+.5)*s', 'vec2(position.x*4.,position.y*4.+.5)*s'),
+  fragmentShader: `uniform float t;varying vec2 u;varying float o;void main(){vec2 p=(u-.5)*4.;p.y+=.5;float k=fract(o*.37)*6.28,y=clamp(p.y,0.,1.);
+  float b=.5*sin(t*1.7+k)+.3*sin(t*3.1+k*2.)+.2*sin(t*7.3+k*3.);p.x-=b*.035*y*y;float H=1.+b*.045;y=clamp(p.y/H,0.,1.);
+  float w=.30*pow(y,.5)*pow(1.-y,.85)+.004;float a=smoothstep(1.,.35,abs(p.x)/w)*smoothstep(-.02,.05,p.y)*step(p.y,H);
+  float c=smoothstep(.75,0.,abs(p.x)/w)*smoothstep(.10,.38,y);vec3 f=mix(vec3(1.5,.48,.07),vec3(2.5,1.75,.85),c);f=mix(vec3(.10,.24,.80),f,smoothstep(.02,.24,y));
+  f*=1.-.55*exp(-(p.x*p.x*900.+(p.y-.10)*(p.y-.10)*130.));vec2 q=p-vec2(0.,.42);float r=length(q);float g=(exp(-r*r*3.2)*.13+exp(-r*2.6)*.055)*(1.+b*.10)*smoothstep(1.95,1.,r);
+  gl_FragColor=vec4(f*a+vec3(1.,.56,.20)*g,1.);}` });
+function flame(x, y, z, s) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), s > .25 ? flameM : candM); m.position.set(x, y, z); m.scale.setScalar(s); scene.add(m); flames.push(m); return m }
 const inset = (I, k = 1) => { const a = sr(TAU), r = Math.sqrt(sr(.12, 1)) * I.r * k; return [I.x + Math.cos(a) * r, I.z + Math.sin(a) * r] };
 const nearBridge = (x, z, d) => BR.some(b => { const vx = b.bx - b.ax, vz = b.bz - b.az, t = clamp(((x - b.ax) * vx + (z - b.az) * vz) / (vx * vx + vz * vz), 0, 1); return hyp(b.ax + vx * t - x, b.az + vz * t - z) < d });
 function scatter(k, n, rad, gap, fn, kmax = .9) { const I = ISL[k]; let c = 0, tries = 0; while (c < n && tries++ < 400) { const [x, z] = inset(I, kmax); if (hyp(x - I.x, z - I.z) < 4 || nearBridge(x, z, rad + 2.1) || COL.some(o => hyp(o.x - x, o.z - z) < o.r + rad + gap) || BOX.some(o => Math.abs(o.x - x) < o.w + rad + gap && Math.abs(o.z - z) < o.d + rad + gap)) continue; fn(x, z); c++ } }
@@ -189,9 +320,9 @@ function leafy(list, bend) { // [x, z, ύψος, πλάτος, γωνία, γέ�
   const pos = [], nor = [], col = [], idx = [], c = new T.Color(); for (const [x, z, h, wd, a, l, cl] of list) { const n = bend, b0 = pos.length / 3; c.set(cl); for (let i = 0; i <= n; i++) { const t = i / n, o = l * t * t * h, w = wd * (1 - t * .92) * (.7 + .3 * Math.sin(t * PI)), px = x + Math.sin(a) * o, pz = z + Math.cos(a) * o, y = h * t * (1 - l * l * t * .35), k = .28 + .85 * t; for (const s of [-1, 1]) { pos.push(px + Math.cos(a) * w * s, y, pz - Math.sin(a) * w * s); nor.push(Math.cos(a) * s * .5, .75, -Math.sin(a) * s * .5 + .1); col.push(c.r * k, c.g * k, c.b * k) } if (i < n) { const q = b0 + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2) } } }
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); return g;
 }
-const windy = k => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .72, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.uniforms.wt = windU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;').replace('#include <begin_vertex>', `#include <begin_vertex>
+const windy = k => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .72, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.uniforms.wt = windU; s.uniforms.hp = stepU; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float wt;uniform vec2 hp;').replace('#include <begin_vertex>', `#include <begin_vertex>
 #ifdef USE_INSTANCING
-{vec3 o=vec3(instanceMatrix[3]);float b=position.y*position.y*${k};float g=sin(wt*1.1+o.x*.22+o.z*.17)*.6+sin(wt*2.7+o.x*.9+o.z*1.3)*.28+.35;transformed.x+=g*b;transformed.z+=g*b*.4;}
+{vec3 o=vec3(instanceMatrix[3]);float b=position.y*position.y*${k};float g=sin(wt*1.1+o.x*.22+o.z*.17)*.6+sin(wt*2.7+o.x*.9+o.z*1.3)*.28+.35;transformed.x+=g*b;transformed.z+=g*b*.4;vec2 hd=o.xz-hp;float hl=length(hd),hk=smoothstep(1.25,.25,hl)*min(position.y,.9);vec3 hv=vec3(hd.x,0.,hd.y)/max(hl,.05)*mat3(instanceMatrix)/dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz);transformed+=hv*hk*.75;transformed.y-=hk*.55;}
 #endif`); s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);') }; m.customProgramCacheKey = () => 'windy' + k; return m };
 // κάθε νησί έχει δική του βλάστηση, για να ζωγραφίζεται μόνο ό,τι είναι κοντά
 const greens = []; // I: κέντρο και ακτίνα ομάδας, ή k: νησί
@@ -202,18 +333,40 @@ function plant(geos, spots, mat, y, s0, s1, shadow) {
 {
   const clump = () => leafy(Array.from({ length: 15 }, () => [sr(-.34, .34), sr(-.34, .34), sr(1.1, 2.5), sr(.014, .026), sr(TAU), sr(.08, .5), pick(['#6f7040', '#85794a', '#565f34', '#94875a', '#4a5530'])]), 4);
   const heads = () => { const f = build().kind(FUR); for (let i = 0; i < 4; i++) { const x = sr(-.3, .3), z = sr(-.3, .3), h = sr(1.9, 2.75), a = sr(-.09, .09), b = sr(-.09, .09); f(Cyl(.007, .011, h, 5), '#857a4c', [x, h / 2, z], [a, 0, b]); const u = h * .43, X = x - Math.sin(b) * u, Z = z + Math.sin(a) * u; f(Cyl(.03, .03, .22, 8), '#3a2415', [X, h / 2 + u, Z], [a, 0, b]); f(Sph(.03, 8, 5), '#3a2415', [X, h / 2 + u + .11, Z]); f(Sph(.03, 8, 5), '#3a2415', [X, h / 2 + u - .11, Z]); f(Cone(.006, .22, 4), '#857a4c', [X, h / 2 + u + .24, Z], [a, 0, b]) } return f.geo() };
-  const spots = []; ISL.forEach((I, k) => { const n = [120, 330, 120, 150, 14][k]; for (let i = 0; i < n; i++) { const a = sr(TAU) + Math.sin(i) * .2, r = I.r + sr(.9, 5) * (.6 + .4 * Math.sin(a * 5 + k)), x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r; if (!nearBridge(x, z, 2.7)) spots.push([x, z]) } });
+  const spots = []; ISL.forEach((I, k) => { const n = [120, 330, 120, 150][k]; for (let i = 0; i < n; i++) { const a = sr(TAU) + Math.sin(i) * .2, r = I.r + sr(.9, 5) * (.6 + .4 * Math.sin(a * 5 + k)), x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r; if (!nearBridge(x, z, 2.7)) spots.push([x, z]) } });
   scatter(1, 34, .5, -.3, (x, z) => spots.push([x, z]));
   plant([clump(), clump(), clump()], spots, windy('.035'), -.4, .75, 1.2, true); plant([heads(), heads()], spots.filter((_, i) => i % 2), windy('.0352'), -.4, .8, 1.15, true);
 }
 {
   const small = matchMedia('(pointer:coarse)').matches, tuft = () => leafy(Array.from({ length: 13 }, () => [sr(-.24, .24), sr(-.24, .24), sr(.1, .34), sr(.007, .013), sr(TAU), sr(.2, .9), pick(['#5b6130', '#6d6a3b', '#434d25', '#857a4c', '#4c582b', '#968a5b'])]), 2);
-  const sp = []; [0, 1, 2, 3].forEach(k => { const I = ISL[k], n = [900, 2300, 1000, 1700][k] * (small ? .4 : 1), c = Array.from({ length: 46 }, () => [...inset(I, 1), sr(.7, 3.2)]); for (let i = 0; i < n; i++) { let x, z; if (sr() < .8) { const q = c[sr(46) | 0], a = sr(TAU), r = q[2] * Math.sqrt(sr()); x = q[0] + Math.cos(a) * r; z = q[1] + Math.sin(a) * r } else[x, z] = inset(I, 1.04); const d = hyp(x - I.x, z - I.z); if (d > I.r + .6 || nearBridge(x, z, d > I.r - 1 ? 1.9 : 0) || hyp(x + 3.4, z + .4) < 1.3) continue; sp.push([x, z, .7 + .6 * sr()]) } });
+  const sp = []; [0, 1, 2, 3].forEach(k => { const I = ISL[k], n = [900, 2300, 1000, 1700][k] * (small ? .4 : 1), c = Array.from({ length: 46 }, () => [...inset(I, 1), sr(.7, 3.2)]); for (let i = 0; i < n; i++) { let x, z; if (sr() < .8) { const q = c[sr(46) | 0], a = sr(TAU), r = q[2] * Math.sqrt(sr()); x = q[0] + Math.cos(a) * r; z = q[1] + Math.sin(a) * r } else[x, z] = inset(I, 1.04); const d = hyp(x - I.x, z - I.z); if (d > I.r + .6 || nearBridge(x, z, d > I.r - 1 ? 1.9 : 0) || hyp(x + 3.4, z + .4) < 1.3 || (k === 3 && tidy(x, z))) continue; sp.push([x, z, .7 + .6 * sr()]) } });
   plant([tuft(), tuft(), tuft(), tuft()], sp, windy('.5'), -.02, .7, 1.5, false);
 }
+// κορμός: στριμμένος, με νεύρα και ρίζες που ανοίγουν, και κλαδιά που λεπταίνουν
+function limb7(f, pts, r0, r1, col, na = 9, nv = 9, o = {}) {
+  const C = new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q))), F = C.computeFrenetFrames(nv, false), p = [], t = [], ix = []; for (let j = 0; j <= nv; j++) { const v = j / nv, c = C.getPoint(v), R = lerp(r0, r1, v ** .8); for (let i = 0; i <= na; i++) { const a = i / na * TAU, tw = a * (o.nv7 || 3) + v * (o.tw || 1.5) + (o.k || 0), k = R * (1 + (o.rib || .08) * Math.sin(tw) + .06 * Math.sin(a * 7 - v * 5) + (o.fl || 0) * Math.exp(-v * 7) * (1 + .55 * Math.sin(a * 5 + (o.k || 0)))), x = Math.cos(a) * k, y = Math.sin(a) * k; p.push(c.x + F.normals[j].x * x + F.binormals[j].x * y, c.y + F.normals[j].y * x + F.binormals[j].y * y, c.z + F.normals[j].z * x + F.binormals[j].z * y); const n = .84 + .30 * Math.sin(tw) + .10 * Math.sin(a * 11 + v * 17); t.push(n, n * .99, n * .97) } } for (let j = 0; j < nv; j++) for (let i = 0; i < na; i++) { const a = j * (na + 1) + i, b = a + 1, c = a + na + 1, d = c + 1; ix.push(a, b, d, a, d, c) }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('tint', new T.Float32BufferAttribute(t, 3)); g.setIndex(ix); g.computeVertexNormals(); f(g, col, [0, 0, 0], [0, 0, 0], 1, .05)
+}
+// ρίζες που βγαίνουν από το χώμα γύρω από χοντρό κορμό
+function roots7(f, n, R, len, r, col, k = 0, gap = null) { f.kind(WOOD); for (let i = 0; i < n; i++) { const a = gap === null ? i / n * TAU + sr(-.25, .25) + k : gap + .62 + (i + .5) / n * (TAU - 1.24) + sr(-.12, .12), b = a + sr(-.5, .5), l = len * sr(.7, 1.25), p = (q, A, y) => [Math.cos(A) * q, y, Math.sin(A) * q]; limb7(f, [p(R * .7, a, r * 2.6), p(R * 1.05, a, r * .9), p(R + l * .5, lerp(a, b, .4), r * .18), p(R + l, b, -r * .35)], r * 1.1, r * .22, col, COARSE ? 7 : 11, COARSE ? 6 : 10, { rib: .13, k: i }) } }
+const leafQ = (() => { const g = new T.PlaneGeometry(1, 1, 1, 2), P0 = g.attributes.position; for (let i = 0; i < P0.count; i++) { const y = P0.getY(i); P0.setX(i, P0.getX(i) * (Math.abs(y) < .1 ? 1 : .22)); P0.setZ(i, (.25 - y * y) * .35) } g.computeVertexNormals(); g.userData.leaf = 1; return g })();
+// σακί: στρογγυλή κοιλιά που κάθεται, πτυχές προς τον λαιμό, δεμένο με σπάγκο. lie: γερμένο στο πλάι
+function sack7(f, x, y, z, r, c, lie = 0) {
+  const na = COARSE ? 14 : 24, H = [[0, .10], [.55, 0], [.92, .06], [1.08, .30], [1.04, .62], [.90, .98], [.66, 1.30], [.38, 1.50], [.17, 1.60], [.15, 1.68], [.27, 1.82], [.33, 1.92], [.20, 1.86]], k = sr(9), rt = sr(TAU), P = [], t = [], ix = [], sq = lie ? .66 : 1;
+  H.forEach(([R, h], j) => { for (let i = 0; i <= na; i++) { const a = i / na * TAU, up = clamp((h - .7) / .9, 0, 1), fo = Math.sin(a * 9 + k) * .5 + Math.sin(a * 5 - k * 2) * .5, w = R * r * (1 + fo * (.006 + .17 * up * up) + .07 * Math.sin(a * 2 + k) + .03 * Math.sin(h * 9 + a * 3)), q = [Math.cos(a) * w, h * r * .94, Math.sin(a) * w * .88]; P.push(...(lie ? [q[1] * 1.22 - r * .95, q[0] * sq + r * .72, q[2] * .94] : [q[0] + up * up * .10 * r, q[1], q[2]])); const n = (.90 + fo * .16 * (.08 + up)) * (j > 7 && j < 10 ? .5 : 1) * (h < .1 ? .7 : 1); t.push(n, n * .98, n * .94) } });
+  for (let j = 0; j < H.length - 1; j++) for (let i = 0; i < na; i++) { const a = j * (na + 1) + i, b = a + 1, c2 = a + na + 1, d = c2 + 1; lie ? ix.push(a, b, d, a, d, c2) : ix.push(a, d, b, a, c2, d) }
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('tint', new T.Float32BufferAttribute(t, 3)); G.setIndex(ix); G.computeVertexNormals(); f(G, c, [x, y, z], [0, rt, 0], 1, 0)
+}
+const vs7 = (f, old, now) => { f.only(2); old(); f.only(1); aside(0, () => { seed = 77 + (f.n7 = (f.n7 || 0) + 1) * 131; now() }); f.only(0) }; // παλιό και νέο σχήμα στην ίδια θέση
+const cypr7 = (f, n, R0, H) => { f.kind(WOOD); limb7(f, [[0, -.1, 0], [.02, .5, .01], [0, 1.2, 0]], R0 * .24, R0 * .17, '#4a3d30', 12, 5, { rib: .14, fl: .6 }); f.kind(FUR); f.lc = 2; for (let i = 0; i < n; i++) { const t = Math.pow(sr(), .8), a = sr(TAU), R = R0 * Math.pow(Math.sin(Math.min(1, t * 1.06 + .1) * PI * .93), .55) * (1 - t * .55) * sr(.72, 1.06); f.nc = [0, .3 + t * H, 0, clamp(R / R0 * 1.05, .3, 1)]; f(leafQ, pick(['#22361f', '#2c4428', '#1c2d1b', '#375035']), [Math.cos(a) * R, .55 + t * H, Math.sin(a) * R], [sr(-.2, .2) + Math.sin(a) * .28, -a + PI / 2, sr(-.2, .2) - Math.cos(a) * .28], [.2, .62, .3], .3) } f.nc = null; f.lc = undefined };
 // νεκρά δέντρα
 function tree() { const f = build().kind(WOOD); const br = (p, d, l, r, n) => { let q = p.clone(), v = d.clone(), rr = r; const segs = n > 2 ? 3 : 2; for (let i = 0; i < segs; i++) { const L = l / segs, r2 = rr * (n ? .8 : .5), g = Cyl(r2, rr, L * 1.06, n > 2 ? 9 : n > 1 ? 6 : 4, true); g.translate(0, L / 2, 0); const Q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), v), e = new T.Euler().setFromQuaternion(Q); f(g, n > 2 ? '#40352a' : '#352c24', [q.x, q.y, q.z], [e.x, e.y, e.z]); q.addScaledVector(v, L); rr = r2; v.add(new T.Vector3(sr(-.3, .3), sr(-.1, .22), sr(-.3, .3))).normalize() } if (n) for (let i = 0; i < (n > 3 ? 4 : 3); i++) br(q, new T.Vector3(v.x + sr(-1, 1), v.y + sr(-.45, .5), v.z + sr(-1, 1)).normalize(), l * sr(.55, .8), rr * sr(.6, .85), n - 1) }; br(new T.Vector3(0, -.15, 0), new T.Vector3(sr(-.2, .2), 1, sr(-.2, .2)).normalize(), 1.7, .25, 4); for (let i = 0; i < 6; i++) { const a = i + sr(.6); f(Cyl(.03, .12, .75, 6), '#40352a', [Math.cos(a) * .3, .04, Math.sin(a) * .3], [Math.sin(a) * 1.25, 0, -Math.cos(a) * -1.25]) } return f.geo() }
-const TREES = [tree(), tree(), tree()];
+function tree7(k, old) { // το ίδιο ύψος και άνοιγμα, με στρόγγυλα κλαδιά που στρίβουν και σπασμένες άκρες
+  const f = build(), C = ['#5b5145', '#524940', '#4a4239'], B = COARSE ? .65 : 1; f.kind(WOOD).only(1);
+  const br = (p, d, l, r, n) => { const P0 = [p.toArray()], q = p.clone(), v = d.clone(); for (let i = 0; i < 4; i++) { q.addScaledVector(v, l / 4); P0.push(q.toArray()); v.add(new T.Vector3(sr(-.34, .34), sr(-.12, .22), sr(-.34, .34))).normalize() } limb7(f, P0, r, r * (n ? .55 : .12), pick(C), Math.max(4, Math.round([4, 5, 7, 10, 20][n] * B)), Math.max(3, Math.round([4, 5, 7, 9, 13][n] * B)), n > 3 ? { rib: .16, tw: 2.4, fl: .8, k, nv7: 4 } : { rib: .10, k: n }); if (!n) return;
+    for (let i = 0, m = n > 3 ? 4 : 3; i < m; i++) { const o = new T.Vector3(...P0[i < 2 || n < 2 ? 4 : 3]); br(o, new T.Vector3(v.x + sr(-1, 1), v.y + sr(-.4, .5), v.z + sr(-1, 1)).normalize(), l * sr(.55, .8), r * sr(.36, .5), n - 1) } };
+  br(new T.Vector3(0, -.15, 0), new T.Vector3(sr(-.2, .2), 1, sr(-.2, .2)).normalize(), 1.7, .25, 4); roots7(f, 6, .24, .7, .09, C[1]); return f.geo() }
+const TREES = [0, 1, 2].map(k => { const a = tree(), n = a.attributes.position.count, b = aside(0, () => { seed = 311 + k * 97; return tree7(k) }), g = new T.BufferGeometry; for (const q of ['position', 'normal', 'color', 'aM', 'aO', 'aL', 'aC']) { const Q = b.attributes[q], w = Q.itemSize, A = new Float32Array(n * w + Q.array.length); if (a.attributes[q]) A.set(a.attributes[q].array); else if (q === 'aL') for (let i = 0; i < n; i++) A[i * 3 + 2] = -2; A.set(Q.array, n * w); g.setAttribute(q, new T.Float32BufferAttribute(A, w)) } LEAFG.add(g); return g });
 const putTree = (x, z) => { add(pick(TREES), PROP, x, z, sr(TAU)).scale.setScalar(sr(.8, 1.15)); COL.push({ x, z, r: .4 }) };
 // βράχια
 const ROCKS = [0, 1, 2, 3].map(j => build().kind(STONE)(blob(8, (x, y, z) => { const c = Math.min(1, 1.02 / Math.max(...[[.8, .3, .5], [-.7, .5, .4], [.1, .85, -.5], [-.3, .2, -.93], [.6, .6, -.5], [-.6, -.1, .8]].map(q => (x * (q[0] + j * .1) + y * q[1] + z * (q[2] - j * .12)) * 1.18), .3)), k = c * (1 + n3(x * 1.6 + j * 5, y * 1.6, z * 1.6) * .16 + n3(x * 5, y * 5 + j, z * 5) * .045); return new T.Vector3(k * 1.05, k * .72, k) }), '#5f5d54').geo());
@@ -225,7 +378,7 @@ function shrine(k, x, z) {
   f(Box(.74, .08, .66), '#8d8875', [0, 1.3, 0]); for (const q of [-1, 1]) { f(Box(.07, .62, .58), '#c9c3ae', [q * .3, 1.64, 0]) } f(Box(.6, .62, .06), '#712027', [0, 1.64, -.27]);
   f(Cyl(.02, .47, .32, 4), '#8c3b25', [0, 2.1, 0], [0, PI / 4, 0]); f(Box(.05, .42, .05), '#d3b064', [0, 2.42, 0]); f(Box(.24, .05, .05), '#d3b064', [0, 2.48, 0]); f(Cyl(.09, .06, .12, 8), '#b98d3b', [0, 1.4, .06]);
   add(f.geo(), PROP, x, z, .6); COL.push({ x, z, r: .62 }); const fl = flame(x, 1.44, z + .05, .5); fl.visible = false;
-  const L = new T.PointLight('#ffa648', 0, 15, 1.4); L.position.set(x + .5, 2.2, z + .9); scene.add(L); candles[k] = { x, z, fl, L, lit: false };
+  const L = new T.PointLight('#ffa648', 0, 13, 1.6); L.position.set(x + .5, 2.2, z + .9); scene.add(L); candles[k] = { x, z, fl, L, lit: false };
 }
 shrine(1, 2, -39); shrine(2, 33, -68); shrine(3, -6, -91);
 
@@ -234,15 +387,22 @@ shrine(1, 2, -39); shrine(2, 33, -68); shrine(3, -6, -91);
   const f = build(); for (let i = 0; i < 11; i++) f(pick(ASH), pick(['#4d4a42', '#5a564b', '#403d37']), [Math.cos(i / 11 * TAU) * .74, .09, Math.sin(i / 11 * TAU) * .74], [sr(-.4, .4), i, 0], [sr(.17, .23), sr(.12, .17), sr(.13, .17)]); f(Cyl(.6, .66, .05, 18), '#0e0b09', [0, .02, 0]); for (let i = 0; i < 6; i++) f(Cyl(.06, .085, 1.05, 8), '#1d140e', [0, .2, 0], [PI / 2 - .3, i / 5 * TAU, 0]);
   add(f.geo(), PROP, -3.4, -.4); COL.push({ x: -3.4, z: -.4, r: .85 }); flame(-3.4, .1, -.4, 1.7); flame(-3.2, .1, -.2, 1.15);
   const L = new T.PointLight('#ff8f3c', 2.1, 17, 1.4); L.position.set(-3.4, 1.7, -.3); scene.add(L); candles[0] = { x: 0, z: 2, L, lit: true, base: 2.1 };
-  // κανόνι
-  const c = build(); c.kind(METAL); c(Cyl(.17, .26, 2.1, 22), '#3b3f3d', [0, .72, .25], [PI / 2 - .1, 0, 0]); c(Cyl(.225, .235, .13, 22), '#454a47', [0, .83, 1.25], [PI / 2 - .1, 0, 0]); c(Cyl(.28, .28, .1, 22), '#454a47', [0, .64, -.6], [PI / 2 - .1, 0, 0]); c(Sph(.11, 12, 9), '#454a47', [0, .6, -.88]); c.kind(WOOD); for (const q of [-1, 1]) { c(new T.TorusGeometry(.5, .06, 10, 30), '#5b442c', [q * .42, .5, .1], [0, PI / 2, 0]); for (let i = 0; i < 4; i++) c(Box(.05, .95, .06), '#6b5136', [q * .42, .5, .1], [i * PI / 4, 0, 0]) } c(Box(.3, .2, 1.9), '#5b442c', [0, .4, -.75], [-.2, 0, 0]); c.kind(METAL); for (let i = 0; i < 6; i++) c(Sph(.14, 16, 12), '#2b2e2e', [1 + (i % 3) * .27, .13 + (i > 2 ? .22 : 0), -.4 + (i > 2 ? .12 : 0)]);
-  add(c.geo(), PROP, 5.2, -3.6, PI - .35); COL.push({ x: 5.2, z: -3.6, r: 1.1 });
+  // παλιό κανόνι από τα Ορλωφικά (1770): μισοθαμμένο, φαγωμένο από σκουριά, με σπασμένη ρόδα και τις μπάλες δίπλα
+  aside(70, () => {
+    const c = build(), R1 = ['#6a3519', '#7d4322', '#54290f', '#8a5028'], rust = (g, k = .02) => { const Q = g.attributes.position; for (let i = 0; i < Q.count; i++) { const x = Q.getX(i), y = Q.getY(i), z = Q.getZ(i), r = hyp(x, z) || 1, d = n3(x * 7, y * 5, z * 7) * k; Q.setXYZ(i, x + x / r * d, y, z + z / r * d) } g.computeVertexNormals(); return g }, tilt = PI / 2 + .13;
+    c.kind(METAL); const T0 = (r1, r2, h, y, z, col, k) => c(rust(new T.CylinderGeometry(r1, r2, h, 26, Math.max(1, h * 14 | 0)), k), col, [0, y, z], [tilt, 0, 0]);
+    T0(.165, .25, 2.1, .40, .25, R1[0], .03); T0(.222, .232, .12, .265, 1.27, R1[1], .02); T0(.205, .21, .05, .30, 1.0, R1[3], .015); T0(.235, .24, .06, .40, .2, R1[3], .015); T0(.275, .28, .1, .515, -.62, R1[1], .02); T0(.12, .12, .02, .257, 1.335, '#0d0806', 0); c(rust(Sph(.105, 14, 10)), R1[1], [0, .555, -.9]); c(Cyl(.06, .06, .72, 14), R1[2], [0, .42, .1], [0, 0, PI / 2]);
+    for (let i = 0; i < 16; i++) { const a = sr(-1.3, 1.3), z = sr(-.5, 1.1), r = .235 - (z + .8) * .036; c(Sph(1, 7, 5), pick(['#a5602c', '#3f1f0f', '#b06a34']), [Math.sin(a) * r, .43 - z * .13 + Math.cos(a) * r, z], [0, 0, 0], [sr(.03, .07), .012, sr(.04, .11)]) }
+    c.kind(WOOD); const wheel = (x, y, z, rx, ry, rz, a0, a1, sp) => { const M = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(1, 1, 1)), g = new T.TorusGeometry(.5, .055, 9, 34, a1 - a0); g.rotateZ(a0); c(g.applyMatrix4(M), '#3f3427'); for (const q of sp) { const b = new T.BoxGeometry(.05, .44, .05); b.translate(0, .24, 0); b.rotateZ(q); c(b.applyMatrix4(M), pick(['#4a3d2d', '#3a3024'])) } const h = new T.CylinderGeometry(.09, .1, .16, 14); h.rotateX(PI / 2); c(h.applyMatrix4(M), '#3a2f22') };
+    wheel(.44, .36, .12, 0, PI / 2, .1, 0, TAU, [0, .9, 1.8, 2.7, 3.6, 4.5, 5.4]); wheel(-.86, .07, .42, PI / 2 - .1, 0, .4, .5, 5.1, [.2, 1.1, 2.9, 3.8]); c(Box(.28, .17, 1.75), '#43372a', [.03, .2, -.8], [-.06, .04, .05]); c(Box(.09, .1, .7), '#3a3024', [-.32, .06, -1.1], [0, .7, .1]);
+    c.kind(METAL); for (const [x, z, y] of [[1.02, -.42, .1], [1.29, -.36, .09], [1.17, -.16, .1], [1.17, -.31, .31], [1.62, .12, .05], [.92, .34, .03], [1.46, -.72, .06]]) c(rust(new T.SphereGeometry(.135, 18, 13), .016), pick(R1), [x, y, z], [sr(3), sr(3), 0]);
+    c.kind(STONE); for (let i = 0; i < 9; i++) { const a = sr(TAU); c(Sph(1, 9, 6), '#3a3224', [Math.cos(a) * .5, -.02, 1.0 + Math.sin(a) * .4], [0, a, 0], [sr(.14, .3), sr(.05, .11), sr(.12, .25)]) }
+    c.kind(CLOTH); for (let i = 0; i < 46; i++) { const a = sr(TAU), r = sr(.25, .75), h = sr(.16, .44), g = new T.ConeGeometry(.012, h, 4); g.translate(0, h / 2, 0); c(g, pick(['#5a6034', '#6d6a3c', '#4a5230']), [Math.cos(a) * r, 0, .1 + Math.sin(a) * r * 1.6], [sr(-.35, .35), 0, sr(-.35, .35)]) }
+    add(c.geo(), PROP, 5.2, -3.6, PI - .35)
+  }); COL.push({ x: 5.2, z: -3.6, r: 1.1 });
   // σκηνή και βαρέλια
-  const s = build().kind(CLOTH); const tent = (a, b) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([...a, ...b], 3)); return g };
-  s(tent([-1.6, 0, -1.7, 0, 2.1, -1.7, 0, 2.1, 1.7], [-1.6, 0, -1.7, 0, 2.1, 1.7, -1.6, 0, 1.7]), '#847960'); s(tent([1.6, 0, -1.7, 0, 2.1, 1.7, 0, 2.1, -1.7], [1.6, 0, -1.7, 1.6, 0, 1.7, 0, 2.1, 1.7]), '#7b7058'); s(Cyl(.05, .05, 2.3, 5), '#5b442c', [0, 1.1, 1.7]); s(Cyl(.05, .05, 2.3, 5), '#5b442c', [0, 1.1, -1.7]); s(Box(1.4, .1, 2.4), '#7a2a28', [0, .06, 0]);
+  const s = aside(56, () => tent7('#857a60', { w: 1.65, h: 2.1, l: 1.8, k: 2 })); 
   add(s.geo(), PROP, -7, 4, 2.1); COL.push({ x: -7, z: 4, r: 1.7 });
-  // λάβαρο
-  const p = build(); p(Cyl(.05, .06, 4.6, 6), '#5b442c', [0, 2.3, 0]); p.kind(CLOTH); { const wv = (x, y, z) => .1 * Math.sin(x * 5.2 + y * 1.4) * (x / 1.7) + z, sh = (W0, H0, X, Y, z) => { const g = new T.PlaneGeometry(W0, H0, 20, 12); g.translate(X, Y, 0); const Q = g.attributes.position; for (let i = 0; i < Q.count; i++) { const x = Q.getX(i), y = Q.getY(i); Q.setZ(i, wv(x, y, z)); Q.setY(i, y + 3.8 - x * .1) } g.computeVertexNormals(); return g }; p(sh(1.7, 1.15, .88, 0, 0), '#a39c88'); for (const q of [-.012, .012]) { p(sh(1.7, .24, .88, 0, q), '#1d3c5c'); p(sh(.24, 1.15, .88, 0, q), '#1d3c5c') } } add(p.geo(), PROP, 3.4, -7.6, .35);
   putRock(7, 4, .7); putTree(8.4, 1.5); putTree(-9, -2.4); putRock(-8.4, -4, .6);
 }
 const BAR = (() => { const f = build().kind(WOOD); f(new T.LatheGeometry([[0, .7], [.23, .7], [.235, .76], [.262, .76], [.3, .6], [.325, .38], [.3, .16], [.262, 0], [0, 0]].map(q => new T.Vector2(...q)), 22), '#54391f'); f.kind(METAL); for (const [y, q] of [[.1, .289], [.24, .315], [.52, .317], [.66, .291]]) f(Cyl(q, q, .045, 22, true), '#3a3734', [0, y, 0]); return f.geo() })();
@@ -254,7 +414,7 @@ for (const [x, z] of [[-4.6, 5.6], [-4, 6.3], [6.5, -1.6]]) { add(BAR, PROP, x, 
   for (let i = 0; i < 7; i++) for (const q of [-1, 1]) f(Box(3.7, .1, .42), pick(['#8a7a4a', '#766a42', '#9a8954']), [0, 2.75 + i * .16, q * (1.65 - i * .25)], [q * -.55, 0, sr(-.03, .03)]);
   const h = f.geo(); add(h, PROP, -18.5, -46, .9, -.3); add(h, PROP, 23.5, -34, -.7, -.3); add(h, PROP, 17, 3, 2.6, -.3); add(h, PROP, -28, -78, 1.1, -.3); add(h, PROP, 14, -108, -.9, -.3);
   const b = build(); for (let i = 0; i < 9; i++) { const t = i / 8 * 2 - 1, w = .62 * (1 - t * t * .85); for (const q of [-1, 1]) b(Box(.07, .42, .53), '#4b3b2a', [q * w, .12 + t * t * .22, t * 2.1], [0, q * t * .5, q * -.3]) } b(Box(.95, .05, 3.6), '#38291c', [0, 0, 0]); b(Box(1.1, .06, .28), '#6b5a42', [0, .27, .5]); b(Cyl(.03, .03, 3.4, 5), '#7a684d', [.3, .4, 0], [1.45, .1, 0]);
-  const B = b.geo(); add(B, PROP, -14.2, -28, .7, -.45); add(B, PROP, 13.5, 8, 2.2, -.45); add(B, PROP, 12, -52, 1.2, -.45); add(B, PROP, 13, -88, -.4, -.45); add(B, PROP, 14, -128, .4, -.45);
+  const B = b.geo(); add(B, PROP, -14.2, -28, .7, -.45); add(B, PROP, 13.5, 8, 2.2, -.45); add(B, PROP, 12, -52, 1.2, -.45); add(B, PROP, 13, -88, -.4, -.45);
   scatter(1, 4, 1, 1.5, putTree); scatter(1, 9, .8, .6, (x, z) => putRock(x, z));
 }
 // 2: χαλάσματα — γκρεμισμένα σπίτια
@@ -273,27 +433,44 @@ scatter(2, 3, 1, 1.2, putTree); scatter(2, 9, .7, .5, (x, z) => putRock(x, z));
 for (const [x, z] of [[26, -73], [38.5, -62], [31, -57]]) { add(BAR, PROP, x, z); COL.push({ x, z, r: .35 }) }
 // 3: κοιμητήρι — σταυροί, κυπαρίσσια, ξωκλήσι
 {
-  const c1 = build().kind(STONE)(Box(.17, 1.35, .15), '#878272', [0, .65, 0], [0, 0, .05])(Box(.75, .17, .15), '#878272', [0, .95, 0], [0, 0, .05])(Box(.8, .2, 1.9), '#6f6b5d', [0, .08, 1])(Box(.62, .12, 1.7), '#2e291e', [0, .2, 1]).geo();
-  const c2 = build().kind(STONE)(Box(.75, 1.05, .16), '#777262', [0, .5, 0], [-.12, 0, 0])(Cyl(.375, .375, .16, 12), '#777262', [0, 1.02, -.06], [PI / 2 - .12, 0, 0])(Box(.9, .16, 2), '#55503f', [0, .06, 1.1]).geo();
-  scatter(3, 17, .75, .55, (x, z) => { add(pick([c1, c2]), PROP, x, z, sr(-.25, .25)).rotation.z = sr(-.1, .1); COL.push({ x, z, r: .45 }) });
-  const cy = build(); cy(Cyl(.12, .18, .9, 9), '#3a2d20', [0, .4, 0]); cy.kind(FUR); for (let i = 0; i < 1500; i++) { const t = Math.pow(sr(), .8), a = sr(TAU), R = .82 * Math.pow(Math.sin(Math.min(1, t * 1.06 + .1) * PI * .93), .55) * (1 - t * .55) * sr(.72, 1.06), g = new T.PlaneGeometry(.12, .52); g.translate(0, .2, 0); cy(g, pick(['#1c2c20', '#24382a', '#17251b', '#2f4430']), [Math.cos(a) * R, .55 + t * 5.6, Math.sin(a) * R], [sr(-.2, .2) + Math.sin(a) * .28, -a + PI / 2, sr(-.2, .2) - Math.cos(a) * .28], sr(.7, 1.2), .3) } const CY = cy.geo(); for (const [x, z] of [[-21, -86], [-20, -99], [8.8, -83.5], [9.4, -98], [-14, -106], [2, -106.5]]) { add(CY, PROP, x, z, sr(6)).scale.setScalar(sr(.85, 1.1)); COL.push({ x, z, r: .6 }) }
+  // τέσσερις σταυροί: πέτρινος απλός, πέτρινος με τριφυλλωτές άκρες, ξύλινος με στεγάκι, σιδερένιος
+  const M0 = ['#b9b29c', '#a8a18c', '#c4bda8'], cross = [f => { f.kind(STONE); f(Box(.62, .2, .42), '#8f8976', [0, .1, 0]); f(Box(.44, .16, .32), '#9a937f', [0, .28, 0]); f(Box(.19, 1.25, .14), M0[0], [0, .95, 0]); f(Box(.72, .19, .14), M0[0], [0, 1.14, 0]) },
+    f => { f.kind(STONE); f(Box(.66, .3, .44), '#8f8976', [0, .15, 0]); f(Box(.17, 1.05, .13), M0[2], [0, .8, 0]); f(Box(.58, .17, .13), M0[2], [0, 1.05, 0]); for (const [x, y] of [[-.33, 1.05], [.33, 1.05], [0, 1.38]]) for (const [a, b] of [[0, 0], [x ? 0 : .085, x ? .085 : 0], [x ? 0 : -.085, x ? -.085 : 0], [x ? Math.sign(x) * .08 : 0, x ? 0 : .08]]) f(Cyl(.075, .075, .13, 12), M0[2], [x + a, y + b, 0], [PI / 2, 0, 0]) },
+    f => { f.kind(STONE); f(Box(.5, .16, .36), '#8f8976', [0, .08, 0]); f.kind(WOOD); f(Box(.12, 1.35, .09), '#5a4128', [0, .8, 0]); f(Box(.66, .12, .09), '#5a4128', [0, 1.08, 0]); for (const q of [-1, 1]) f(Box(.48, .035, .2), '#46301c', [q * .19, 1.5, 0], [0, 0, q * -.62]) },
+    f => { f.kind(STONE); f(Box(.6, .24, .42), '#8f8976', [0, .12, 0]); f.kind(METAL); f(Box(.055, 1.2, .045), '#33342f', [0, .84, 0]); f(Box(.62, .055, .045), '#33342f', [0, 1.1, 0]); f(new T.TorusGeometry(.15, .018, 8, 24), '#33342f', [0, 1.1, 0]); for (const [x, y] of [[-.32, 1.1], [.32, 1.1], [0, 1.46]]) f(Sph(.05, 10, 8), '#6b5a34', [x, y, 0]) }];
+  // τάφος: πέτρινο πλαίσιο, μέσα πλάκα ή φροντισμένο χώμα με λουλούδια, καντηλάκι στα πόδια του σταυρού
+  const tomb = (j, slab) => { const f = build(); cross[j](f); f.kind(STONE); for (const q of [-1, 1]) f(Box(.13, .24, 1.75), M0[(j + 1) % 3], [q * .5, .1, 1.08]); f(Box(1.13, .24, .13), M0[(j + 1) % 3], [0, .1, 1.95]); if (slab) { f(Box(.88, .1, 1.66), M0[j % 3], [0, .19, 1.08]); f(Box(.05, .012, .5), '#7d7765', [0, .245, .95]); f(Box(.28, .012, .05), '#7d7765', [0, .245, .85]) } else { f.kind(FUR); f(Box(.88, .1, 1.66), '#33291b', [0, .1, 1.08]); for (let i = 0; i < 34; i++) { const x = sr(-.36, .36), z = sr(.42, 1.8), h = sr(.08, .2); f(Cone(.035, h, 4), pick(['#4c5a2c', '#5b6a35']), [x, .14 + h / 2, z], [sr(-.3, .3), 0, sr(-.3, .3)]); if (i % 2) f(Sph(.032, 7, 5), pick(['#d8d2c4', '#b9566a', '#d8d2c4', '#a88ac0']), [x + sr(-.03, .03), .15 + h, z]) } }
+    f.kind(METAL); f(Box(.15, .19, .15), '#5b4a2a', [.3, .3 - (slab ? .0 : .04), .42]); f(Cone(.12, .09, 4), '#5b4a2a', [.3, .44 - (slab ? .0 : .04), .42], [0, PI / 4, 0]); return f.geo() }, TOMB = [0, 1, 2, 3].flatMap(j => [tomb(j, true), tomb(j, false)]);
+  YARD.graves.forEach(([x, z], i) => { const t = [0, 5, 2, 7, 1, 4, 3, 6][(i * 5 + (i / 6 | 0)) % 8]; add(TOMB[t], PROP, x, z, sr(-.02, .02)); COL.push({ x, z: z + .1, r: .42 }); if (i % 3 === 0) flame(x + .3, .24, z + .42, .16) });
+  { // μονοπάτι από πλάκες, και μικρή στρογγυλή αυλή γύρω από το προσκυνητάρι
+    const f = build().kind(STONE), st = (x, z, a, s) => f(pick(ASH), pick(['#8d8672', '#7c7563', '#9a937e', '#857e6b']), [x, .0, z], [0, a, 0], [.36 * s, .055, .27 * s], .1), P0 = YARD.path; const laid = []; for (let t = 0; t < 2600; t++) { const i = 1 + (sr(0, P0.length - 1) | 0), [ax, az] = P0[i - 1], [bx, bz] = P0[i], k = sr(0, 1), L = hyp(bx - ax, bz - az), u = sr(-1.02, 1.02), x = lerp(ax, bx, k) + (bz - az) / L * u, z = lerp(az, bz, k) - (bx - ax) / L * u, r = sr(.24, .4); if (hyp(x - ISL[3].x, z - ISL[3].z) > ISL[3].r - 1.5 || laid.some(q => hyp(q[0] - x, q[1] - z) < (q[2] + r) * .93)) continue; laid.push([x, z, r]); f(pick(ASH), pick(['#8d8672', '#7c7563', '#9a937e', '#857e6b']), [x, 0, z], [0, sr(0, PI), 0], [r, .055, r * sr(.78, .98)], .1) }
+    for (const [r, n] of [[.95, 9], [1.45, 13], [1.95, 18]]) for (let i = 0; i < n; i++) { const a = i / n * TAU + r; st(-6 + Math.cos(a) * r, -91 + Math.sin(a) * r, -a, 1) } for (let z = -89; z < -88.6; z += .5) st(-6, z, 0, 1); add(f.geo(), PROP).castShadow = false
+  }
+  { // μάντρα γύρω γύρω, ανοιχτή στο γεφύρι, με δυο κολόνες για πύλη
+    const I = ISL[3], g = [0, 1, 2].map(j => build().kind(STONE)(ASH[j], ['#8b8472', '#7d7664', '#979079'][j], [0, 0, 0], [0, 0, 0], 1, .05).geo()), L = [[], [], []], o = new T.Object3D(), n = 208; for (let i = 0; i < n; i++) { const a = i / n * TAU, x = I.x + Math.cos(a) * (I.r + .28), z = I.z + Math.sin(a) * (I.r + .28); if (nearBridge(x, z, 2.5)) continue; for (let y = 0; y < 3; y++) { o.position.set(x + sr(-.03, .03), .1 + y * .24, z + sr(-.03, .03)); o.rotation.set(0, -a + PI / 2 + sr(-.06, .06), 0); o.scale.set(y === 2 ? .3 : .33, .145, y === 2 ? .25 : .21); o.updateMatrix(); L[(i + y) % 3].push(o.matrix.clone()) } }
+    L.forEach((l, j) => { const m = new T.InstancedMesh(g[j], PROP, l.length); l.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); greens.push({ im: m, k: 3, far: 34 }) });
+    const b = BR[2], ang = Math.atan2(b.ax - b.bx, b.az - b.bz), gx = b.bx + Math.sin(ang) * (I.r + .1), gz = b.bz + Math.cos(ang) * (I.r + .1); for (const q of [-1, 1]) { const f = build().kind(STONE); f(Box(.62, 1.7, .62), '#8d8672', [0, .85, 0]); f(Box(.8, .14, .8), '#a39c87', [0, 1.75, 0]); f(Box(.1, .6, .09), M0[2], [0, 2.1, 0]); f(Box(.36, .1, .09), M0[2], [0, 2.18, 0]); const x = gx + Math.cos(ang) * q * 2.25, z = gz - Math.sin(ang) * q * 2.25; add(f.geo(), PROP, x, z, ang); COL.push({ x, z, r: .42 }) }
+  }
+  { // πέτρινος πάγκος ανάμεσα στην εκκλησία και στο προσκυνητάρι
+    const f = build().kind(STONE); f(Box(1.7, .12, .5), '#a39c87', [0, .47, 0]); for (const q of [-1, 1]) f(Box(.22, .42, .42), '#8d8672', [q * .62, .21, 0]); add(f.geo(), PROP, -9.4, -92.9, 0); COL.push({ x: -9.4, z: -92.9, r: .75 })
+  }
+  const cy = build().only(2); cy(Cyl(.12, .18, .9, 9), '#3a2d20', [0, .4, 0]); cy.kind(FUR); for (let i = 0; i < 1500; i++) { const t = Math.pow(sr(), .8), a = sr(TAU), R = .82 * Math.pow(Math.sin(Math.min(1, t * 1.06 + .1) * PI * .93), .55) * (1 - t * .55) * sr(.72, 1.06), g = new T.PlaneGeometry(.12, .52); g.translate(0, .2, 0); cy(g, pick(['#1c2c20', '#24382a', '#17251b', '#2f4430']), [Math.cos(a) * R, .55 + t * 5.6, Math.sin(a) * R], [sr(-.2, .2) + Math.sin(a) * .28, -a + PI / 2, sr(-.2, .2) - Math.cos(a) * .28], sr(.7, 1.2), .3) } cy.only(1); aside(0, () => cypr7(cy, COARSE ? 900 : 1500, .82, 5.6)); const CY = cy.geo(); for (const [x, z] of [[-19.6, -88.4], [-8.6, -96], [-20.2, -97.4], [6.6, -86.9], [3.4, -81.4], [-16.6, -102.6], [3.4, -105], [10.4, -100]]) { add(CY, PROP, x, z, sr(6)).scale.setScalar(sr(.85, 1.1)); COL.push({ x, z, r: .6 }) }
   const f = build(); f.kind(PLASTER); f(Box(4.2, 2.6, 5), '#b9b19c', [0, 1.3, 0]); { const s = new T.Shape([new T.Vector2(-2.1, 0), new T.Vector2(2.1, 0), new T.Vector2(0, 1.02)]), g = new T.ExtrudeGeometry(s, { depth: 5, bevelEnabled: false }); g.translate(0, 2.6, -2.5); f(g, '#b9b19c') }
   for (const q of [-1, 1]) for (let i = 0; i < 7; i++) for (let k = 0; k < 22; k++) { if (sr() < .05) continue; const u = i / 7 + .05; f(TILEP, pick(['#74382a', '#84452f', '#5f2d20', '#8d553c']), [q * (2.32 - u * 2.3), 2.56 + u * 1.12, -2.56 + k * .243 + .02], [0, q * PI / 2 + sr(-.05, .05), 0], [1.15, 1.1, 1], .1) }
-  f(Cyl(.86, .9, 1.25, 20), '#b9b19c', [0, 3.75, -.4]); f(Sph(.98, 22, 12), '#7b4030', [0, 4.3, -.4], [0, 0, 0], [1, .78, 1]); f(Cyl(1.0, .96, .1, 20), '#a39b86', [0, 4.33, -.4]); for (let i = 0; i < 8; i++) f(Box(.16, .62, .1), '#14181a', [Math.sin(i / 8 * TAU) * .87, 3.85, -.4 + Math.cos(i / 8 * TAU) * .87], [0, i / 8 * TAU, 0]); f.kind(undefined); f(Box(.08, .9, .08), '#c5a65c', [0, 5.3, -.4]); f(Box(.5, .08, .08), '#c5a65c', [0, 5.4, -.4]); f(Box(1.35, 2, .12), '#8d8570', [0, 1, 2.5]); f(Cyl(.68, .68, .12, 22), '#8d8570', [0, 1.72, 2.5], [PI / 2, 0, 0]); f(Box(1, 1.7, .08), '#2a1a12', [0, .85, 2.54]); f(Cyl(.5, .5, .08, 22), '#2a1a12', [0, 1.7, 2.54], [PI / 2, 0, 0]); f(Box(.26, .8, .06), '#161c1b', [-1.45, 1.6, 2.52]); f(Box(.26, .8, .06), '#161c1b', [1.45, 1.6, 2.52]);
+  f(Cyl(.86, .9, 1.25, 20), '#b9b19c', [0, 3.75, -.4]); f(Sph(.98, 22, 12), '#7b4030', [0, 4.3, -.4], [0, 0, 0], [1, .78, 1]); f(Cyl(1.0, .96, .1, 20), '#a39b86', [0, 4.33, -.4]); for (let i = 0; i < 8; i++) f(Box(.16, .62, .1), '#14181a', [Math.sin(i / 8 * TAU) * .87, 3.85, -.4 + Math.cos(i / 8 * TAU) * .87], [0, i / 8 * TAU, 0]); f.kind(undefined); f(Box(.08, .9, .08), '#c5a65c', [0, 5.3, -.4]); f(Box(.5, .08, .08), '#c5a65c', [0, 5.4, -.4]); f(Box(1.35, 2, .12), '#8d8570', [0, 1, 2.5]); f(Cyl(.68, .68, .12, 22), '#8d8570', [0, 1.72, 2.5], [PI / 2, 0, 0]); f(Box(1, 1.7, .06), '#050506', [0, .85, 2.54]); f(Cyl(.5, .5, .06, 22), '#050506', [0, 1.7, 2.54], [PI / 2, 0, 0]); f(Box(.26, .8, .06), '#161c1b', [-1.45, 1.6, 2.52]); f(Box(.26, .8, .06), '#161c1b', [1.45, 1.6, 2.52]);
   add(f.geo(), PROP, -16.2, -93, .0); BOX.push({ x: -16.2, z: -93, w: 2.3, d: 2.7 });
 }
-// 4: αλώνι
-for (let i = 0; i < 26; i++) { const I = ISL[4], a = i / 26 * TAU, x = I.x + Math.cos(a) * (I.r + .1), z = I.z + Math.sin(a) * (I.r + .1); if (nearBridge(x, z, 2.4)) continue; const h = sr(.7, 1.8); add(build().kind(STONE)(pick(ASH), '#807f74', [0, h / 2 - .15, 0], [sr(-.1, .1), 0, sr(-.12, .12)], [.86, h * .62, .26]).geo(), PROP, x, z, PI / 2 - a) }
-const gate = (() => { const b = BR[3], g = new T.Group(), m = new T.MeshBasicMaterial({ color: '#7fb9bd', transparent: true, opacity: .3, depthWrite: false, map: null, side: T.DoubleSide }); const d = ISL[3].r + 1.4; for (let i = 0; i < 5; i++) { const p = new T.Mesh(new T.PlaneGeometry(5, 4.6), m); p.position.set(0, 2, i * .35); g.add(p) } g.position.set(b.ax + Math.sin(b.ang) * d, 0, b.az + Math.cos(b.ang) * d); scene.add(g); return g })();
 
 // ομίχλη και άστρα σπίθες
 const puff = tex(128, (g, w) => { const r = g.createRadialGradient(64, 64, 4, 64, 64, 62); r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(.5, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w) });
-gate.children.forEach(p => { p.material.map = puff });
 const mists = []; { const m = new T.MeshBasicMaterial({ map: puff, transparent: true, opacity: .22, depthWrite: false, color: '#8fc0bd' }); for (let i = 0; i < 46; i++) { const p = new T.Mesh(new T.PlaneGeometry(1, 1), m); p.rotation.x = -PI / 2; const s = sr(14, 30); p.scale.set(s, s * .55, 1); p.position.set(sr(-40, 60), sr(.25, .9), sr(-165, 20)); p.userData.v = sr(.2, .7); scene.add(p); mists.push(p) } }
 
 /* ---------- χαρακτήρες ---------- */
-// λεπίδα: καμπύλη στο επίπεδο z-y με πάχος
-function steel(at, wd, th) { const L = [], R = [], n = 16; for (let i = 0; i <= n; i++) { const t = i / n, a = at(t), b = at(t + .01), dx = b[0] - a[0], dy = b[1] - a[1], l = hyp(dx, dy), w = wd(t); L.push(new T.Vector2(a[0] - dy / l * w, a[1] + dx / l * w)); R.unshift(new T.Vector2(a[0] + dy / l * w, a[1] - dx / l * w)) } const g = new T.ExtrudeGeometry(new T.Shape([...L, ...R]), { depth: th, bevelEnabled: false }); g.translate(0, 0, -th / 2); g.rotateY(-PI / 2); return g }
+// λεπίδα: καμπύλη στο επίπεδο z-y, με ράχη στη μέση και τροχισμένες κόψεις
+function steel(at, wd, th) {
+  const n = 26, pos = [], nor = [], Q = [], P = []; for (let i = 0; i <= n; i++) { const t = i / n, a = at(t), b = at(t + .01), dx = b[0] - a[0], dy = b[1] - a[1], l = hyp(dx, dy), w = wd(t), k = th * .8 * Math.min(1, w / wd(.2)); P.push([[-dy / l, dx / l], a, w, k]) }
+  for (const s of [-1, 1]) for (const e of [-1, 1]) { const o = pos.length / 3; P.forEach(([d, a, w, k], i) => { const q = hyp(w, k) || 1; for (const m of [0, 1]) { pos.push(a[0] + d[0] * e * w * m, a[1] + d[1] * e * w * m, m ? 0 : s * k); nor.push(d[0] * e * k / q, d[1] * e * k / q, s * w / q) } if (i < n) Q.push([o + i * 2, o + i * 2 + 1, o + i * 2 + 3, o + i * 2 + 2]) }) }
+  const g = facet(pos, nor, Q); g.rotateY(-PI / 2); return g }
 const G = {}; // κοινές γεωμετρίες
 {
   let f; const gold = '#a87d38';
@@ -304,13 +481,35 @@ const G = {}; // κοινές γεωμετρίες
 const sph = Sph(1, 12, 9);
 // μοντέλα από το models.js και ο σκελετός τους
 const BK = ['hip', 'body', 'head', 'aL', 'aR', 'eL', 'eR', 'lL', 'lR', 'kL', 'kR', 'x1', 'x2', 'x3', 'x4'], ANG = .95;
+function inflate7(b) { // αποσυμπίεση deflate. Γράφτηκε εδώ για να μη χρειάζεται άλλη βιβλιοθήκη ούτε αναμονή
+  let p = 0, bit = 0, nb = 0, o = 0, out = new Uint8Array(b.length * 6); const need7 = n => { if (o + n > out.length) { const t = new Uint8Array(Math.max(out.length * 2, o + n)); t.set(out); out = t } };
+  const bits = n => { while (nb < n) { bit |= b[p++] << nb; nb += 8 } const v = bit & (1 << n) - 1; bit >>>= n; nb -= n; return v };
+  const tree = L => { const cnt = new Uint16Array(16), off = new Uint16Array(16), sy = new Uint16Array(L.length); L.forEach(l => cnt[l]++); cnt[0] = 0; for (let i = 1; i < 16; i++) off[i] = off[i - 1] + cnt[i - 1]; L.forEach((l, i) => l && (sy[off[l]++] = i)); const fast = new Uint16Array(512); let code = 0, k = 0; for (let l = 1; l < 10; l++) { for (let i = 0; i < cnt[l]; i++, code++, k++) { let r = 0; for (let j = 0; j < l; j++) r |= (code >> j & 1) << l - 1 - j; for (let j = r; j < 512; j += 1 << l) fast[j] = sy[k] << 4 | l } code <<= 1 } return { cnt, sy, fast } };
+  const dec = t => { while (nb < 15 && p < b.length) { bit |= b[p++] << nb; nb += 8 } const f = t.fast[bit & 511]; if (f) { bit >>>= f & 15; nb -= f & 15; return f >> 4 } let c = 0, first = 0, i = 0; for (let l = 1; l < 16; l++) { c |= bit & 1; bit >>>= 1; nb--; const n = t.cnt[l]; if (c - n < first) return t.sy[i + c - first]; i += n; first = first + n << 1; c <<= 1 } throw 'deflate' };
+  const LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258], LX = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0], DB = [1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577], OR = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+  for (let end = 0; !end;) { end = bits(1); const ty = bits(2); if (!ty) { p -= nb >> 3; bit = nb = 0; const n = b[p] | b[p + 1] << 8; p += 4; need7(n); out.set(b.subarray(p, p + n), o); p += n; o += n; continue }
+    let tl, td; if (ty === 1) { tl = tree(Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8)); td = tree(Array(30).fill(5)) } else { const nl = bits(5) + 257, nd = bits(5) + 1, nc = bits(4) + 4, cl = Array(19).fill(0); for (let i = 0; i < nc; i++) cl[OR[i]] = bits(3); const tc = tree(cl), L = []; while (L.length < nl + nd) { const s = dec(tc); if (s < 16) L.push(s); else { const v = s === 16 ? L[L.length - 1] : 0; let n = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); while (n--) L.push(v) } } tl = tree(L.slice(0, nl)); td = tree(L.slice(nl)) }
+    for (let s; (s = dec(tl)) !== 256;) { need7(259); if (s < 256) { out[o++] = s; continue } s -= 257; const n = LB[s] + bits(LX[s]), d = dec(td), q = DB[d] + bits(d < 4 ? 0 : (d >> 1) - 1); for (let i = 0; i < n; i++, o++) out[o] = out[o - q] } }
+  return out.subarray(0, o)
+}
+const LIN = Float32Array.from({ length: 256 }, (_, i) => i / 255 <= .04045 ? i / 255 / 12.92 : Math.pow((i / 255 + .055) / 1.055, 2.4));
 for (const k in MODELS) {
-  const b = Uint8Array.from(atob(MODELS[k]), c => c.charCodeAt(0)).buffer, h = new Int32Array(b, 0, 2), n = h[0], ni = h[1], B = new Float32Array(b, 8, 6), Q = new Uint16Array(b, 32, n * 3), O = new Uint8Array(b, 32 + n * 6, n * 12), X = new Uint16Array(b.slice(32 + n * 18));
-  const p = new Float32Array(n * 3), nr = new Float32Array(n * 3), c = new Float32Array(n * 3), m = new Float32Array(n), a = new Float32Array(n), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), col = new T.Color();
-  for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { p[i * 3 + j] = B[j] + Q[i * 3 + j] / 65535 * (B[j + 3] - B[j]); nr[i * 3 + j] = (O[i * 12 + j] << 24 >> 24) / 127 } const o = i * 12; a[i] = O[o + 3] / 255; col.setRGB(O[o + 4] / 255, O[o + 5] / 255, O[o + 6] / 255).convertSRGBToLinear(); c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; m[i] = O[o + 7]; si[i * 4] = O[o + 8]; si[i * 4 + 1] = O[o + 9]; sw[i * 4] = O[o + 10] / 255; sw[i * 4 + 1] = 1 - O[o + 10] / 255 }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nr, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.setAttribute('aM', new T.BufferAttribute(m, 1)); g.setAttribute('aO', new T.BufferAttribute(a, 1)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex(new T.BufferAttribute(X, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 3); G['m_' + k] = g;
+  const b = inflate7(Uint8Array.from(atob(MODELS[k]), c => c.charCodeAt(0))), dv = new DataView(b.buffer, b.byteOffset), n = dv.getInt32(0, true), ni = dv.getInt32(4, true), nj = dv.getInt32(32, true), B = Array.from({ length: 6 }, (_, i) => dv.getFloat32(8 + i * 4, true)); let at = 36;
+  const u16 = L => { const v = new Uint16Array(L); let q = 0; for (let i = 0; i < L; i++) { const z = b[at + i] | b[at + L + i] << 8; q += z >> 1 ^ -(z & 1); v[i] = q } at += L * 2; return v }, u8 = () => { const v = new Uint8Array(n); let q = 0; for (let i = 0; i < n; i++) v[i] = q = q + b[at + i] & 255; at += n; return v };
+  const Q = [u16(n), u16(n), u16(n)], O = Array.from({ length: 12 }, u8), X = u16(ni), Y = u16(nj), p = new Float32Array(n * 3), nr = new Int8Array(n * 4), c = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), m = new Float32Array(n);
+  for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { p[i * 3 + j] = B[j] + Q[j][i] / 16383 * (B[j + 3] - B[j]); nr[i * 4 + j] = O[j][i]; c[i * 3 + j] = LIN[O[4 + j][i]] } m[i] = O[7][i]; si[i * 4] = O[8][i]; si[i * 4 + 1] = O[9][i]; sw[i * 4] = O[10][i]; sw[i * 4 + 1] = 255 - O[10][i] }
+  const g = new T.BufferGeometry(), A = (k, a, s, z) => g.setAttribute(k, new T.BufferAttribute(a, s, z)); A('position', p, 3); g.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(nr, 4), 3, 0, true)); A('color', c, 3); A('aM', m, 1); A('aO', O[3], 1, true); A('skinIndex', si, 4); A('skinWeight', sw, 4, true); g.setIndex(new T.BufferAttribute(X, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 3); G['m_' + k] = g;
+  const l = new T.BufferGeometry(); for (const a of ['position', 'skinIndex', 'skinWeight']) l.setAttribute(a, g.attributes[a]); l.setIndex(new T.BufferAttribute(Y, 1)); l.boundingSphere = g.boundingSphere; G['l_' + k] = l; // για τη σκιά
 }
 delete window.MODELS;
+// Επιπλέον κόκαλα: θώρακας και αστράγαλοι σε ήρωα και ανθρώπινους εχθρούς, και στον ήρωα δύο κομμάτια στην κάπα. Τα βάρη μοιράζονται εδώ, με ομαλό πέρασμα γύρω από κάθε νέα άρθρωση
+BK.push('ch', 'fL', 'fR', 'c2', 'c3'); const XB = { ch: 1.14, f: .095, c2: 1.02, c3: .60 }, HUM = 'kβφδσdgvυξθχεη';
+// κομμένος νεκρός: ο βρικόλακας από τη μέση και πάνω, με ακανόνιστο σκίσιμο
+{ const S0 = G.m_v, P0 = S0.attributes.position, cut = (I, o) => { const L = [], ok = i => { const x = P0.getX(i), z = P0.getZ(i), y = P0.getY(i); return Math.abs(x) > .20 && y > .80 || y > .955 + .035 * Math.sin(x * 38 + z * 21) + .02 * Math.sin(z * 55) }; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (ok(a) && ok(b) && ok(c)) L.push(a, b, c) } const g = new T.BufferGeometry(); for (const k in o.attributes) g.setAttribute(k, o.attributes[k]); g.setIndex(L); g.boundingSphere = o.boundingSphere; return g }; G['m_ξ'] = cut(S0.index, S0); G['l_ξ'] = cut(G.l_v.index, G.l_v); G['m_χ'] = G['m_ξ']; G['l_χ'] = G['l_ξ'] } // ο Σαβανωτής: μισό κορμί, τα υπόλοιπα είναι σάβανο
+{ const id = n => BK.indexOf(n), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, B = { b: id('body'), kL: id('kL'), kR: id('kR'), x: id('x1') }, done = new Set;
+  for (const key of [...HUM].flatMap(k => ['m_' + k, 'm_' + k.toUpperCase()])) { const g = G[key], me = key === 'm_k'; if (!g || done.has(g.attributes.skinIndex)) continue; done.add(g.attributes.skinIndex); const P0 = g.attributes.position, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array;
+  for (let i = 0; i < P0.count; i++) { const y = P0.getY(i), m = {}; let hit = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k], b = I[i * 4 + k]; if (!w) continue; const put = (n, v) => { if (v > .5) m[n] = (m[n] || 0) + v }; if (b === B.b) { const t = sm(1.00, 1.27, y); hit = 1; put(B.b, w * (1 - t)); put(id('ch'), w * t) } else if (b === B.kL || b === B.kR) { const t = 1 - sm(.065, .150, y); hit = 1; put(b, w * (1 - t)); put(id(b === B.kL ? 'fL' : 'fR'), w * t) } else if (me && b === B.x) { const t = 1 - sm(.86, 1.18, y), u = 1 - sm(.44, .76, y); hit = 1; put(b, w * (1 - t)); put(id('c2'), w * t * (1 - u)); put(id('c3'), w * t * u) } else put(b, w) }
+    if (!hit) continue; const L = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 4), S = L.reduce((s, q) => s + q[1], 0); let left = 255; for (let k = 0; k < 4; k++) { const q = L[k], v = q ? (k === L.length - 1 ? left : Math.round(q[1] / S * 255)) : 0; I[i * 4 + k] = q ? +q[0] : 0; W[i * 4 + k] = v; left -= v } } } }
 // θέσεις αρθρώσεων στη στάση που σμιλεύτηκαν: λεκάνη, κεφάλι, ώμος, μήκος ως τον αγκώνα, ισχίο, γόνατο, μάτια
 const SPEC = {
   k: { hip: .98, head: [1.5, 0], sh: [.178, 1.425, -.012], el: .29, leg: [.095, .96, 0], kn: [.095, .52, .006], x: [[0, 1.44, -.1, 'body']] },
@@ -319,21 +518,24 @@ const SPEC = {
   l: { hip: .98, head: [1.46, 0], sh: [.15, 1.385, -.005], el: .27, x: [[0, .27, 0, 'hip'], [.3, .12, -.62, 'x1'], [-.12, .085, -1.2, 'x2']], eye: [.028, 1.66, .072, .0065] },
   x: { hip: 1.18, head: [1.64, .02], sh: [.24, 1.53, -.02], el: .33, eye: [.036, 1.79, .1, .009] }
 };
-const eyeG = new T.SphereGeometry(1, 10, 8);
+{ const { leg, kn, ...o } = SPEC.v; SPEC['ξ'] = o; SPEC['χ'] = { ...o, eye: 0 } }
+const eyeG = new T.SphereGeometry(1, 10, 8), SHADE = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide, fog: false }); // αόρατο σώμα με λίγα τρίγωνα που ρίχνει τη σκιά
 function rig(kind) {
-  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsndbwtmegh'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
+  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsdbwtmeghafjpiouyznκλβφδσντυρψξθζχεωηж'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
   const j = (n, x, y, z, par) => { const b = new T.Bone(), q = par ? W0[par] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); (par ? J[par] : g).add(b); J[n] = b; W0[n] = [x, y, z] };
   j('hip', 0, s.hip, 0); j('body', 0, s.hip, 0, 'hip'); j('head', 0, s.head[0], s.head[1], 'body');
   for (const [n, e, q] of [['aL', 'eL', 1], ['aR', 'eR', -1]]) { j(n, s.sh[0] * q, s.sh[1], s.sh[2], 'body'); const b = new T.Bone(); b.position.set(0, -s.el, 0); J[n].add(b); J[e] = b; J[n].rotation.z = ANG * q }
   if (s.leg) for (const [n, e, q] of [['lL', 'kL', 1], ['lR', 'kR', -1]]) { j(n, s.leg[0] * q, s.leg[1], s.leg[2]); j(e, s.kn[0] * q, s.kn[1], s.kn[2], n) }
   (s.x || []).forEach((q, i) => j('x' + (i + 1), q[0], q[1], q[2], q[3]));
-  g.updateMatrixWorld(true); const bones = BK.map(n => J[n] || J.hip), m = new T.SkinnedMesh(G['m_' + kind], mat); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); const sk = new T.Skeleton(bones); m.bind(sk, new T.Matrix4()); if (G['m_' + kind.toUpperCase()]) { const h = new T.SkinnedMesh(G['m_' + kind.toUpperCase()], mat); h.castShadow = h.receiveShadow = true; h.frustumCulled = false; g.add(h); h.bind(sk, new T.Matrix4()) }
+  if (kind === 'k') { j('ch', 0, XB.ch, 0, 'body'); for (const n of ['head', 'aL', 'aR', 'x1']) { J.ch.add(J[n]); J[n].position.y -= XB.ch - s.hip } for (const [n, y, p] of [['c2', XB.c2, 'x1'], ['c3', XB.c3, 'c2']]) j(n, 0, y, -.14, p); }
+  else if (HUM.includes(kind)) { j('ch', 0, s.hip, 0, 'body'); for (const n of ['head', 'aL', 'aR']) J.ch.add(J[n]) } // στους εχθρούς ο θώρακας στρίβει γύρω από τη λεκάνη, ώστε οι θέσεις των όπλων τους να μην αλλάζουν
+  if (HUM.includes(kind) && s.leg) for (const [n, p] of [['fL', 'kL'], ['fR', 'kR']]) { const b = new T.Bone(); b.position.set(0, XB.f - s.kn[1], -.006); J[p].add(b); J[n] = b }
+  g.updateMatrixWorld(true); const bones = BK.map(n => J[n] || J.hip), m = new T.SkinnedMesh(G['m_' + kind], mat); m.receiveShadow = true; m.frustumCulled = false; g.add(m); const sk = new T.Skeleton(bones), shade = k => { const l = new T.SkinnedMesh(G[k], SHADE); l.castShadow = true; l.frustumCulled = false; g.add(l); l.bind(sk, new T.Matrix4()) }; m.bind(sk, new T.Matrix4()); shade('l_' + kind); if (G['m_' + kind.toUpperCase()]) { const h = new T.SkinnedMesh(G['m_' + kind.toUpperCase()], mat); h.receiveShadow = true; h.frustumCulled = false; g.add(h); h.bind(sk, new T.Matrix4()); shade('l_' + kind.toUpperCase()) }
   J.aL.rotation.z = .2; J.aR.rotation.z = -.2;
   const hold = (n, geo, par, x, y, z, rx, mt = PROP) => { const p = new T.Group(), h = new T.Mesh(geo, mt); p.position.set(x, y, z); p.rotation.x = rx; h.castShadow = true; p.add(h); J[par].add(p); J[n] = p };
-  if (kind === 'k') { hold('blade', G.blade, 'eR', .012, -.365, .012, -1.35); hold('pistol', G.pistol, 'eL', -.012, -.36, .02, PI / 2); J.pistol.visible = false; J.cape = J.x1 }
-  else if (s.eye) { const c = { d: '#6dffb0', v: '#ffc24a', c: '#ff3b22', l: '#6dffc0', x: '#8fe6ff', s: '#ff4a22', n: '#c8ff5a', r: '#ff6a2a', q: '#ff7a1a', h: '#cfe8ff', g: '#e8ecff' }[kind]; o.eye = glow(c, { x: 9, v: 5, c: 6, l: 5, s: 6, n: 7, d: 6, r: 1.6, q: 3, h: 5, g: 5 }[kind]); for (const q of [-1, 1]) { const e = new T.Mesh(eyeG, o.eye); e.position.set(s.eye[0] * q, s.eye[1] - s.head[0], s.eye[2] - s.head[1]); e.scale.setScalar(s.eye[3]); J.head.add(e) } }
-  if (kind === 'd') { J.arm = new T.Group(); const m = new T.Mesh(G.trident, PROP); m.castShadow = true; J.arm.add(m); J.arm.position.set(0, -.35, .03); J.eR.add(J.arm) }
-  if (kind === 's' || kind === 'n') { o.J = J; gear(o) }
+  if (kind === 'k') { hold('blade', G.blade, 'eR', .012, -.365, .012, -1.35); J.blade.traverse(m => { if (m.isMesh) m.material = STEEL }); hold('pistol', G.pistol, 'eL', -.012, -.36, .02, PI / 2); J.pistol.visible = false; J.cape = J.x1 }
+  else if (s.eye) { const c = { d: '#6dffb0', v: '#ffc24a', ξ: '#ffc24a', c: '#ff3b22', l: '#6dffc0', x: '#8fe6ff', s: '#ff4a22', n: '#c8ff5a', r: '#ff6a2a', q: '#ff7a1a', h: '#cfe8ff', g: '#e8ecff' }[kind]; o.eye = glow(c, { x: 9, v: 5, ξ: 5, c: 6, l: 5, s: 6, n: 7, d: 6, r: 1.6, q: 3, h: 5, g: 5 }[kind]); for (const q of [-1, 1]) { const e = new T.Mesh(eyeG, o.eye); e.position.set(s.eye[0] * q, s.eye[1] - s.head[0], s.eye[2] - s.head[1]); e.scale.setScalar(s.eye[3]); J.head.add(e) } }
+  if (kind === 's') { o.J = J; gear(o) }
   if (kind === 'x') hold('sc', G.scythe, 'eR', .02, -.45, .02, -.25);
   o.J = J; return o;
 }
