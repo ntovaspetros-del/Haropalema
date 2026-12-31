@@ -29,7 +29,19 @@ let churchDoor; const gate2 = []; // gate2: τα δύο φύλλα της πόρ
   }
   // η πόρτα απ’ έξω, στο ξωκλήσι του Κοιμητηρίου
   for (const q of [-1, 1]) { const g = build().kind(WOOD), s = new T.Shape(); s.moveTo(0, 0); s.lineTo(.5, 0); s.lineTo(.5, 2.2); s.absarc(.5, 1.7, .5, PI / 2, PI, false); s.lineTo(0, 0); const e = new T.ExtrudeGeometry(s, { depth: .07, bevelEnabled: false, curveSegments: 10 }); g(e, '#4a2f1c'); for (const u of [.16, .33]) g(Box(.02, 1.9, .085), '#2a1a10', [u, .97, .035]); g.kind(METAL); for (const y of [.4, 1.5]) g(Box(.44, .06, .1), '#2f2d2a', [.24, y, .035]); g(new T.TorusGeometry(.06, .014, 6, 14), '#3a3632', [.42, 1, .1]); const p = new T.Group(), m = new T.Mesh(g.geo(), PROP); m.scale.x = q < 0 ? 1 : -1; m.castShadow = m.receiveShadow = true; p.add(m); p.position.set(-16.2 + q * .5, 0, -93 + 2.6); scene.add(p); gate2.push({ p, q }) }
-  { const g = new T.Mesh(new T.PlaneGeometry(.94, 2.0), new T.MeshBasicMaterial({ color: '#ff9a3c', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); g.position.set(-16.2, 1.05, -93 + 2.585); scene.add(g); gate2.glow = g; }
+  aside(0, () => { // ό,τι βλέπεις από την ανοιχτή πόρτα: σκοτεινός ναός, τέμπλο στο βάθος, λίγα κεριά. Σε καμάρα, όπως το άνοιγμα
+    const c = document.createElement('canvas'); c.width = 256; c.height = 560; const q = c.getContext('2d'), rg = (x, y, r, a, b) => { const g = q.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, a); g.addColorStop(1, b); q.fillStyle = g; q.fillRect(0, 0, 256, 560) };
+    q.fillStyle = '#120a05'; q.fillRect(0, 0, 256, 560); rg(128, 300, 250, '#8a4a1a', '#8a4a1a00'); rg(128, 330, 120, '#c9782c88', '#c9782c00');
+    q.fillStyle = '#2a1509'; q.fillRect(40, 215, 176, 150); q.fillStyle = '#5a3212'; q.fillRect(40, 206, 176, 9); q.fillRect(40, 262, 176, 5); for (const x of [48, 88, 134, 174]) { q.fillStyle = '#80481a'; q.fillRect(x, 274, 34, 78); q.fillStyle = '#b9762e'; q.fillRect(x + 6, 282, 22, 58) } q.fillStyle = '#6e1a1e'; q.fillRect(118, 272, 20, 92); for (let i = 0; i < 9; i++) { q.fillStyle = '#a5682a'; q.fillRect(46 + i * 19, 224, 12, 30) }
+    const g = q.createLinearGradient(0, 365, 0, 560); g.addColorStop(0, '#5e3315'); g.addColorStop(1, '#1b0e07'); q.fillStyle = g; q.beginPath(); q.moveTo(40, 365); q.lineTo(216, 365); q.lineTo(300, 560); q.lineTo(-44, 560); q.fill(); q.strokeStyle = '#1b0e0788'; q.lineWidth = 2; for (let i = 0; i < 6; i++) { const y = 372 + i * i * 6.5; q.beginPath(); q.moveTo(0, y); q.lineTo(256, y); q.stroke() } for (let i = -4; i < 5; i++) { q.beginPath(); q.moveTo(128 + i * 22, 365); q.lineTo(128 + i * 48, 560); q.stroke() }
+    for (const [x, y] of [[62, 330], [74, 322], [86, 331], [170, 330], [182, 322], [194, 331], [128, 176], [108, 184], [148, 184]]) { rg(x, y, 26, '#ffb65488', '#ffb65400'); q.fillStyle = '#fff0c0'; q.beginPath(); q.ellipse(x, y, 2, 5, 0, 0, TAU); q.fill() }
+    const e = q.createLinearGradient(0, 0, 256, 0); e.addColorStop(0, '#0a0502ee'); e.addColorStop(.22, '#0a050200'); e.addColorStop(.78, '#0a050200'); e.addColorStop(1, '#0a0502ee'); q.fillStyle = e; q.fillRect(0, 0, 256, 560);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; const s = new T.Shape(); s.moveTo(-.5, 0); s.lineTo(.5, 0); s.lineTo(.5, 1.7); s.absarc(0, 1.7, .5, 0, PI, false); s.lineTo(-.5, 0); const G9 = new T.ShapeGeometry(s, 16), U = G9.attributes.uv, P0 = G9.attributes.position; for (let i = 0; i < U.count; i++) U.setXY(i, P0.getX(i) + .5, P0.getY(i) / 2.2);
+    const m = new T.Mesh(G9, new T.MeshBasicMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false })); m.position.set(-16.2, .02, -93 + 2.585); scene.add(m); gate2.glow = m;
+    const f = build().kind(STONE); for (const x of [-1, 1]) f(Box(.16, 1.74, .16), '#a39c87', [x * .60, .87, 2.56]); for (let i = 0; i < 9; i++) { const a = (i + .5) / 9 * PI; f(Box(.215, .16, .16), i % 2 ? '#a39c87' : '#8f8874', [Math.cos(a) * .60, 1.72 + Math.sin(a) * .60, 2.56], [0, 0, a + PI / 2]) } // λιθόκτιστο πλαίσιο
+    f(Box(4.32, .10, .12), '#a39c87', [0, 2.60, 2.5]); f(Box(1.5, .10, .5), '#8d8672', [0, .03, 2.75]); // γείσο πάνω στον αρμό του αετώματος, κατώφλι
+    f.kind(PLASTER); for (const [a, b] of [[-2.55, -1.42], [.62, 2.55]]) for (let z = a; z < b; z += .38) f(new T.CylinderGeometry(.15, .17, .42, 10, 1, false, -PI / 2, PI).rotateX(-PI / 2), pick(['#74382a', '#84452f', '#5f2d20']), [0, 3.60, z + .2], [0, 0, 0], 1, .05); // κορφιάς
+    add(f.geo(), PROP, -16.2, -93) });
 }
 seed = 1225513676; // ο υπόλοιπος κόσμος χτίστηκε με αυτόν τον σπόρο: μένει ίδιος όσο κι αν αλλάξει ο ναός
 /* ---------- νύχτα στα νησάκια: οι νεκροί ξαναβγαίνουν, για εμπειρία και λάφυρα ---------- */
@@ -40,7 +52,7 @@ const nightLeft = () => [1, 2, 3].filter(k => !(FILO.nq || '').includes(k)).leng
 // οι νεκροί της νύχτας είναι προαιρετικοί: ο βαρκάρης σε γυρίζει όποτε θες
 const nightFree = () => isFilikos() && nightHunt() && !ISL_BUSY() && FILO.ret !== 1 && !(ZYG.st > 0 && ZYG.st < 9);
 const nightGoal = () => nightFree() ? (nightLeft() ? `Αν θέλεις, ησύχασε τα νησάκια: ${3 - nightLeft()} από 3. Ο βαρκάρης σε γυρίζει όποτε θες` : 'Ησύχασαν. Ο βαρκάρης περιμένει στη βάρκα') : '';
-function nightQuiet(k) { const c = candles[k]; sfx.bell(); decal(3, c.x, c.z, 0, 10, 10, 1.1, '#ffb050'); P.hp = Math.min(S.hp, P.hp + S.hp * .5); if (nightLeft()) { const c2 = 12 + P.lv * 3; P.gold += c2; num(P.x, 2.6, P.z, '+' + c2 + ' γρόσια', '#d9b45a', 18, 1.6) } else drop(P.x, P.z, item(P.lv + 1, Math.max(2, rollR(.05)))); toast('Ησύχασαν για απόψε', nightLeft() ? '' : 'Θα ξαναβγούν όταν γυρίσεις νύχτα'); goal(); save() }
+function nightQuiet(k) { const c = candles[k]; sfx.bell(); decal(3, c.x, c.z, 0, 10, 10, 1.1, '#ffb050'); P.hp = Math.min(S.hp, P.hp + S.hp * .5); if (nightLeft()) { const c2 = 12 + P.lv * 3; P.gold += c2; num(P.x, 2.6, P.z, '+' + c2 + ' γρόσια', '#d9b45a', 18, 1.6) } else drop(P.x, P.z, loot7(P.lv + 1, Math.max(2, rollR(.05)))); toast('Ησύχασαν για απόψε', nightLeft() ? '' : 'Θα ξαναβγούν όταν γυρίσεις νύχτα'); goal(); save() }
 
 /* ---------- η πόρτα που ανοίγει ---------- */
 let doorAt = 0, doorK = 0, inDoorK = 0, inDoorGo = 0; // doorAt: πότε ξεκινά να ανοίγει (χρόνος παιχνιδιού)
@@ -213,8 +225,8 @@ function finish() {
 /* ---------- κάθε καρέ ---------- */
 {
   const old = townWorld; townWorld = (dt, rdt) => {
-    old(dt, rdt); const isle = place === 'isles', open = churchUnlocked() && time >= doorAt; doorK = open ? Math.min(1, doorK + rdt / 1.9) : 0; const e = doorK * doorK * (3 - 2 * doorK); for (const { p, q } of gate2) p.rotation.y = -q * -1.95 * e * 1; gate2.glow.material.opacity = e * (.34 + Math.sin(time * 7) * .03); gate2.glow.visible = isle && e > .01;
-    if (isle && e > .1 && !cine) { bossL.color.set('#ff9a4a'); bossL.position.set(-16.2, 1.5, -89.6); bossL.intensity = e * 1.1 * clamp((18 - hyp(P.x + 16.2, P.z + 89.6)) / 6, 0, 1) }
+    old(dt, rdt); const isle = place === 'isles', open = churchUnlocked() && time >= doorAt; doorK = open ? Math.min(1, doorK + rdt / 1.9) : 0; const e = doorK * doorK * (3 - 2 * doorK); for (const { p, q } of gate2) p.rotation.y = -q * -1.95 * e * 1; gate2.glow.material.opacity = Math.min(1, e * 1.6); gate2.glow.material.color.setScalar(.95 + Math.sin(time * 7) * .03 + Math.sin(time * 11.3) * .02); gate2.glow.visible = isle && e > .01;
+    if (isle && e > .1 && !cine) { bossL.color.set('#ff9a4a'); bossL.position.set(-16.2, 1.5, -89.6); bossL.intensity = e * .75 * clamp((18 - hyp(P.x + 16.2, P.z + 89.6)) / 6, 0, 1) }
     if (place !== 'church') return; inDoorK += clamp(inDoorGo - inDoorK, -rdt / 1.3, rdt / 1.3); churchDoor.rotation.y = -1.75 * (1 - inDoorK); if (!cine && !paused && run && !going && !P.dead) { const d = dist(P, FILIKOS); if (d > 4) churchTried = 0; if (d < 2.9 && !churchTried && !FILO.filikiInvitationReceived) meet() }
   };
   const enter0 = enter; enter = (...a) => { endCine(); bossL.intensity = 0; enter0(...a); papaName() }

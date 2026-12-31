@@ -36,5 +36,5 @@
   }
 }
 
-/* Πυγολαμπίδες στα ξύλινα παράθυρα: πέντε στο καθένα, κινούνται μόνο με CSS και μόνο όσο το παράθυρο είναι ανοιχτό. */
-for (const b of document.querySelectorAll('.box')) { const d = document.createElement('div'); d.className = 'pyg'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = [[8, 78, 31, 11, -4], [90, 58, 39, 14, -19], [46, 92, 44, 17, -9], [71, 34, 35, 13, -26], [24, 46, 41, 19, -33]].map(([x, y, m, f, w]) => `<i style="--x:${x}%;--y:${y}%;--d:${m}s;--b:${f}s;--w:${w}s"></i>`).join(''); b.prepend(d) }
+/* Πυγολαμπίδες στον ντορβά, στην παύση και στο σώσιμο: τέσσερις στο καθένα, κινούνται μόνο με CSS και μόνο όσο το παράθυρο είναι ανοιχτό. */
+for (const b of document.querySelectorAll('#inv .box, #pm .box, #sl .box')) { const d = document.createElement('div'); d.className = 'pyg'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = [[5, 78, 31, 9, -5], [91, 60, 39, 11, -8], [47, 93, 44, 10, -3], [60, 34, 35, 12, -31]].map(([x, y, m, f, w]) => `<i style="--x:${x}%;--y:${y}%;--d:${m}s;--b:${f}s;--w:${w}s"></i>`).join(''); b.prepend(d) }

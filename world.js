@@ -378,7 +378,7 @@ function shrine(k, x, z) {
   f(Box(.74, .08, .66), '#8d8875', [0, 1.3, 0]); for (const q of [-1, 1]) { f(Box(.07, .62, .58), '#c9c3ae', [q * .3, 1.64, 0]) } f(Box(.6, .62, .06), '#712027', [0, 1.64, -.27]);
   f(Cyl(.02, .47, .32, 4), '#8c3b25', [0, 2.1, 0], [0, PI / 4, 0]); f(Box(.05, .42, .05), '#d3b064', [0, 2.42, 0]); f(Box(.24, .05, .05), '#d3b064', [0, 2.48, 0]); f(Cyl(.09, .06, .12, 8), '#b98d3b', [0, 1.4, .06]);
   add(f.geo(), PROP, x, z, .6); COL.push({ x, z, r: .62 }); const fl = flame(x, 1.44, z + .05, .5); fl.visible = false;
-  const L = new T.PointLight('#ffa648', 0, 15, 1.4); L.position.set(x + .5, 2.2, z + .9); scene.add(L); candles[k] = { x, z, fl, L, lit: false };
+  const L = new T.PointLight('#ffa648', 0, 13, 1.6); L.position.set(x + .5, 2.2, z + .9); scene.add(L); candles[k] = { x, z, fl, L, lit: false };
 }
 shrine(1, 2, -39); shrine(2, 33, -68); shrine(3, -6, -91);
 

@@ -12,8 +12,8 @@ const TUNE = {
   d: { hp: 1320, dmg: 18, speed: 2.6, r: .55, xp: 95, name: 'Πνιγμένος Διβαράς', title: 'Ο Πνιγμένος Διβαράς' },
   r: { hp: 17, dmg: 5, speed: 4.9, r: .36, xp: 4, name: 'Αρουραίος' },
   h: { hp: 68, dmg: 12, speed: 2.4, r: .5, xp: 12, name: 'Ίσκιος αλατά' },
-  q: { hp: 640, dmg: 12, speed: 3.5, r: .8, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
-  g: { hp: 2300, dmg: 17, speed: 2.5, r: .5, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
+  q: { hp: 740, dmg: 14, speed: 3.5, r: .8, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
+  g: { hp: 2550, dmg: 19, speed: 2.5, r: .5, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
   waves: { 1: ['vvv', 'cccccc', 'vvvvcccc'], 2: ['cccccc', 'llvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
 };
 const ELITE = ['ο Άταφος', 'του Βάλτου', 'ο Αιμοβόρος', 'της Νύχτας', 'ο Τρισκατάρατος', 'της Πανούκλας'];
@@ -121,7 +121,11 @@ const worth = i => i ? i.af.reduce((s, a) => s + a[1] / AF[a[0]][1], 0) + (i.pow
 const beamG = new T.CylinderGeometry(.05, .13, 5, 8, 1, true); beamG.translate(0, 2.5, 0);
 const beamM = RC.map((c, i) => new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(1.7), transparent: true, opacity: [.05, .14, .24, .42][i], blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
 function drop(x, z, it) { const g = new T.Group(), m = picMesh(picOf(it)); g.add(m, new T.Mesh(beamG, beamM[it.rar])); const o = { x: x + rnd(-1.6, 1.6), z: z + rnd(-1.6, 1.6), it, g, m, t: 0, sx: x, sz: z }; clampPos(o, .5); g.position.set(x, 0, z); scene.add(g); drops.push(o); if (it.rar === 3) { sfx.leg(); shake = Math.max(shake, .25) } }
-const LOOT = { foe: .145, leg: .25 }; // πόσο συχνά πέφτει αντικείμενο από απλό νεκρό, και πόσο συχνά δίνει θρυλικό ο δύσκολος. Τα υπόλοιπα κρύβονται σε σεντούκια (sentoukia.js)
+// foe: πιθανότητα από απλό νεκρό, gap: πόσοι πρέπει να πέσουν πρώτα από το προηγούμενο εύρημα. el, leg: ο δύσκολος δίνει αντικείμενο, και αν δώσει, θρυλικό. Τα υπόλοιπα κρύβονται σε σεντούκια (sentoukia.js)
+const LOOT = { foe: .06, gap: 14, el: .4, leg: .18 }; let since7 = 6;
+const better7 = i => worth(i) - worth(P.eq[i.slot]), have7 = name => [...Object.values(P.eq), ...P.bag, ...chest].some(i => i && i.name === name);
+// εύρημα που αξίζει: προτιμά ό,τι είναι καλύτερο από αυτό που φοράς, και το ίδιο θρυλικό δεν βρίσκεται δεύτερη φορά
+function loot7(lv, rar, slot) { let b = null; for (let n = 0; n < 9; n++) { let i = item(lv, rar, slot); if (i.rar === 3 && have7(i.name)) i = item(lv, 2, slot); if (!b || better7(i) > better7(b)) b = i; if (better7(b) > 0 && n > 1) break } return b }
 const rollR = (b = 0) => { const r = rnd() - b; return r < .045 ? 3 : r < .2 ? 2 : r < .6 ? 1 : 0 };
 function take(o) { const it = o.it; if (!P.eq[it.slot]) { P.eq[it.slot] = it; stats() } else if (P.bag.length < 16) P.bag.push(it); else { if (!o.w) { o.w = 1; num(P.x, 2.4, P.z, 'Ο ντορβάς γέμισε', '#f0d861', 17) } return } sfx.get(); num(P.x, 2.5, P.z, it.name, RC[it.rar], 18, 1.8); scene.remove(o.g); o.gone = 1; ui.bag() }
 
@@ -151,7 +155,7 @@ const FAN9 = .35; let inBlast = 0; /* FAN9: 20 μοίρες από κάθε πλ
   spark(e.x, e.k === 'q' || e.k === 'r' ? .5 : .9 * e.sc, e.z, 20, { r: '#7c1420', q: '#7c1420', h: '#7f97a6', g: '#3a3d55', v: '#c8a850', c: '#e0402a', l: '#4affc0', x: '#8fe6ff', s: '#ff8a5a', d: '#7fd0a4', υ: '#a8b070', δ: '#c8ff9a' }[e.k] || '#9a8a6a', { v: 2.4, up: 3.5, g: -1, l: 1, k: 1.6 }); const lv = P.lv;
   { const c = Math.round({ v: rnd(3, 7), c: rnd(1, 4), l: rnd(4, 9), r: rnd(1, 2), h: rnd(3, 7), q: rnd(5, 10), g: 60, π: rnd(1, 3), β: rnd(4, 9), φ: rnd(4, 9), δ: rnd(3, 7), υ: rnd(2, 5), ξ: rnd(1, 4), γ: 1, σ: 30 }[e.k] * (e.el ? 5 : 1) * (1 + e.dif * .5) || (e.k === 'd' ? 40 : 120)); P.gold += c; num(e.x, 1.6, e.z, '+' + c + ' γρόσια', '#d9b45a', 15, 1.1) }
   if (e.k === 'd') return divarasDead(e); if (e.k === 'q') return ratDead(e); if (e.k === 'g') return scribeDead(e);
-  if (e.el) drop(e.x, e.z, item(lv + 1, rnd() < LOOT.leg ? 3 : 2)); else if (rnd() < LOOT.foe) drop(e.x, e.z, item(lv, Math.max(1, rollR())));
+  since7++; if (e.el ? rnd() < LOOT.el : !e.boss && since7 > LOOT.gap && rnd() < LOOT.foe) { const it = e.el ? loot7(lv + 1, rnd() < LOOT.leg ? 3 : 2) : loot7(lv, Math.max(1, rollR())); if (better7(it) > 0) { since7 = 0; drop(e.x, e.z, it) } } // ό,τι δεν είναι καλύτερο από αυτό που φοράς δεν πέφτει καν
   if (has('burst') && !inBlast) later(.12, () => blast(e.x, e.z, 2.1, S.dmg * .55, '#ff5a3a', .5)) // μόνο όποιος πέφτει από το χέρι σου. Όποιον ρίχνει η έκρηξη δεν ξανασκάει
 }
 function gain(x) { P.xp += x; while (P.xp >= need()) { P.xp -= need(); P.lv++; stats(); P.hp = S.hp; fysAdd(4, 1); sfx.lvl(); decal(3, P.x, P.z, 0, 6, 6, .8, '#ffc860'); spark(P.x, .4, P.z, 50, '#ffcf70', { v: 3, up: 6, g: 1, l: 1.2 }); num(P.x, 3, P.z, 'Επίπεδο ' + P.lv, '#ffd98a', 27, 2) } }
@@ -281,7 +285,7 @@ function player(dt) {
 /* ---------- ροή παιχνιδιού ---------- */
 function toast(h, p = '') { const t = $('#toast'); t.children[0].textContent = h; t.children[1].textContent = p; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200) }
 function goal() { if (place !== 'isles') return townGoal(); const n = lit.slice(1).filter(Boolean).length; $('#place').textContent = ISL[region].name; $('#goal').textContent = n < 3 ? `Άναψε τα καντήλια: ${n} από 3` : nightGoal() || churchGoal() }
-function light(k, quiet) { lit[k] = true; const c = candles[k]; c.fl.visible = true; c.lit = true; c.base = 2.6; if (quiet) return; sfx.bell(); spark(c.x, 1.7, c.z, 60, '#ffb050', { v: 3, up: 5, g: 1, l: 1.3 }); decal(3, c.x, c.z, 0, 12, 12, 1.2, '#ffb050'); P.hp = S.hp; P.raki = Math.max(P.raki, TUNE.raki.max); P.fys = Math.max(P.fys, 8); P.keg = Math.max(P.keg, 1); drop(c.x + 1.4, c.z + 1.8, item(P.lv + 1, Math.max(2, rollR()))); if (lit.every(Boolean)) churchOpens(); else toast('Το καντήλι άναψε', 'Οι νεκροί εδώ ησύχασαν'); goal(); save() }
+function light(k, quiet) { lit[k] = true; const c = candles[k]; c.fl.visible = true; c.lit = true; c.base = 2.6; if (quiet) return; sfx.bell(); spark(c.x, 1.7, c.z, 60, '#ffb050', { v: 3, up: 5, g: 1, l: 1.3 }); decal(3, c.x, c.z, 0, 12, 12, 1.2, '#ffb050'); P.hp = S.hp; P.raki = Math.max(P.raki, TUNE.raki.max); P.fys = Math.max(P.fys, 8); P.keg = Math.max(P.keg, 1); drop(c.x + 1.4, c.z + 1.8, loot7(P.lv + 1, Math.max(2, rollR()))); if (lit.every(Boolean)) churchOpens(); else toast('Το καντήλι άναψε', 'Οι νεκροί εδώ ησύχασαν'); goal(); save() }
 function regions(dt) {
   if (place !== 'isles') return townStep(dt);
   for (let k = 0; k < 4; k++) if (hyp(P.x - ISL[k].x, P.z - ISL[k].z) < ISL[k].r - 1.5 && region !== k) { region = k; goal(); if (!E.length) toast(ISL[k].name) }
@@ -333,7 +337,9 @@ function num(x, y, z, t, c, s, l = .85) { y += fxY; nums.push({ x, y, z, t: Stri
 const scr = (x, y, z) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H, v3.z] };
 function overlay(dt) {
   cx.clearRect(0, 0, W, H); if (!run) return; cx.textAlign = 'center'; cx.lineJoin = 'round'; const txt = (t, x, y, c, s, a = 1, f = '700', fam = 'Alegreya Sans') => { cx.globalAlpha = a; cx.font = `${f} ${s}px "${fam}",sans-serif`; cx.lineWidth = Math.max(3, s * .17); cx.strokeStyle = '#080c0bdd'; cx.strokeText(t, x, y); cx.fillStyle = c; cx.fillText(t, x, y) };
-  for (const e of E) { if (e.st === 'dead' || e.boss) continue; const h = e === mouse.tgt; if (!h && !e.el && e.hp >= e.max) continue; const [x, y] = scr(e.x, e.sc * (e.k === 'c' || e.k === 'γ' ? 1.3 : 2.15), e.z), w = e.el ? 84 : 46; cx.globalAlpha = .95; foeBar7(x, y, w, clamp(e.hp / e.max, 0, 1), e.el); if (e.el || h) txt(e.name, x, y - 8, e.el ? '#d9a273' : '#e3d8bc', 16, 1, '500') }
+  for (const e of E) { if (e.st === 'dead' || e.boss) continue; const h = e === mouse.tgt; // μόλις φανεί, το όνομά του για τρία δευτερόλεπτα. Αν δίπλα του γράφεται ήδη το ίδιο όνομα, δεν ξαναγράφεται
+    if (e.nm9 === undefined && e.st !== 'rise' && hyp(e.x - P.x, e.z - P.z) < 11) e.nm9 = E.some(q => q !== e && q.name === e.name && time - q.nm9 < 2.4 && hyp(q.x - e.x, q.z - e.z) < 3.2) ? -99 : time; const T9 = time - e.nm9, na = T9 < 3.2 ? Math.min(1, T9 * 4, (3.2 - T9) * 1.6) : 0;
+    if (!h && !e.el && e.hp >= e.max && !(na > 0)) continue; const [x, y] = scr(e.x, e.sc * (e.k === 'c' || e.k === 'γ' ? 1.3 : 2.15), e.z), w = e.el ? 84 : 46; cx.globalAlpha = .95; if (h || e.el || e.hp < e.max) foeBar7(x, y, w, clamp(e.hp / e.max, 0, 1), e.el); if (e.el || h || na > 0) txt(e.name, x, y - 8, e.el ? '#d9a273' : '#e3d8bc', 16, e.el || h ? 1 : na, '500') }
   const boxes = []; cx.font = '500 16px "Alegreya Sans",sans-serif'; // ετικέτες λαφύρων, χωρίς επικάλυψη
   for (const d of [...drops].sort((a, b) => b.it.rar - a.it.rar)) { if (dist(d, P) > (boss && boss.st !== 'dead' ? 2.5 : 13)) continue; let [x, y] = scr(d.x, 1.55, d.z); const w = cx.measureText(d.it.name).width + 14; let hit; for (let k = 0; k < 12 && (hit = boxes.find(b => Math.abs(b.x - x) < (b.w + w) / 2 && Math.abs(b.y - y) < 23)); k++) y = hit.y - 24; boxes.push({ x, y, w }); tag7(x, y - 15, w, 22, RC[d.it.rar]); cx.fillStyle = RC[d.it.rar]; cx.fillText(d.it.name, x, y + 1) }
   for (const n of nums) { n.l -= dt; n.y += dt * 1.5; n.x += n.vx * dt; const [x, y] = scr(n.x, n.y, n.z), f = n.l / n.m, k = f > .85 ? 1 + (f - .85) * 4 : 1; txt(n.t, x, y, n.c, n.s * k, clamp(f * 2.2, 0, 1)) } nums = nums.filter(n => n.l > 0);

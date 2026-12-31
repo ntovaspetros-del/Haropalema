@@ -191,6 +191,11 @@ def leather():
 def parchment():
     N=640; f=fbm(N,N,70,5); fi=G(rng.normal(size=(N,N)),(.7,5),mode='wrap')+G(rng.normal(size=(N,N)),(5,.7),mode='wrap'); fi/=fi.std(); s=fbm(N,N,24,3); t=np.clip(.70+f*.15+fi*.024+np.clip(-s-1.1,0,1)*-.18,0,1)[...,None]; c=hexc('#0f0b08')+(hexc('#271d16')-hexc('#0f0b08'))*t; # σκούρα, να μην κουράζει το μάτι
     sp=G((rng.rand(N,N)>.99991).astype(float),1.0,mode='wrap')+G((rng.rand(N,N)>.99997).astype(float),9,mode='wrap')*40; sp/=sp.max(); c=c*(1-.22*sp)[...,None]; tex(c,'parchment',84)
+def charti(): # σέπια για τον χάρτη: ίδιο χαρτί με παλιού, αλλά σκούρο ώστε να μη φωνάζει. Τσακίσεις στα τέταρτα, λεκέδες
+    N=512; Y,X=np.mgrid[0:N,0:N].astype(float); t=.56+fbm(N,N,60,4,False)*.13+fbm(N,N,9,3,False)*.035; fi=G(rng.normal(size=(N,N)),(.6,4))+G(rng.normal(size=(N,N)),(4,.6)); t+=fi/fi.std()*.018
+    for q in(N*.335,N*.665): w1=fbm(N,N,30,2,False)*1.5; t-=np.exp(-((X-q+w1)/1.6)**2)*.12; t+=np.exp(-((X-q+w1-3)/2.2)**2)*.06; t-=np.exp(-((Y-q+w1)/1.6)**2)*.12; t+=np.exp(-((Y-q+w1-3)/2.2)**2)*.06
+    for a,b,R in((90,400,38),(410,120,52)): d=np.hypot(X-a,Y-b)+fbm(N,N,14,3,False)*5; t-=np.exp(-((d-R)/3.)**2)*.07+np.clip((R-d)/R,0,1)*.03
+    t=np.clip(t,0,1)[...,None]; tex(hexc('#4a3520')+(hexc('#a98b5d')-hexc('#4a3520'))*t,'charti',84)
 def cloth():
     N=256; Y,X=np.mgrid[0:N,0:N].astype(float); a=np.sin(X/4*TAU)*np.sign(np.sin(Y/8*TAU+.01)); b=np.sin(Y/4*TAU)*np.sign(np.sin(X/8*TAU+.01)); w=.5+.16*a+.16*b+fbm(N,N,1.,2)*.06+fbm(N,N,30,3)*.06; dm=np.zeros((N,N)); p=Pen(N,N) # δαμασκί: ρόδακες που μόλις φαίνονται
     for x,y in((64,64),(192,192),(64,192),(192,64)): 
@@ -232,5 +237,5 @@ def headpiece():
     for k in range(12): leaf(W/2+math.cos(k/12*TAU)*9,m+math.sin(k/12*TAU)*9,k/12*TAU,27,13,[RED,BLU][k%2])
     d.ellipse([(W/2-9)*S,(m-9)*S,(W/2+9)*S,(m+9)*S],fill=OCH,outline=INK,width=2*S); im=im.resize((W,H),Image.LANCZOS); a=np.asarray(im,float)/255; wear=np.clip(1.02-np.clip(fbm(H,W,5,3,False)-.55,0,1)*.75,0,1); a=a.copy(); a[...,3]*=wear; Image.fromarray((a*255).astype('uint8'),'RGBA').save('ui/epititlo.webp',quality=90,method=6)
 if __name__=='__main__':
-    F=dict(sanides=sanides,walnut=walnut,leather=leather,parchment=parchment,cloth=cloth,frame=frame,button=button,slot=slot,ring=ring,gems=gems,enamel=enamel,divider=divider,bossbar=bossbar,headpiece=headpiece)
+    F=dict(sanides=sanides,walnut=walnut,leather=leather,parchment=parchment,charti=charti,cloth=cloth,frame=frame,button=button,slot=slot,ring=ring,gems=gems,enamel=enamel,divider=divider,bossbar=bossbar,headpiece=headpiece)
     for k in(sys.argv[1:] or F): rng=np.random.RandomState(1819+len(k)); F[k](); print(k)
