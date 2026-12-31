@@ -8,6 +8,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
 const hyp = Math.hypot;
 let seed = 1821; const sr = (a = 1, b) => { seed = (seed * 16807) % 2147483647; const r = seed / 2147483647; return b === undefined ? r * a : a + r * (b - a) };
+const gvU = { value: 0 }; // γραφικά: 0 κλασικά, 1 νέα (morfi.js). Κάθε shader ανακατεύει τα δύο με αυτό, οπότε η αλλαγή είναι άμεση
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- renderer ---------- */
@@ -27,22 +28,27 @@ const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 });
 const comp = new T.EffectComposer(renderer, rt); comp.addPass(new T.RenderPass(scene, cam));
 const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .42, .7, .9); comp.addPass(bloom);
 const grade = new T.ShaderPass({
-  uniforms: { tDiffuse: { value: null }, tE: { value: null }, t: { value: 0 }, hurt: { value: 0 }, dead: { value: 0 } },
+  uniforms: { gv: gvU, px: { value: new T.Vector2(1, 1) }, tDiffuse: { value: null }, tE: { value: null }, t: { value: 0 }, hurt: { value: 0 }, dead: { value: 0 } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: `uniform sampler2D tDiffuse,tE;uniform float t,hurt,dead;varying vec2 u;
+  fragmentShader: `uniform sampler2D tDiffuse,tE;uniform float t,hurt,dead,gv;uniform vec2 px;varying vec2 u;
   // AgX: τα δυνατά φώτα ξεθωριάζουν προς το λευκό αντί να καίγονται σε καθαρό χρώμα
   vec3 agx(vec3 c){c=mat3(.842479,.0423282,.0423757,.0784336,.8784686,.0784336,.0792237,.0791661,.879143)*c;c=clamp((log2(max(c,1e-7))+12.47393)/16.5,0.,1.);vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;
   float l=dot(c,vec3(.2126,.7152,.0722));c=pow(max(c,0.),vec3(1.5));l=pow(max(l,0.),1.5);c=l+(c-l)*1.3;return clamp(mat3(1.196879,-.0528969,-.0529716,-.0980209,1.151903,-.0980435,-.0990297,-.0989612,1.1510737)*c,0.,1.);}
-  void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=u-.5;float v=dot(q,q);
-  c*=2.5*(1.-v*1.1)*texture2D(tE,vec2(.5)).g;c=agx(c);float L=dot(c,vec3(.3,.59,.11));c=mix(vec3(L),c,.86);c=mix(c*vec3(.93,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,L));
+  void main(){vec3 c=texture2D(tDiffuse,u).rgb;vec2 q=u-.5;float v=dot(q,q);float ex=texture2D(tE,vec2(.5)).g;
+  if(gv>.5){ // όξυνση που δεν κάνει φωτοστέφανα, έκθεση, και χωριστοί τόνοι: μελάνι στις σκιές, παλιό κερί στα φώτα
+    vec3 n1=texture2D(tDiffuse,u+vec2(px.x,0.)).rgb,n2=texture2D(tDiffuse,u-vec2(px.x,0.)).rgb,n3=texture2D(tDiffuse,u+vec2(0.,px.y)).rgb,n4=texture2D(tDiffuse,u-vec2(0.,px.y)).rgb;vec3 lo=min(c,min(min(n1,n2),min(n3,n4))),hi=max(c,max(max(n1,n2),max(n3,n4)));c=clamp(c+(c*4.-n1-n2-n3-n4)*.16,lo,hi);
+    c*=3.1*(1.-v*1.2)*ex;c=agx(c);float L=dot(c,vec3(.3,.59,.11));vec3 sh=c-L;float warm=smoothstep(.02,.16,sh.r-sh.b);c=L+sh*mix(.80,.98,warm*smoothstep(.35,.8,L));
+    c=mix(c,c*c*(3.-2.*c),.30);L=dot(c,vec3(.3,.59,.11));c=mix(c,L*vec3(.72,.98,1.20)+vec3(.004,.010,.015),(1.-smoothstep(.0,.30,L))*.55);c*=mix(vec3(1.),vec3(1.035,1.,.935),smoothstep(.35,.85,L));
+  }else{
+  c*=2.5*(1.-v*1.1)*ex;c=agx(c);float L=dot(c,vec3(.3,.59,.11));c=mix(vec3(L),c,.86);c=mix(c*vec3(.93,1.,1.06),c*vec3(1.04,1.,.95),smoothstep(.05,.6,L));}
   float g=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(g)*vec3(.8,.95,1.),dead*.85);
   c=mix(c,vec3(.45,.02,.03),hurt*smoothstep(.12,.5,v)*.85);
-  c+=(fract(sin(dot(u*vec2(812.3,533.7)+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.028;gl_FragColor=vec4(c,1.);}` });
+  c+=(fract(sin(dot(u*vec2(812.3,533.7)+t,vec2(12.9898,78.233)))*43758.5453)-.5)*mix(.028,.020,gv);gl_FragColor=vec4(c,1.);}` });
 comp.addPass(grade);
 let W = 1, H = 1, PR = 1; const ov = $('#ov'), cx = ov.getContext('2d');
 function resize(q) {
   W = innerWidth; H = innerHeight; PR = Math.min(devicePixelRatio || 1, q || 1.5);
-  renderer.setPixelRatio(PR); renderer.setSize(W, H, false); comp.setSize(W * PR, H * PR);
+  renderer.setPixelRatio(PR); renderer.setSize(W, H, false); comp.setSize(W * PR, H * PR); grade.uniforms.px.value.set(1 / (W * PR), 1 / (H * PR));
   cam.aspect = W / H; cam.updateProjectionMatrix();
   const d = Math.min(devicePixelRatio || 1, 2); ov.width = W * d; ov.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0);
 }
@@ -50,14 +56,14 @@ addEventListener('resize', () => resize(PR)); resize();
 
 /* ---------- υλικά: ανάγλυφη λεπτομέρεια, τραχύτητα και σκίαση ανά είδος ---------- */
 const [SKIN, CLOTH, LEATHER, STONE, METAL, FUR, BONE, SCALE, PLASTER, WOOD] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-const loadT = (u, srgb) => { const t = new T.TextureLoader().load(u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (srgb) t.encoding = T.sRGBEncoding; return t };
+const loadT = (u, srgb) => { const t = new T.TextureLoader().load(u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy()); if (srgb) t.encoding = T.sRGBEncoding; return t };
 const detail = { value: loadT('detail.png') }, windU = { value: 0 }, stepU = { value: new T.Vector2() };
 function real(m) {
   m.onBeforeCompile = s => {
-    s.uniforms.tD = detail;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM,aO;flat varying float vM;varying float vO;varying vec3 vQ,vQN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position;vQN=normal;vM=aM;vO=aO;');
+    s.uniforms.tD = detail; s.uniforms.gv = gvU;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM,aO;flat varying float vM;varying float vO;varying vec3 vQ,vQN,vW7;').replace('#include <project_vertex>', '#include <project_vertex>\nvW7=(modelMatrix*vec4(transformed,1.)).xyz;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=position;vQN=normal;vM=aM;vO=aO;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN;float dH;float dK[11];float dA[11];float dB[11];float dR[11];
+uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN,vW7;uniform float gv;float dH;float dK[11];float dA[11];float dB[11];float dR[11];
 float wv7(vec2 p){float w=fwidth(p.x)+fwidth(p.y);return mix(sin(p.x)*sin(p.y)*.5+.5,.5,smoothstep(1.,2.6,w));}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 dK[0]=2.6;dK[1]=4.5;dK[2]=2.2;dK[3]=.62;dK[4]=2.;dK[5]=3.2;dK[6]=3.;dK[7]=3.6;dK[8]=.34;dK[9]=.75;
@@ -66,6 +72,7 @@ dB[0]=.004;dB[1]=.007;dB[2]=.010;dB[3]=.055;dB[4]=.003;dB[5]=.02;dB[6]=.006;dB[7
 dR[0]=.52;dR[1]=.92;dR[2]=.55;dR[3]=.86;dR[4]=.34;dR[5]=.8;dR[6]=.6;dR[7]=.3;dR[8]=.93;dR[9]=.8;
 dK[10]=1.;dA[10]=0.;dB[10]=0.;dR[10]=.16;int k=int(clamp(vM+.5,0.,10.));float ks=dK[k];vec3 bw=pow(abs(normalize(vQN)),vec3(4.));bw/=bw.x+bw.y+bw.z;
 vec3 dt=texture2D(tD,vQ.zy*ks).rgb*bw.x+texture2D(tD,vQ.xz*ks).rgb*bw.y+texture2D(tD,vQ.xy*ks).rgb*bw.z;
+if(gv>.5){dA[9]=.52;dB[9]=.030;dA[5]=.55;}
 dH=(k==1||k==5||k==9)?dt.g*.7+dt.r*.3:(k==7)?dt.b:dt.r*.6+dt.b*.4;
 
 #ifdef SKN
@@ -75,16 +82,27 @@ if(k==1){vec2 wq=bw.x>.5?vQ.zy:bw.y>.5?vQ.xz:vQ.xy;dH=.5+(wv7(wq*1300.)-.5)*.5;d
 else if(k==0){dH=mix(.5,raw,.35);diffuseColor.rgb*=1.+(so-.5)*vec3(.10,.16,.18);dA[0]=.10;dB[0]=.0012;dR[0]=.50;}
 else if(k==5){dA[5]=.40;dB[5]=.008;dR[5]=.70;}else if(k==2){dA[2]=.26;dB[2]=.004;dR[2]=.50;}else if(k==6){dA[6]=.22;dB[6]=.003;}else if(k==4){dA[4]=.25;dB[4]=.0015;}
 #endif
-diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.62,.66,.55),vec3(1.05),smoothstep(.3,.62,dt.b));diffuseColor.rgb*=mix(.35,1.,vO);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(dR[k]+(.5-dH)*.45,.12,1.);')
+diffuseColor.rgb*=1.+(dH-.5)*2.*dA[k];if(k==8||k==3)diffuseColor.rgb*=mix(vec3(.62,.66,.55),vec3(1.05),smoothstep(.3,.62,dt.b));diffuseColor.rgb*=mix(.35,1.,vO);
+if(gv>.5){ // φθορά από τον τόπο: ξεθωριασμένες βαφές, υγρασία που ανεβαίνει από το χώμα, σκόνη πάνω, λέρα στις εσοχές
+float l7=dot(diffuseColor.rgb,vec3(.3,.59,.11));vec3 o7=diffuseColor.rgb;float g7=texture2D(tD,vW7.xz*.11+vW7.y*.07).b,m7=texture2D(tD,vec2(vW7.x+vW7.z,vW7.y*1.7)*.23).b;
+#ifdef SKN
+float sat=k==0?.86:k==3||k==8?.62:k==9?.60:.74;
+#else
+float sat=.75;
+#endif
+float mx7=max(o7.r,max(o7.g,o7.b)),ch7=(mx7-min(o7.r,min(o7.g,o7.b)))/max(mx7,.01);if(k!=0)sat*=1.-.34*smoothstep(.45,.85,ch7);diffuseColor.rgb=mix(vec3(l7),o7,sat);if(k==9)diffuseColor.rgb*=mix(vec3(.74,.76,.80),vec3(1.),g7);
+if(k==3||k==8||k==9){float r7=(1.-smoothstep(.0,.95,vW7.y-.55*m7))*step(-.4,vW7.y);diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.55,.50),r7*.8);float st=smoothstep(.50,.80,m7)*smoothstep(3.2,.4,vW7.y);diffuseColor.rgb*=1.-.28*st;}
+if(k==8)diffuseColor.rgb*=mix(vec3(.80,.86,.92),vec3(1.02,1.,.96),smoothstep(.35,.65,g7))*(.80+.35*m7);
+diffuseColor.rgb*=.80+.34*dH;}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(dR[k]+(.5-dH)*.45,.12,1.);if(gv>.5){roughnessFactor=k==4?clamp(.46+(.5-dH)*.5,.3,.8):k==0?.60:k==2?clamp(.66+(.5-dH)*.4,.45,1.):k==9?clamp(.86+(.5-dH)*.3,.6,1.):max(roughnessFactor,.78);}')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=k==4?.82:0.;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*dB[k],hy=dFdy(dH)*dB[k];vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dd=dot(sx,r1);vec3 gr=sign(dd)*(hx*r1+hy*r2);normal=normalize(max(abs(dd),1e-9)*normal-gr);}`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
-material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:k==10?1.:0.)*vO*(.55+.9*dH);material.clearcoatRoughness=k==4?.12:k==10?.05:k==7?.1:k==2?.24:.34;
+material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:k==10?1.:0.)*vO*(.55+.9*dH);material.clearcoat*=1.-gv;material.clearcoatRoughness=k==4?.12:k==10?.05:k==7?.1:k==2?.24:.34;
 #endif`)
-      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO;\n#ifdef SKN\n{float fr=1.-saturate(dot(geometry.normal,geometry.viewDir));fr*=fr*fr;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(k==0?vec3(.60,.34,.26):vec3(.30,.33,.38))*fr*vO*.55;if(k==0)reflectedLight.directDiffuse*=vec3(1.05,.99,.95);}\n#endif');
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO*mix(1.,k==4?1.1:k==0?.55:.42,gv);\n#ifdef SKN\n{float fr=1.-saturate(dot(geometry.normal,geometry.viewDir));fr*=fr*fr;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(k==0?vec3(.60,.34,.26):vec3(.30,.33,.38))*fr*vO*.55;if(k==0)reflectedLight.directDiffuse*=vec3(1.05,.99,.95);}\n#endif');
   }; m.customProgramCacheKey = () => 'real'; return m;
 }
 // νυχτερινός ουρανός για αντανακλάσεις
@@ -210,12 +228,12 @@ const isl5 = { value: ISL.map(i => new T.Vector3(i.x, i.z, i.r)) };
 function soil(k) {
   const m = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: .7 }), q = [.33, .66, .3, .68, 0, .4][k];
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { d0: { value: GT.md }, n0: { value: GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q }, t: waterU.t, sc: waterU.sc });
+    Object.assign(s.uniforms, { d0: { value: GT.md }, n0: { value: GT.mn }, d1: { value: GT.gd }, n1: { value: GT.gn }, tD: detail, gv: gvU, I: { value: k === 5 ? new T.Vector3(PEL.x, PEL.z, PEL.r) : isl5.value[k] }, gq: { value: q }, t: waterU.t, sc: waterU.sc });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 wP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nwP=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I,sc;uniform float gq,t;varying vec3 wP;vec3 gN;float wet;' + CAUS)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D d0,n0,d1,n1,tD;uniform vec3 I,sc;uniform float gq,t,gv;varying vec3 wP;vec3 gN;float wet;' + CAUS)
       .replace('#include <color_fragment>', (`vec2 u=wP.xz/4.6;vec2 u2=mat2(.8,.6,-.6,.8)*wP.xz/7.7;vec3 a=texture2D(d0,u).rgb,a2=texture2D(d0,u2).rgb,na=texture2D(n0,u).rgb;vec3 b=texture2D(d1,u*1.35).rgb,b2=texture2D(d1,u2*1.2).rgb,nb=texture2D(n1,u*1.35).rgb;
       float big=texture2D(tD,wP.xz*.021).b,mid=texture2D(tD,wP.xz*.075+.3).b;float r=length(wP.xz-I.xy)/I.z;float g=smoothstep(-.09,.09,(big*.6+mid*.4-.5)*2.2+gq-.5+(nb.b-na.b)*.28);
-      vec3 c=mix(mix(a,a2,.35),mix(b,b2,.4),g);vec3 nn=mix(na,nb,g);gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);float shore=smoothstep(.0,-.55,wP.y)+smoothstep(.93,1.04,r+(mid-.5)*.12);wet=clamp(max(shore,smoothstep(.6,.78,1.-mid)*(1.-g))*(1.15-nn.b*.5),0.,1.);c*=mix(vec3(1.),mix(vec3(.62,.72,.66),vec3(.8,.74,.6),big),g);c*=mix(1.05,.4,wet)*(.55+.8*big)*smoothstep(-.75,.0,wP.y);c=mix(c,c*vec3(1.1,.98,.8),mid);`) + 'diffuseColor.rgb=c;')
+      vec3 c=mix(mix(a,a2,.35),mix(b,b2,.4),g);vec3 nn=mix(na,nb,g);gN=vec3((nn.r-.5)*2.,(nn.g-.5)*2.,1.);float shore=smoothstep(.0,-.55,wP.y)+smoothstep(.93,1.04,r+(mid-.5)*.12);wet=clamp(max(shore,smoothstep(.6,.78,1.-mid)*(1.-g))*(1.15-nn.b*.5),0.,1.);c*=mix(vec3(1.),mix(vec3(.62,.72,.66),vec3(.8,.74,.6),big),g);c*=mix(1.05,.4,wet)*(.55+.8*big)*smoothstep(-.75,.0,wP.y);c=mix(c,c*vec3(1.1,.98,.8),mid);`) + 'if(gv>.5){float l7=dot(c,vec3(.3,.59,.11));c=mix(vec3(l7),c,.70)*mix(vec3(.80,.88,.96),vec3(1.),mid)*(.74+.42*nn.b);}diffuseColor.rgb=c;')
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor=mix(.95,.34,wet);if(wP.y<-.03)roughnessFactor=.95;`)
       .replace('#include <normal_fragment_maps>', `if(wP.y>-.3){vec3 wn=normalize(vec3(gN.x*(1.-.6*wet),1.,gN.y*(1.-.6*wet)));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`).replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular*=mix(.5,.16,wet);' + ('reflectedLight.indirectDiffuse+=diffuseColor.rgb*sc*caus(wP.xz*.8)*.32*smoothstep(.02,-.3,wP.y);'));
   }; m.customProgramCacheKey = () => 'soil'; return m;
