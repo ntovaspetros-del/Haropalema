@@ -22,6 +22,7 @@ const ARMS = (() => {
     const f = build().kind(METAL); f(Box(.17, .12, .05), SI, [0, 0, 0]); f(Box(.18, .05, .056), GO, [0, .045, .002]); f(Cyl(.03, .03, .012, 16), GO, [0, -.01, .03], [PI / 2, 0, 0]); for (const q of [-1, 1]) f(Sph(.012, 8, 6), GO, [q * .055, -.015, .026]); f.kind(LEATHER); for (const q of [-1, 1]) f(Box(.018, .3, .01), '#3a2212', [q * .045, .2, -.01], [0, 0, q * .28]); A.palaska = f.geo() }
   { // μπαρουτοκέρατο
     const f = build().kind(BONE); f(new T.TubeGeometry(new T.CatmullRomCurve3([[-.16, .05, 0], [-.05, -.03, 0], [.08, -.03, 0], [.18, .06, 0]].map(p => new T.Vector3(...p))), 14, .032, 9), '#b7a57c'); f(Sph(.034, 10, 8), '#8a744c', [-.165, .053, 0]); f(Cyl(.008, .02, .07, 8), '#4a3a26', [.205, .085, 0], [0, 0, -.8]); f.kind(LEATHER); f(new T.TubeGeometry(new T.CatmullRomCurve3([[-.14, .07, 0], [0, .30, -.01], [.17, .08, 0]].map(p => new T.Vector3(...p))), 12, .006, 5), '#3a2212'); A.kerato = f.geo() }
+  A.giat = SPA.geo('s1'); A.pala = SPA.geo('b3'); // το παλιό σχήμα μένει πιο πάνω μόνο για να μην αλλάξει η σειρά των τυχαίων
   return A
 })();
 const barrels7 = (pts, s0 = .95) => { const m = new T.InstancedMesh(BAR, PROP, pts.length), o = new T.Object3D(), c = new T.Color(); pts.forEach(([x, y, z, lie], i) => { o.position.set(x, y, z); o.rotation.set(lie ? PI / 2 : 0, lie ? 0 : sr(TAU), 0); o.scale.setScalar(s0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); const v = sr(.82, 1.12); m.setColorAt(i, c.setRGB(v, v, v)) }); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m };

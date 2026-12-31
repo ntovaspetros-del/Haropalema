@@ -1,5 +1,5 @@
 // Οι εικόνες των αντικειμένων. Κάθε αντικείμενο του παιχνιδιού παίρνει sprite από εδώ.
-// items.webp: πλέγμα 12 × 10, ένα τετράγωνο ανά εικόνα. Η σειρά στη λίστα είναι η θέση στο πλέγμα.
+// items.webp: πλέγμα 12 × 11, ένα τετράγωνο ανά εικόνα. Η σειρά στη λίστα είναι η θέση στο πλέγμα.
 // [κλειδί, όνομα, θέση εξοπλισμού ή '', ελάχιστη σπανιότητα, μέγιστη σπανιότητα]
 // Εκκλησιαστικά είδη: ποτέ με θέση εξοπλισμού, για να μην πέφτουν τυχαία. Δίνονται μόνο από πρόσωπα και τόπους (IERA στο dorvas.js). keno: άδεια θέση στο πλέγμα.
 // Χωρίς θέση εξοπλισμού: δεν πέφτει ως λάφυρο, κρατιέται για αποστολές, δεξιότητες ή μελλοντική χρήση.
@@ -23,7 +23,8 @@ const ITEMS = [
   ['f1', 'Φέρμελη', 'garb', 1, 2], ['f2', 'Καπότο', 'garb', 1, 2], ['f3', 'Φέρμελη', 'garb', 1, 2], ['f4', 'Αντερί', 'garb', 1, 2], ['f5', 'Φέρμελη', 'garb', 2, 2], ['f6', 'Χρυσή φέρμελη', 'garb', 2, 2],
   ['y1', 'Γιλέκι', 'garb', 0, 0], ['y2', 'Γιλέκι', 'garb', 0, 1], ['y3', 'Μεϊντάνι', 'garb', 1, 2], ['y4', 'Μεϊντάνι', 'garb', 1, 2], ['y5', 'Γιλέκι', 'garb', 1, 2], ['y6', 'Τσαπράζι', 'garb', 2, 2],
   ['p1', 'Φουστανέλα', 'garb', 0, 1], ['p2', 'Βράκα', 'garb', 0, 0], ['p3', 'Φουστανέλα', 'garb', 1, 2], ['p4', 'Βράκα', 'garb', 0, 1], ['p5', 'Βράκα', 'garb', 0, 1], ['p6', 'Φουστανέλα', 'garb', 1, 2],
-  ['c1', 'Κάπα', 'garb', 0, 0], ['c2', 'Κάπα', 'garb', 0, 1], ['c3', 'Φλοκάτα', '', 0, 0], ['c4', 'Κάπα', 'garb', 0, 1], ['c5', 'Κάπα', 'garb', 1, 2], ['c6', 'Κάπα', 'garb', 2, 2]
+  ['c1', 'Κάπα', 'garb', 0, 0], ['c2', 'Κάπα', 'garb', 0, 1], ['c3', 'Φλοκάτα', '', 0, 0], ['c4', 'Κάπα', 'garb', 0, 1], ['c5', 'Κάπα', 'garb', 1, 2], ['c6', 'Κάπα', 'garb', 2, 2],
+  ...SPA.neo, ['keno', '', '', 0, 0], ['keno', '', '', 0, 0], ['keno', '', '', 0, 0], ['keno', '', '', 0, 0] // ενδέκατη σειρά: σπαθιά ζωγραφισμένα από τα ίδια τα μοντέλα του spathia.js
 ].map((q, n) => ({ n, k: q[0], name: q[1], slot: q[2], lo: q[3], hi: q[4] })), ITEM = Object.fromEntries(ITEMS.map(q => [q.k, q]));
 // Αντικείμενα με δικό τους όνομα: όνομα -> εικόνα. Κάθε νέο μοναδικό αντικείμενο μπαίνει εδώ.
 const UNIQUE = { 'Δρακοντιά': 'b6', 'Η Γλώσσα της Λάμιας': 'g3', 'Κάπα του Αερικού': 'c3', 'Δόντι του Βρικόλακα': 'nychi', 'Το Φυλαχτό του Διβαρά': 'dichty', 'Η Πέννα του Σχολάρχη': 'korakas', 'Το γιαταγάνι του πατέρα': 'b2' };
@@ -33,12 +34,12 @@ function picOf(it) { // και για λάφυρα από παλιές αποθ�
   if (it.ico && ITEM[it.ico]) return it.ico; if (UNIQUE[it.name]) return UNIQUE[it.name]; let h = 0; for (const c of it.name) h = (h * 31 + c.codePointAt(0)) >>> 0;
   const L = lootPics(it.slot, Math.min(2, it.rar)), M = L.filter(q => it.name.startsWith(q.name)), Q = M.length ? M : L; return Q[h % Q.length].k
 }
-const pic = (k, cls = '') => { const n = ITEM[k].n; return `<span class="ic ${cls}" style="background-position:${(n % 12) / 11 * 100}% ${(n / 12 | 0) / 9 * 100}%"></span>` };
-const picHead = i => `<div class="ihead"><span class="frame" style="--rc:${RC[i.rar]}">${pic(picOf(i))}</span><div><h3 class="r${i.rar}">${i.name}</h3>${RAR[i.rar]}, ${SLOT[i.slot].toLowerCase()}</div></div>`;
+const pic = (k, cls = '') => { const n = ITEM[k].n; return `<span class="ic ${cls}" style="background-position:${(n % 12) / 11 * 100}% ${(n / 12 | 0) / 10 * 100}%"></span>` };
+const picHead = i => `<div class="ihead"><span class="frame" style="--rc:${RC[i.rar]}">${pic(picOf(i))}</span><div><h3 class="r${i.rar}">${i.name}</h3>${RAR[i.rar]}, ${SLOT[i.slot].toLowerCase()}</div></div>${i.slot === 'blade' ? `<p class="nota">${SPA.note(picOf(i))}</p>` : ''}`;
 // Το ίδιο sprite όρθιο στον κόσμο, για λάφυρα στο έδαφος
 const itemTex = new T.TextureLoader().load('items.webp'); itemTex.anisotropy = 4; itemTex.encoding = T.sRGBEncoding;
 const itemMat = new T.MeshBasicMaterial({ map: itemTex, transparent: true, alphaTest: .35, side: T.DoubleSide, fog: false }), itemGeo = {};
 function picMesh(k, size = 1.05) {
-  if (!itemGeo[k]) { const n = ITEM[k].n, c = n % 12, r = n / 12 | 0, g = new T.PlaneGeometry(1, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (c + u.getX(i)) / 12, 1 - (r + 1 - u.getY(i)) / 10); itemGeo[k] = g }
+  if (!itemGeo[k]) { const n = ITEM[k].n, c = n % 12, r = n / 12 | 0, g = new T.PlaneGeometry(1, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (c + u.getX(i)) / 12, 1 - (r + 1 - u.getY(i)) / 11); itemGeo[k] = g }
   const m = new T.Mesh(itemGeo[k], itemMat); m.scale.setScalar(size); return m
 }

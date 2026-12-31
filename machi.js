@@ -42,6 +42,7 @@ const ea7 = x => x * x * (3 - 2 * x);
 const key7 = (m, u, i) => { const [a, b, c] = m.p.map(q => q[i]), f = (x, y, z) => (1 - u) * (1 - u) * x + 2 * u * (1 - u) * (2 * y - (x + z) / 2) + u * u * z; return a.length ? a.map((_, n) => f(a[n], b[n], c[n])) : f(a, b, c) };
 const hip7 = (m, u) => m.turn ? m.turn * u : P.wide && m.side ? m.side * HIP7 * (2 * u - 1) : 0; // πόσο στρίβει ολόκληρο το σώμα
 function swing7(J, atk, dt) {
+  xifos7(dt);
   const m = atk >= 0 && MOVE7[P.move]; if (P.va === undefined) P.va = P.a; P.va += adiff(P.va, P.a) * (1 - Math.exp(-dt * (m ? 15 : 22)));
   if (!m && on7 < .01) { on7 = 0; P.yw7 = P.pt7 = P.hp7 = P.lg7 = 0; hero.g.rotation.y = P.va; for (const k in QP7) QP7[k].copy(J[k].quaternion); return }
   const B0 = m && m.turn ? .26 : P.hvy ? .38 : .24, B1 = m && m.turn ? .90 : P.wide ? .80 : P.hvy ? .74 : .70; let lg = 0;
