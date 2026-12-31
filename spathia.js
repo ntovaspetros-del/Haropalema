@@ -3,7 +3,7 @@
 // Σύστημα: x προς τη μύτη, y προς τη ράχη (η κόψη κάτω), z το πάχος. Το χέρι στο 0.
 const SPA = (() => {
   const HI = !COARSE, GO = '#cfa04a', SI = '#c3c1b7', BR = '#bb9248', V = (a, b, k) => a + (b - a) * clamp(k, 0, 1), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) };
-  const put = (f, p, t, ix, col) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('tint', new T.Float32BufferAttribute(t, 3)); g.setIndex(ix); g.computeVertexNormals(); f(g, col, [0, 0, 0], [0, 0, 0], 1, 0) };
+  const put = (f, p, t, ix, col) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('tint', new T.Float32BufferAttribute(t, 3)); g.setIndex(ix); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < N.count; i++) if (hyp(N.getX(i), hyp(N.getY(i), N.getZ(i))) < .5) N.setXYZ(i, 0, 1, 0); f(g, col, [0, 0, 0], [0, 0, 0], 1, 0) };
   // λάμα: at(t) η μέση γραμμή, wd(t) πλάτος, th πάχος ράχης. orn: ως πού φτάνει το φυτικό κόσμημα, og: χρώμα του. T: ράχη σαν Τ, σημάδι της πάλας
   function lama(f, o) {
     const n = HI ? 78 : 34, x0 = .055, C = []; for (let i = 0; i <= n; i++) { const t = i / n, a = o.at(t), b = o.at(t + .004), q = o.at(t - .004), dx = b[0] - q[0], dy = b[1] - q[1], l = hyp(dx, dy); C.push([a[0] + x0, a[1], -dy / l, dx / l, o.wd(t), t]) }
