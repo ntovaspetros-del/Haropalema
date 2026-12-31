@@ -55,12 +55,25 @@ const PROS = [
 const JR = el7('jr', '<div class="box"><div class="top"><h2>Ημερολόγιο</h2><button class="btn q" id="jrX">Κλείσιμο</button></div><div class="now"></div><div class="tabs" role="tablist"></div><div class="pg"></div></div>'); let jrTab = 'story', jrBack = null;
 const jrIn = () => { const s = { Q1, Q2, Q3, lit, fil: FILO, zyg: ZYG }, L = [...MS7].filter(k => ISTO[k]); for (const m of MILE) if (ISTO[m.k] && m.on(s) && !L.includes(m.k)) L.push(m.k); return L.filter(k => MILE.find(m => m.k === k).on(s)) };
 const jrSig = () => jrIn().join('') + ERGA.map(q => q[1]() ? (q[2]() ? 'x' : q[3]().filter(s => s[1]).length) : '-').join('') + PROS.filter(p => p[1]()).length + (ZYG.lore || '').length + (FILO.tp || '').length + (ZYG.pougki ? 1 : 0);
+// με δυο λόγια: τι γίνεται ως τώρα, για όποιον έχασε το νήμα
+const sofar7 = () => { const F = FILO, z = ZYG.st;
+  if (F.dx > 5) return 'Κάποιος στην Πάτρα πληρώνει για να ξεθάβουν τους πεθαμένους μας και να τους ρωτούν ποιος κουβαλάει τα κρυφά γράμματα της Εταιρείας. Τη δεξαμενή όπου τους ρωτούσαν την έκλεισα. Μένει να μάθουμε ποιος είναι αυτός στην Πάτρα.';
+  if (F.dx > 3) return 'Στη δεξαμενή κάτω από το Παλιόκαστρο ρωτούσαν τους πεθαμένους. Έτσι έμαθαν για τον Νικόλα και το γράμμα. Όσα έμαθαν τα έστελναν σε κάποιον στην Πάτρα.';
+  if (F.vs > 3) return 'Ξεθάβουν πεθαμένους και τους κρατούν στο αλάτι για να μη λιώσουν. Τους ρωτούν κάπου κάτω από το Παλιόκαστρο όσα ήξεραν όταν ζούσαν, και στέλνουν τις απαντήσεις στην Πάτρα. Πρέπει να βρω το μέρος όπου τους ρωτούν.';
+  if (F.vs > 0) return 'Κάποιος πληρώνει δέκα γρόσια για κάθε πεθαμένο που ξεθάβουν. Το χαρτί που το λέει γράφτηκε με θαλασσινό νερό, άρα μάλλον στο Βασιλάδι. Πάω να δω ποιος το έγραψε.';
+  if (z > 8) return 'Οι πεθαμένοι γυρίζουν και θυμούνται όσα ήξεραν. Ο Αντρέας ο ράφτης, πεθαμένος, είπε στους ληστές πού έκρυβε το γράμμα ο Νικόλας. Έτσι χάνονται τα μυστικά της Φιλικής Εταιρείας.';
+  if (z > 0) return 'Ο Νικόλας, που κουβαλούσε ένα κρυφό γράμμα της Φιλικής Εταιρείας, χάθηκε στον Ζυγό. Πρέπει να τον βρω και να κάψω το γράμμα, πριν το πάρουν οι Τούρκοι.';
+  if (F.filikiMember) return 'Μπήκα στη Φιλική Εταιρεία, που ετοιμάζει κρυφά τον ξεσηκωμό. Οι άνθρωποι του πασά ανοίγουν τάφους και σηκώνουν τους πεθαμένους, για να μην τολμά κανείς να κυκλοφορήσει τη νύχτα.';
+  return 'Στα νησάκια έσβησαν τρία καντήλια, κι από τότε βγαίνουν πεθαμένοι. Αν τα ανάψω, θα ησυχάσουν.' };
 const PAGES = {
-  story: ['Ιστορία', () => { const L = jrIn(), end = L[L.length - 1], s = pack7(); return CHAP.map((c, i) => { if (!c[2](s)) return ''; const K = L.filter(k => ISTO[k][0] === i); return `<h3><small>${c[0]}</small>${c[1]}</h3>${i ? '' : `<p>Έφτασα ξένος στο Μισολόγγι, το 1819. Τα καντήλια στα νησάκια είχαν σβήσει, κι από τότε οι νεκροί δεν ησυχάζουν.</p>`}${K.map(k => `<p${k === end ? ' class="last"' : ''}>${esc7(ISTO[k][1]())}</p>`).join('')}` }).join('') }],
+  story: ['Ιστορία', () => { return `<h3>Με δυο λόγια</h3><p>${sofar7()}</p>` + story7() }],
+};
+const story7 = () => { const L = jrIn(), end = L[L.length - 1], s = pack7(); return CHAP.map((c, i) => { if (!c[2](s)) return ''; const K = L.filter(k => ISTO[k][0] === i); return `<h3><small>${c[0]}</small>${c[1]}</h3>${i ? '' : `<p>Έφτασα ξένος στο Μισολόγγι, το 1819. Τα καντήλια στα νησάκια είχαν σβήσει, κι από τότε οι νεκροί δεν ησυχάζουν.</p>`}${K.map(k => `<p${k === end ? ' class="last"' : ''}>${esc7(ISTO[k][1]())}</p>`).join('')}` }).join('') };
+Object.assign(PAGES, {
   quests: ['Αποστολές', () => { const V = ERGA.filter(q => q[1]()), on = V.filter(q => !q[2]()), off = V.filter(q => q[2]()); return (on.map(q => { const st = q[3](), n = st.findIndex(s => !s[1]); return `<h3>${q[0]}</h3><ul>${st.filter((s, i) => i <= n).map(s => `<li${s[1] ? ' class="ok"' : ''}>${esc7(s[0])}</li>`).join('')}</ul>` }).join('') || '<p>Καμία ανοιχτή αποστολή. Ρώτα στο χάνι και στο παζάρι.</p>') + (off.length ? `<h3>Τελείωσαν</h3><ul>${off.map(q => `<li class="ok">${q[0]}</li>`).join('')}</ul>` : '') }],
   people: ['Πρόσωπα', () => { const L = PROS.filter(p => p[1]()); return L.length ? `<dl>${L.map(p => `<dt>${p[0]}</dt><dd>${esc7(p[2]())}</dd>`).join('')}</dl>` : '<p>Δεν γνώρισα κανέναν ακόμα.</p>' }],
   notes: ['Γραφτά', () => { const L = [...DIARY.filter(d => !d.list && d.on()).map(d => [d.t, d.x()]), ...Object.keys(LORE).filter(k => (ZYG.lore || '').includes(k)).map(k => [LORE[k][1], LORE[k][3]])]; return L.length ? L.map(([t, x]) => `<details><summary>${esc7(t)}</summary><p>${esc7(x)}</p></details>`).join('') : '<p>Ό,τι χαρτί ή επιγραφή διαβάσεις στον Ζυγό μένει εδώ.</p>' }]
-};
+});
 function jrDraw() {
   const Tb = JR.querySelector('.tabs'), pg = JR.querySelector('.pg'), g = questTarget && $('#goal').textContent; JR.querySelector('.now').innerHTML = `<small>Τώρα, ${esc7($('#place').textContent)}</small>${esc7(g || '')}`;
   Tb.innerHTML = Object.entries(PAGES).map(([k, p]) => `<button role="tab" data-k="${k}" aria-selected="${k === jrTab}">${p[0]}</button>`).join(''); pg.innerHTML = PAGES[jrTab][1](); pg.scrollTop = 0; if (jrTab === 'story') { const l = pg.querySelector('.last'); if (l) pg.scrollTop = Math.max(0, l.offsetTop - pg.offsetTop - pg.clientHeight + l.offsetHeight + 24) }
