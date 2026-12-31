@@ -494,9 +494,9 @@ for (const k in MODELS) {
 }
 delete window.MODELS;
 // Επιπλέον κόκαλα: θώρακας και αστράγαλοι σε ήρωα και ανθρώπινους εχθρούς, και στον ήρωα δύο κομμάτια στην κάπα. Τα βάρη μοιράζονται εδώ, με ομαλό πέρασμα γύρω από κάθε νέα άρθρωση
-BK.push('ch', 'fL', 'fR', 'c2', 'c3'); const XB = { ch: 1.14, f: .095, c2: 1.02, c3: .60 }, HUM = 'kβφδσdgvυξθ';
+BK.push('ch', 'fL', 'fR', 'c2', 'c3'); const XB = { ch: 1.14, f: .095, c2: 1.02, c3: .60 }, HUM = 'kβφδσdgvυξθχ';
 // κομμένος νεκρός: ο βρικόλακας από τη μέση και πάνω, με ακανόνιστο σκίσιμο
-{ const S0 = G.m_v, P0 = S0.attributes.position, cut = (I, o) => { const L = [], ok = i => { const x = P0.getX(i), z = P0.getZ(i), y = P0.getY(i); return Math.abs(x) > .20 && y > .80 || y > .955 + .035 * Math.sin(x * 38 + z * 21) + .02 * Math.sin(z * 55) }; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (ok(a) && ok(b) && ok(c)) L.push(a, b, c) } const g = new T.BufferGeometry(); for (const k in o.attributes) g.setAttribute(k, o.attributes[k]); g.setIndex(L); g.boundingSphere = o.boundingSphere; return g }; G['m_ξ'] = cut(S0.index, S0); G['l_ξ'] = cut(G.l_v.index, G.l_v) }
+{ const S0 = G.m_v, P0 = S0.attributes.position, cut = (I, o) => { const L = [], ok = i => { const x = P0.getX(i), z = P0.getZ(i), y = P0.getY(i); return Math.abs(x) > .20 && y > .80 || y > .955 + .035 * Math.sin(x * 38 + z * 21) + .02 * Math.sin(z * 55) }; for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), c = I.getX(i + 2); if (ok(a) && ok(b) && ok(c)) L.push(a, b, c) } const g = new T.BufferGeometry(); for (const k in o.attributes) g.setAttribute(k, o.attributes[k]); g.setIndex(L); g.boundingSphere = o.boundingSphere; return g }; G['m_ξ'] = cut(S0.index, S0); G['l_ξ'] = cut(G.l_v.index, G.l_v); G['m_χ'] = G['m_ξ']; G['l_χ'] = G['l_ξ'] } // ο Σαβανωτής: μισό κορμί, τα υπόλοιπα είναι σάβανο
 { const id = n => BK.indexOf(n), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, B = { b: id('body'), kL: id('kL'), kR: id('kR'), x: id('x1') }, done = new Set;
   for (const key of [...HUM].flatMap(k => ['m_' + k, 'm_' + k.toUpperCase()])) { const g = G[key], me = key === 'm_k'; if (!g || done.has(g.attributes.skinIndex)) continue; done.add(g.attributes.skinIndex); const P0 = g.attributes.position, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array;
   for (let i = 0; i < P0.count; i++) { const y = P0.getY(i), m = {}; let hit = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k], b = I[i * 4 + k]; if (!w) continue; const put = (n, v) => { if (v > .5) m[n] = (m[n] || 0) + v }; if (b === B.b) { const t = sm(1.00, 1.27, y); hit = 1; put(B.b, w * (1 - t)); put(id('ch'), w * t) } else if (b === B.kL || b === B.kR) { const t = 1 - sm(.065, .150, y); hit = 1; put(b, w * (1 - t)); put(id(b === B.kL ? 'fL' : 'fR'), w * t) } else if (me && b === B.x) { const t = 1 - sm(.86, 1.18, y), u = 1 - sm(.44, .76, y); hit = 1; put(b, w * (1 - t)); put(id('c2'), w * t * (1 - u)); put(id('c3'), w * t * u) } else put(b, w) }
@@ -509,10 +509,10 @@ const SPEC = {
   l: { hip: .98, head: [1.46, 0], sh: [.15, 1.385, -.005], el: .27, x: [[0, .27, 0, 'hip'], [.3, .12, -.62, 'x1'], [-.12, .085, -1.2, 'x2']], eye: [.028, 1.66, .072, .0065] },
   x: { hip: 1.18, head: [1.64, .02], sh: [.24, 1.53, -.02], el: .33, eye: [.036, 1.79, .1, .009] }
 };
-{ const { leg, kn, ...o } = SPEC.v; SPEC['ξ'] = o }
+{ const { leg, kn, ...o } = SPEC.v; SPEC['ξ'] = o; SPEC['χ'] = { ...o, eye: 0 } }
 const eyeG = new T.SphereGeometry(1, 10, 8), SHADE = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide, fog: false }); // αόρατο σώμα με λίγα τρίγωνα που ρίχνει τη σκιά
 function rig(kind) {
-  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsdbwtmeghafjpiouyznκλβφδσντυρψξθζ'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
+  const g = new T.Group(), mat = vmat({ emissive: new T.Color(0), envMapIntensity: .75, side: 'kxsdbwtmeghafjpiouyznκλβφδσντυρψξθζχ'.includes(kind) ? T.DoubleSide : T.FrontSide }), o = { g, mat, kind }, J = {}, W0 = {}, s = SPEC[kind];
   const j = (n, x, y, z, par) => { const b = new T.Bone(), q = par ? W0[par] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); (par ? J[par] : g).add(b); J[n] = b; W0[n] = [x, y, z] };
   j('hip', 0, s.hip, 0); j('body', 0, s.hip, 0, 'hip'); j('head', 0, s.head[0], s.head[1], 'body');
   for (const [n, e, q] of [['aL', 'eL', 1], ['aR', 'eR', -1]]) { j(n, s.sh[0] * q, s.sh[1], s.sh[2], 'body'); const b = new T.Bone(); b.position.set(0, -s.el, 0); J[n].add(b); J[e] = b; J[n].rotation.z = ANG * q }

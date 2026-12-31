@@ -257,10 +257,41 @@ def tafoi():
     for bar in(3,13): S.put(bell(-12,8),bar*B+b,.09,.5,1.)
     for bar in(8,17,23): S.put(daouli(2),bar*B,.17,0,.8); S.put(daouli(2),bar*B+.5*b,.07,0,.8)
     return S.mix(5.,3200,1.1,.09),S.n
+# ---------- 10. Όσοι σηκώθηκαν: η μάχη στο κοιμητήρι. Καρδιά που χάνει χτύπους, δοξάρια που σφίγγουν ημιτόνιο με ημιτόνιο, και το ψαλίδι του ράφτη
+def snip(v=0): t=np.arange(int(.34*SR))/SR; e=lambda a,d: np.where(t>=a,np.exp(-np.maximum(t-a,0)/d),0); x=hp(rng.normal(size=len(t)),3200)*(.5*e(0,.030)+1.0*e(.105+.02*v,.016)); x+=sum(g*np.sin(2*np.pi*f*t+f)*(e(0,.05)*.3+e(.105+.02*v,.07)) for f,g in((3170,.35),(4630,.28),(6210,.2),(7480,.12))); return x/np.abs(x).max()
+def scrape(sm,T,up=0): # δοξάρι πίσω από τον καβαλάρη
+    n=int(T*SR); t=np.arange(n)/SR; x=np.zeros(n)
+    for d in(-.6,-.21,0,.33,.9,1.05): ph=np.cumsum(hz(sm+d+up*(t/T)**2+.10*np.sin(2*np.pi*(6.2+d)*t+d*9)))/SR; x+=(ph%1)*2-1
+    x=.5*bp(x,900,2600,1)+.6*bp(x,2600,5200,1)+.18*hp(rng.normal(size=n),2500); x*=(.55+.45*np.sin(2*np.pi*(9+5*t/T)*t))*(t/T)**1.6*np.minimum(1,(T-t)/.05); return x/np.abs(x).max()
+def nekroi():
+    e=60/152/2*1.0; B=11*e*1.0; S=Song(32*B); n=S.n; t=np.arange(n)/SR; L=n/SR; q=lambda f: round(f*L)/L # 11/8: το πόδι δεν βρίσκει πού να πατήσει
+    x=np.zeros(n)
+    for sm,g,k in((-24,1.,4),(-23.8,.7,7),(-23,.5,3),(-18,.22,5)): x+=g*(np.sin(2*np.pi*q(hz(sm))*t)+.45*np.sin(2*np.pi*q(hz(sm)*2)*t+1)+.2*np.sin(2*np.pi*q(hz(sm)*3)*t+2))*(.6+.4*np.sin(2*np.pi*k*t/L+k))
+    S.put(np.tanh(1.4*x)/1.4,0,.26,0,.2)
+    root=[0,0,1,0,-2,0,1,6]; ac=(0,3,7)
+    for bar in range(32):
+        T0=bar*B; r=root[bar//2%8]; thin=bar in(0,1,14,15); hot=bar>=16
+        for a,v,g in((0,2,.86),(3,0,.44),(7,2,.62)):
+            if thin and a: continue
+            S.put(daouli(v),T0+a*e,g,(v-1)*.12,.38)
+        if not thin:
+            for a in(0,1,3,4,5,7,8,9,10): S.put(bass(-24+r+(1 if a in(5,10) else 0),e*.8,.55 if a in ac else .35),T0+a*e,.40 if a in ac else .22,0,.05)
+            for a in range(11): S.put(tek(1 if a%4==3 else 0),T0+a*e,.05+.035*(a in ac),.4,.3)
+        if hot and not thin: S.put(snare(),T0+7*e,.26,0,.25,.5); bar%4==3 and [S.put(daouli(k%3),T0+(8+k*.5)*e,.36+.05*k,(-1)**k*.35,.3) for k in range(6)]
+    for t0,sm,g,p in((0,1,.24,-.6),(1.7,1,.30,.6),(5.5,0,.20,.2),(9.2,1,.24,-.5),(14.1,1,.32,.5),(14.9,0,.26,-.6),(15.4,1,.34,.1),(20.3,1,.22,.6),(25.6,0,.24,-.4),(29.2,1,.28,.3)): S.put(snip(sm),t0*B,g,p,.9)
+    for t0,sm,T,up,g,p in((1.,19,1.,1,.20,-.5),(3.,18,1.,3,.18,.5),(6.,19,2.,1,.24,0),(10.,13,2.,6,.20,-.4),(13.,24,1.,-12,.20,.4),(15.,19,1.,5,.34,0),(18.,25,2.,1,.20,.5),(22.,18,2.,7,.24,-.5),(26.,25,2.,1,.24,.3),(30.,24,2.,6,.34,0)): S.put(scrape(sm,T*B,up),t0*B,g,p,.6)
+    for i,c in enumerate([(0,1,6),(1,2,7),(-1,0,6),(1,6,7)]*2): S.put(pad((c[0]-12,c[1],c[2]),4*B+1.2,820 if i<4 else 1300),i*4*B-.6,.15,(-1)**i*.2,.6)
+    for t0,c,T,v,g in((2,(-24,-12,-11),6,'u',.24),(8,(-23,-12,-6),6,'o',.26),(16,(-12,-11,-6,1),4,'a',.30),(20,(-13,-12,-5.5,0),4,'a',.30),(24,(-12,-11,0,1),4,'a',.32),(28,(-11,-6,1,2),4,'a',.36)): S.put(voices(c,T*B,v,.9),t0*B,g,0,.9)
+    M=[[(0,1),(1,0),(3,6),(4,7),(5,6),(7,1),(9,0)],[(0,12),(3,13),(4,12),(7,7),(8,6),(10,7)],[(0,-5),(1,-6),(3,0),(7,1),(8,2),(9,1)],[(0,13),(1,12),(2,13),(3,18),(7,13),(8,12),(9,6),(10,1)]]
+    for bar,m in((4,0),(5,2),(8,1),(9,0),(12,3),(16,0),(17,3),(18,0),(19,1),(20,3),(21,2),(22,1),(24,3),(25,1),(26,3),(27,0),(28,3),(29,3),(30,1)):
+        for a,nn in M[m]: S.put(pluck(nn,.7,.9),bar*B+a*e+rng.normal()*.004,.34,-.3,.35); S.put(pluck(nn-12,.45,1.2),bar*B+a*e,.18,.3,.3)
+    for t0,sm in((0,-11),(8,-12),(16,-11),(23,-6),(24,-12)): S.put(bell(sm,7),t0*B,.20,.3 if sm>-12 else -.3,1.)
+    for t0,sm,T in((7,-12,2.4),(15,-11,2.4),(23,-12,2.6),(31,-6,1.6)): S.put(horn(sm,T),t0*B,.26,0,.7); S.put(horn(sm+1,T),t0*B+.05,.17,-.3,.7)
+    return S.mix(3.4,4600,1.0,.13),S.n
 if __name__=='__main__':
     pre=int(.5*SR)
     pick=sys.argv[1:]
-    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi)):
+    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi)):
         if pick and name not in pick: continue
         m,n=fn(); x=np.concatenate([m[-pre:],m,m[:pre]]); p=(np.clip(x,-1,1)*32767).astype('<i2')
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k',f'music_{name}.mp3'],input=p.tobytes(),check=True); print(name,'loop',n/SR)

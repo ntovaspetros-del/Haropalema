@@ -39,8 +39,8 @@ class Aeras extends T.Pass {
 const aeras = new Aeras; comp.insertPass(aeras, 1); aeras.setSize(W * PR, H * PR);
 /* ---------- τι φωτίζει και τι πατά στο χώμα, κάθε καρέ ---------- */
 function morfiStep(dt) {
-  if (!gvU.value) return; const L = LAMPS.filter(o => (!o.up || P.fl) && hyp(o.x - look.x, o.z - look.z) < 24).sort((a, b) => hyp(a.x - look.x, a.z - look.z) - hyp(b.x - look.x, b.z - look.z)); if (place === 'isles') L.push(...candles.filter(c => c.lit).map(c => ({ x: c.L.position.x, y: 1.9, z: c.L.position.z })));
-  const k = place === 'isles' ? 1 : inside() ? .35 : .95 + tod * .55; for (let i = 0; i < LMP7; i++) { const o = L[i]; o ? A7[i].set(o.x, o.y - .12, o.z, k * (.92 + Math.sin(time * 9 + i * 2) * .06 + Math.sin(time * 23 + i) * .03)) : A7[i].w = 0 }
+  if (!gvU.value) return; const L = LAMPS.filter(o => !o.nh && (!o.up || P.fl) && hyp(o.x - look.x, o.z - look.z) < 24).sort((a, b) => hyp(a.x - look.x, a.z - look.z) - hyp(b.x - look.x, b.z - look.z)); if (place === 'isles') L.push(...candles.filter(c => c.lit).map(c => ({ x: c.L.position.x, y: 1.9, z: c.L.position.z })));
+  const k = place === 'isles' ? 1 : inside() ? .35 : .95 + tod * .55; for (let i = 0; i < LMP7; i++) { const o = L[i]; o ? A7[i].set(o.x, (o.gy || o.y) - .12, o.z, k * (.92 + Math.sin(time * 9 + i * 2) * .06 + Math.sin(time * 23 + i) * .03)) : A7[i].w = 0 }
   let n = 0; const put = (x, y, z, r) => { if (n < CH7 && hyp(x - look.x, z - look.z) < 20) C7[n++].set(x, y, z, r) }; if (!P.bed7) put(P.x, P.y, P.z, .62); for (const e of E) if (e.st !== 'dead' && e.g.position.y > -.3 && e.g.position.y < .2) put(e.x, 0, e.z, e.r * 1.25 * Math.max(1, e.sc * .8)); for (const q of NPCS) if (q.place === place && q.r.g.visible) put(q.x, q.y || 0, q.z, .60); for (; n < CH7; n++)C7[n].w = 1e-4, C7[n].y = -99;
   aeras.m2.uniforms.fg.value = inside() ? .25 : 1; lantern.intensity *= inside() ? .8 : .62; if (place !== 'isles' && !inside()) for (const c of candles) c.L.intensity *= 1.35; agoraStep(dt)
 }

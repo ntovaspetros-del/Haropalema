@@ -19,7 +19,7 @@ const TOPOS = {
 };
 function learn7(k) { if (got7(k)) return; FILO.tp = (FILO.tp ? FILO.tp + ',' : '') + k; gain(8); tn(392, 523, .4, .08); toast(TOPOS[k][0], 'Γράφτηκε στο ημερολόγιο'); save() }
 // κειμήλιο στον ντορβά, ή στο σεντούκι αν δεν χωρά
-const give7 = it => { it = { slot: 'charm', power: '', kei: 1, ...it }; const b = P.bag.length < 16; (b ? P.bag : chest).push(it); sfx.leg(); toast(it.name, b ? 'Κειμήλιο, στον ντορβά σου' : 'Κειμήλιο, στο σεντούκι σου'); ui.bag(); save() };
+const give7 = it => { it = { slot: 'charm', power: '', kei: 1, ...it }; P.kei.push(it); sfx.leg(); toast(it.name, 'Κειμήλιο, στον ντορβά σου'); ui.bag(); save() };
 // άνθρωπος με λίγα θέματα: πρώτη φορά συστήνεται, μετά διαλέγεις τι ρωτάς. T: [ερώτηση, [σελίδες], κλειδί του TOPOS, πότε]
 const folk7 = (id, first, hail, T, extra) => { const menu = (n, txt) => say(n, txt || (typeof hail === 'function' ? hail() : hail), [...(extra ? extra(n, menu) : []), ...T.filter(t => !t[3] || t[3]()).map(t => [t[0], () => tell(n, t[1], [['Να σε ρωτήσω κάτι άλλο', () => { t[2] && learn7(t[2]); menu(n) }], ['Στο καλό', () => { bye(); t[2] && learn7(t[2]) }]])]), ['Στο καλό', bye]]); return n => { if ((FILO.mt || '').split(',').includes(id)) return menu(n); tell(n, first, [['Να σε ρωτήσω κάτι', () => { met7(id); menu(n) }], ['Στο καλό', () => { met7(id); bye() }]]) } };
 const met7 = id => { if (!(FILO.mt || '').split(',').includes(id)) { FILO.mt = (FILO.mt ? FILO.mt + ',' : '') + id; save() } }, know7 = id => (FILO.mt || '').split(',').includes(id);
