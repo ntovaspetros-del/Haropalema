@@ -1,5 +1,5 @@
 // Οι εικόνες των αντικειμένων. Κάθε αντικείμενο του παιχνιδιού παίρνει sprite από εδώ.
-// items.webp: πλέγμα 12 × 11, ένα τετράγωνο ανά εικόνα. Η σειρά στη λίστα είναι η θέση στο πλέγμα.
+// items.webp: πλέγμα 12 × 15, ένα τετράγωνο ανά εικόνα. Η σειρά στη λίστα είναι η θέση στο πλέγμα.
 // [κλειδί, όνομα, θέση εξοπλισμού ή '', ελάχιστη σπανιότητα, μέγιστη σπανιότητα]
 // Εκκλησιαστικά είδη: ποτέ με θέση εξοπλισμού, για να μην πέφτουν τυχαία. Δίνονται μόνο από πρόσωπα και τόπους (IERA στο dorvas.js). keno: άδεια θέση στο πλέγμα.
 // Χωρίς θέση εξοπλισμού: δεν πέφτει ως λάφυρο, κρατιέται για αποστολές, δεξιότητες ή μελλοντική χρήση.
@@ -24,22 +24,26 @@ const ITEMS = [
   ['y1', 'Γιλέκι', 'garb', 0, 0], ['y2', 'Γιλέκι', 'garb', 0, 1], ['y3', 'Μεϊντάνι', 'garb', 1, 2], ['y4', 'Μεϊντάνι', 'garb', 1, 2], ['y5', 'Γιλέκι', 'garb', 1, 2], ['y6', 'Τσαπράζι', 'garb', 2, 2],
   ['p1', 'Φουστανέλα', 'garb', 0, 1], ['p2', 'Βράκα', 'garb', 0, 0], ['p3', 'Φουστανέλα', 'garb', 1, 2], ['p4', 'Βράκα', 'garb', 0, 1], ['p5', 'Βράκα', 'garb', 0, 1], ['p6', 'Φουστανέλα', 'garb', 1, 2],
   ['c1', 'Κάπα', 'garb', 0, 0], ['c2', 'Κάπα', 'garb', 0, 1], ['c3', 'Φλοκάτα', '', 0, 0], ['c4', 'Κάπα', 'garb', 0, 1], ['c5', 'Κάπα', 'garb', 1, 2], ['c6', 'Κάπα', 'garb', 2, 2],
-  ...SPA.neo, ['lyra', 'Λύρα', '', 0, 0], ['talaro', 'Κολονάτο τάλαρο', '', 0, 0], ['avgo', 'Αυγοτάραχο', '', 0, 0], ['stafida', 'Σταφίδα', '', 0, 0] // ενδέκατη σειρά: σπαθιά από τα μοντέλα του spathia.js, και τέσσερα του istoria.js
+  ...SPA.neo, ['lyra', 'Λύρα', '', 0, 0], ['talaro', 'Κολονάτο τάλαρο', '', 0, 0], ['avgo', 'Αυγοτάραχο', '', 0, 0], ['stafida', 'Σταφίδα', '', 0, 0], // ενδέκατη σειρά: σπαθιά από τα μοντέλα του spathia.js, και τέσσερα του istoria.js
+  // του στυλίστα, 1 ως 18: ό,τι κρατούν και αφήνουν τα πρόσωπα στις νέες περιοχές
+  ['zournas', 'Ζουρνάς', '', 0, 0], ['ntaouli', 'Νταούλι', '', 0, 0], ['ntaouloxylo', 'Νταουλόξυλο', '', 0, 0], ['alatovarelo', 'Αλατοβάρελο', '', 0, 0], ['tsigkeli', 'Τσιγκέλι του νερού', '', 0, 0], ['klidia_nerou', 'Κλειδιά του Νεροκράτη', '', 0, 0], ['pena_grafia', 'Πένα του γραφιά', '', 0, 0], ['fitili', 'Φιτίλι του κανονιέρη', '', 0, 0], ['koutala', 'Κουτάλα της Βάγιας', '', 0, 0], ['sfyri', 'Σφυρί του σήμαντρου', '', 0, 0], ['foresia', 'Φορεσιά του πεθαμένου', '', 0, 0], ['dichty_asi', 'Δίχτυ της Ασημίνας', '', 0, 0], ['magkoura', 'Μαγκούρα του Λιάκου', '', 0, 0], ['kazani', 'Καζάνι της γιορτής', '', 0, 0], ['dach_rini', 'Δαχτυλίδι της Κυρα-Ρήνης', '', 0, 0], ['dema', 'Σφραγισμένο δέμα', '', 0, 0], ['katalogos', 'Ο κατάλογος των ρωτημένων', '', 0, 0], ['maniki', 'Το μανίκι του Αντρέα', '', 0, 0],
+  // του στυλίστα, 23 ως 48: έτοιμα για μετά. Χωρίς θέση εξοπλισμού δεν πέφτουν ποτέ, ώσπου να τα ζητήσει ένα κεφάλαιο
+  ['tampouras', 'Ταμπουράς', '', 0, 0], ['fanari_pyro', 'Φανάρι του πυροφανιού', '', 0, 0], ['mantili', 'Μεταξωτό μαντίλι', '', 0, 0], ['rosoli', 'Μπουκάλι ροσόλι', '', 0, 0], ['plaka', 'Πλάκα με κοντύλι', '', 0, 0], ['apochi', 'Απόχη', '', 0, 0], ['pezovolos', 'Πεζόβολος', '', 0, 0], ['fountouki', 'Φουντούκι', '', 0, 0], ['kousteki', 'Κουστέκι', '', 0, 0], ['palaska', 'Παλάσκα', '', 0, 0], ['medoulari', 'Μεδουλάρι', '', 0, 0], ['charmpi', 'Χαρμπί', '', 0, 0], ['posi', 'Πόσι', '', 0, 0], ['selachi', 'Σελάχι', '', 0, 0], ['klidi_asim', 'Ασημένιο κλειδί της εκκλησίας', '', 0, 0], ['sfragida_kap', 'Σφραγίδα του καπετάνιου', '', 0, 0], ['flampouro', 'Φλάμπουρο', '', 0, 0], ['potiri_lefk', 'Ποτήρι της Λευκάδας', '', 0, 0], ['gramma_pasa', 'Το γράμμα του πασά', '', 0, 0], ['aforismos', 'Το χαρτί του αφορισμού', '', 0, 0], ['fysekia', 'Φυσέκια και βόλια', '', 0, 0], ['lithari', 'Λιθάρι του αγώνα', '', 0, 0], ['koudouni', 'Κουδούνι του κριαριού', '', 0, 0], ['tsarouchia', 'Τσαρούχια', '', 0, 0], ['fesi', 'Φέσι με φούντα', '', 0, 0], ['spathi_malamou', 'Το ραγισμένο σπαθί του Μάλαμου', '', 0, 0]
 ].map((q, n) => ({ n, k: q[0], name: q[1], slot: q[2], lo: q[3], hi: q[4] })), ITEM = Object.fromEntries(ITEMS.map(q => [q.k, q]));
 // Αντικείμενα με δικό τους όνομα: όνομα -> εικόνα. Κάθε νέο μοναδικό αντικείμενο μπαίνει εδώ.
 const UNIQUE = { 'Δρακοντιά': 'b6', 'Η Γλώσσα της Λάμιας': 'g3', 'Κάπα του Αερικού': 'c3', 'Δόντι του Βρικόλακα': 'nychi', 'Το Φυλαχτό του Διβαρά': 'dichty', 'Η Πέννα του Σχολάρχη': 'korakas', 'Το γιαταγάνι του πατέρα': 'b2' };
 const SKILLPIC = { blade: 'b2', gun: 'g1', dash: 'sandalia', keg: 'pithari', raki: 'giatriko' };
 const lootPics = (slot, rar) => ITEMS.filter(q => q.slot === slot && rar >= q.lo && rar <= q.hi);
 function picOf(it) { // και για λάφυρα από παλιές αποθηκεύσεις, που δεν έχουν ico
-  if (it.ico && ITEM[it.ico]) return it.ico; if (UNIQUE[it.name]) return UNIQUE[it.name]; let h = 0; for (const c of it.name) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  if (it.name === 'Το δαχτυλίδι της Κυρα-Ρήνης') return 'dach_rini'; if (it.ico && ITEM[it.ico]) return it.ico; if (UNIQUE[it.name]) return UNIQUE[it.name]; let h = 0; for (const c of it.name) h = (h * 31 + c.codePointAt(0)) >>> 0;
   const L = lootPics(it.slot, Math.min(2, it.rar)), M = L.filter(q => it.name.startsWith(q.name)), Q = M.length ? M : L; return Q[h % Q.length].k
 }
-const pic = (k, cls = '') => { const n = ITEM[k].n; return `<span class="ic ${cls}" style="background-position:${(n % 12) / 11 * 100}% ${(n / 12 | 0) / 10 * 100}%"></span>` };
+const pic = (k, cls = '') => { const n = ITEM[k].n; return `<span class="ic ${cls}" style="background-position:${(n % 12) / 11 * 100}% ${(n / 12 | 0) / 14 * 100}%"></span>` };
 const picHead = i => `<div class="ihead"><span class="frame" style="--rc:${RC[i.rar]}">${pic(picOf(i))}</span><div><h3 class="r${i.rar}">${i.name}</h3>${RAR[i.rar]}, ${SLOT[i.slot].toLowerCase()}</div></div>${i.slot === 'blade' ? `<p class="nota">${SPA.note(picOf(i))}</p>` : ''}`;
 // Το ίδιο sprite όρθιο στον κόσμο, για λάφυρα στο έδαφος
 const itemTex = new T.TextureLoader().load('items.webp'); itemTex.anisotropy = 4; itemTex.encoding = T.sRGBEncoding;
 const itemMat = new T.MeshBasicMaterial({ map: itemTex, transparent: true, alphaTest: .35, side: T.DoubleSide, fog: false }), itemGeo = {};
 function picMesh(k, size = 1.05) {
-  if (!itemGeo[k]) { const n = ITEM[k].n, c = n % 12, r = n / 12 | 0, g = new T.PlaneGeometry(1, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (c + u.getX(i)) / 12, 1 - (r + 1 - u.getY(i)) / 11); itemGeo[k] = g }
+  if (!itemGeo[k]) { const n = ITEM[k].n, c = n % 12, r = n / 12 | 0, g = new T.PlaneGeometry(1, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, (c + u.getX(i)) / 12, 1 - (r + 1 - u.getY(i)) / 15); itemGeo[k] = g }
   const m = new T.Mesh(itemGeo[k], itemMat); m.scale.setScalar(size); return m
 }

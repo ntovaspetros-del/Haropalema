@@ -1,0 +1,70 @@
+path,group,name
+cast/01.png,cast,Σελίμ
+cast/02.png,cast,Ρετζέπ
+cast/03.png,cast,Μουσταφάς
+cast/04.png,cast,Ασημίνα
+cast/05.png,cast,Ο Παστωμένος
+cast/06.png,cast,Η Κυρα-Ρήνη
+cast/07.png,cast,Λεωνής
+cast/08.png,cast,Παπα-Ανέστης
+cast/09.png,cast,Ο Νεροκράτης
+cast/10.png,cast,Γρηγόριος
+cast/11.png,cast,Νεόφυτος
+cast/12.png,cast,Βάγια
+cast/13.png,cast,Φροσύνη
+cast/14.png,cast,Γερο-Λιάκος
+cast/15.png,cast,Θανάσης ο μπαϊρακτάρης
+cast/16.png,cast,Λάμπης ο ζουρνατζής
+cast/17.png,cast,Νάσος
+cast/18.png,cast,Γιώργης με το νταούλι
+items/01.png,new,Ζουρνάς
+items/02.png,new,Νταούλι
+items/03.png,new,Νταουλόξυλο
+items/04.png,new,Αλατοβάρελο
+items/05.png,new,Τσιγκέλι του νερού
+items/06.png,new,Κλειδιά του Νεροκράτη
+items/07.png,new,Πένα του γραφιά
+items/08.png,new,Φιτίλι του κανονιέρη
+items/09.png,new,Κουτάλα της Βάγιας
+items/10.png,new,Σφυρί του σήμαντρου
+items/11.png,new,Φορεσιά του πεθαμένου
+items/12.png,new,Δίχτυ της Ασημίνας
+items/13.png,new,Μαγκούρα του Λιάκου
+items/14.png,new,Καζάνι της γιορτής
+items/15.png,new,Δαχτυλίδι της Κυρα-Ρήνης
+items/16.png,new,Σφραγισμένο δέμα
+items/17.png,new,Ο κατάλογος των ρωτημένων
+items/18.png,new,Το μανίκι του Αντρέα
+items/19.png,new,Λύρα και δοξάρι
+items/20.png,new,Τρυπημένο τάλαρο
+items/21.png,new,Αυγοτάραχο
+items/22.png,new,Σταφίδα κορινθιακή
+items/23.png,future,Ταμπουράς
+items/24.png,future,Φανάρι του πυροφανιού
+items/25.png,future,Μεταξωτό μαντίλι
+items/26.png,future,Μπουκάλι ροσόλι
+items/27.png,future,Πλάκα με κοντύλι
+items/28.png,future,Απόχη
+items/29.png,future,Πεζόβολος
+items/30.png,future,Φουντούκι · χρυσό νόμισμα
+items/31.png,future,Κουστέκι
+items/32.png,future,Παλάσκα
+items/33.png,future,Μεδουλάρι
+items/34.png,future,Χαρμπί
+items/35.png,future,Πόσι
+items/36.png,future,Σελάχι
+items/37.png,future,Ασημένιο κλειδί της εκκλησίας
+items/38.png,future,Σφραγίδα του καπετάνιου
+items/39.png,future,Φλάμπουρο
+items/40.png,future,Ποτήρι της Λευκάδας
+items/41.png,future,Το γράμμα του πασά
+items/42.png,future,Το χαρτί του αφορισμού
+items/43.png,future,Φυσέκια και βόλια
+items/44.png,future,Λιθάρι του αγώνα
+items/45.png,future,Κουδούνι του κριαριού
+items/46.png,future,Τσαρούχια
+items/47.png,future,Φέσι με φούντα
+items/48.png,future,Το ραγισμένο σπαθί του Μάλαμου
+maps/01.png,map,Άη-Συμιός
+maps/02.png,map,Βασιλάδι
+maps/03.png,map,Η δεξαμενή της Κυρα-Ρήνης
