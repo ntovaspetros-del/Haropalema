@@ -11,7 +11,7 @@ const TROP = {
 const axia = (i, t) => i ? i.af.reduce((s, a) => s + a[1] / AF[a[0]][1] * (t.w[a[0]] || 0), 0) + (t.pw[i.power] || 0) : -1;
 function armatose(k) {
   const t = TROP[k], b = { d: S.dmg, h: S.hp, c: S.crit, a: S.as }; let n = 0; for (const s of Object.keys(SLOT)) { const best = P.bag.filter(i => i.slot === s).sort((x, y) => axia(y, t) - axia(x, t))[0]; if (!best || axia(best, t) <= axia(P.eq[s], t) + .01) continue; const o = P.eq[s], at7 = P.bag.indexOf(best); P.eq[s] = best; o ? P.bag[at7] = o : P.bag.splice(at7, 1); n++ }
-  stats(); const D = (x, y, u = '') => Math.round(x) === Math.round(y) ? '' : `${Math.round(x)}${u} → <b>${Math.round(y)}${u}</b>`, L = [['ζημιά', D(b.d, S.dmg)], ['ζωή', D(b.h, S.hp)], ['καίριο', D(b.c, S.crit, '%')], ['ταχύτητα', D((b.a - 1) * 100, (S.as - 1) * 100, '%')]].filter(q => q[1]); ui.sel = null; sel7 = null; if (n) sfx.get(); save(); ui.bag();
+  stats(); const D = (x, y, u = '') => Math.round(x) === Math.round(y) ? '' : `${Math.round(x)}${u} › <b>${Math.round(y)}${u}</b>`, L = [['ζημιά', D(b.d, S.dmg)], ['ζωή', D(b.h, S.hp)], ['καίριο', D(b.c, S.crit, '%')], ['ταχύτητα', D((b.a - 1) * 100, (S.as - 1) * 100, '%')]].filter(q => q[1]); ui.sel = null; sel7 = null; if (n) sfx.get(); save(); ui.bag();
   $('#det').innerHTML = n ? `<h3>${t.n}</h3><p>${n === 1 ? 'Άλλαξε ένα κομμάτι.' : `Άλλαξαν ${n} κομμάτια.`}</p><ul>${L.map(q => `<li>${q[0]} ${q[1]}</li>`).join('')}</ul>` : `<h3>${t.n}</h3><p>Φοράς ήδη ό,τι καλύτερο έχεις.</p>`
 }
 /* ---------- παράθυρο ---------- */
