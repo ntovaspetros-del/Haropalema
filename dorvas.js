@@ -17,13 +17,7 @@ function armatose(k) {
 /* ---------- παράθυρο ---------- */
 let sel7 = null, sure7 = 0; // sel7: Set όταν διαλέγεις πολλά
 {
-  const st = document.createElement('style'); st.textContent = `
-#arm{margin:0 0 14px}#arm>span{display:block;color:#cfae6c;font-weight:700;margin-bottom:6px}#arm div{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#arm button{padding:8px 6px;min-height:52px;background:#101b19;box-shadow:0 0 0 1px #77694a;border-radius:3px;font-size:17px;line-height:1.15;color:var(--ink)}#arm button small{display:block;color:var(--dim);font-size:13px;margin-top:2px}#arm button:hover,#arm button:focus-visible{box-shadow:0 0 0 2px #d9a94a}
-#many{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 9px}#many button{padding:9px 14px;min-height:44px;background:#101b19;box-shadow:0 0 0 1px #5f573e;border-radius:3px;font-size:16px}#many button.go{font-family:inherit;background:#7e1a22;box-shadow:0 0 0 1px #c8564a;color:#fbeedb}#many button:disabled{opacity:.45}
-.bag button.mk{box-shadow:0 0 0 3px #d2483c}.bag button.mk::after{content:"✓";position:absolute;left:4px;top:0;color:#ffb0a4;font-size:18px;font-weight:800}.bag.many button.kei{opacity:.4}.bag button.kei i.kk{position:absolute;left:3px;bottom:1px;width:15px;height:15px}.bag button i.kk svg{width:15px;height:15px;position:static;display:block}
-#sure .box{width:min(430px,100%)}#sure p{font-size:18px;line-height:1.45;color:#ded3ba;margin:12px 0 20px}#sure .row{display:flex;gap:10px;flex-wrap:wrap}#sure{z-index:20}
-#fade{white-space:pre-line}@media(max-width:700px){#arm button small{font-size:12px}}`; document.head.append(st);
-  const a = document.createElement('div'); a.id = 'arm'; a.innerHTML = `<span>Αρματώσου μόνος σου</span><div>${Object.entries(TROP).map(([k, t]) => `<button data-arm="${k}">${t.n}<small>${t.s}</small></button>`).join('')}</div>`; $('#eq').before(a); const m = document.createElement('div'); m.id = 'many'; $('#bag').before(m);
+  const a = document.createElement('div'); a.id = 'arm'; a.innerHTML = `<span>Αρματώσου μόνος σου</span><div>${Object.entries(TROP).map(([k, t]) => `<button data-arm="${k}"><i class="g7"></i>${t.n}<small>${t.s}</small></button>`).join('')}</div>`; $('#eq').before(a); const m = document.createElement('div'); m.id = 'many'; $('#bag').before(m);
   const q = document.createElement('div'); q.id = 'sure'; q.className = 'veil'; q.hidden = true; q.setAttribute('role', 'alertdialog'); q.innerHTML = '<div class="box"><h2>Είσαι σίγουρος;</h2><p></p><div class="row"><button class="btn" data-y="1">Πέτα τα</button><button class="btn q" data-y="0">Όχι, κράτα τα</button></div></div>'; document.body.append(q);
 }
 const KEIC = '<i class="kk"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="#7e1a22" stroke="#e2c48a" stroke-width="1.6"/><path d="M8 4.500v7M5.500 7h5" stroke="#f3dca6" stroke-width="1.500"/></svg></i>'.replace('M8 4.500v7M5.500 7h5', 'M5 8.200l2.200 2.300L11.200 5.800');

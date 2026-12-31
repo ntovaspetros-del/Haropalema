@@ -190,7 +190,7 @@ RUM.push('Κάτω στη Σκάλα ήρθε ένας Πατρινός με σ�
 
 /* ---------- ημερολόγιο ---------- */
 PAGES.topos = ['Ο τόπος', () => { const K = Object.keys(TOPOS), L = K.filter(got7); return (L.length ? L.map(k => { const [t, x, s] = TOPOS[k]; return `<details><summary>${esc7(t)}</summary><p>${esc7(x)}</p><p class="src7">Πηγή: ${esc7(s)}</p></details>` }).join('') : '<p>Ρώτα τους ανθρώπους στη Σκάλα και στο παζάρι για τον τόπο τους. Ό,τι μάθεις μένει εδώ.</p>') + (L.length ? `<p class="fin">Έμαθες ${L.length} από ${K.length}.</p>` : '') }];
-{ const s = document.createElement('style'); s.textContent = '#jr .src7{font-size:15px;color:#b3a27c}@media(max-width:700px){#jr .tabs button{padding:8px 2px;font-size:14px}}'; document.head.append(s) }
+
 ERGA.push(
   ['Τα σφραγισμένα βαρέλια', () => FILO.sf > 0, () => FILO.sf > 4, () => [['Μίλα με τον Στάμο στο κουμέρκι, στη Σκάλα', FILO.sf > 1], ['Ζήτα αυγοτάραχο από τον Γιακουμή, στη λόντζα', FILO.sf > 2], ['Δώσε το στον Στάμο', FILO.sf > 3], ['Πες το στον Σταύρο τον Πατρινό', FILO.sf > 4]]],
   ['Η στάχτη της Πάργας', () => FILO.pg > 0, () => FILO.pg > 2, () => [['Άφησε τη στάχτη στην άκρη της Σκάλας', FILO.pg > 1], ['Γύρνα στη Μαλάμω', FILO.pg > 2]]],

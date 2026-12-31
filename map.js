@@ -12,22 +12,22 @@ function mapBack() {
   const lines = W8[place] ? W8[place].C : place === 'zygos' ? zMapC().map(c => ({ ax: c.a.x, az: c.a.z, bx: c.b.x, bz: c.b.z, z: 1 })) : place === 'isles' ? BR : place === 'town' ? [PIER, ...DECK7] : [], pts = floors.flat().concat(lines.map(b => [b.bx, b.bz])).map(p => mapTurn(...p)), U = pts.map(p => p[0]), V = pts.map(p => p[1]), lo = [Math.min(...U), Math.min(...V)], hi = [Math.max(...U), Math.max(...V)];
   mapV = { u: (lo[0] + hi[0]) / 2, v: (lo[1] + hi[1]) / 2, s: S * .9 / Math.max(hi[0] - lo[0], hi[1] - lo[1]), c: S / 2, k: S / 230 };
   const path = L => { g.beginPath(); L.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](...mapPt(...p))) }, fill = (L, c, e) => { path(L); g.closePath(); g.fillStyle = c; g.fill(); if (e) { g.strokeStyle = e; g.lineWidth = 1.2 * mapV.k; g.stroke() } }, line = (L, w, c) => { path(L); g.strokeStyle = c; g.lineWidth = w * mapV.s; g.lineCap = g.lineJoin = 'round'; g.stroke() };
-  for (const b of lines) line([[b.ax, b.az], [b.bx, b.bz]], b.z ? 5 : 3, b.z ? '#4a5138' : '#8a6a42');
-  for (const f of floors) fill(f, R ? '#5d5546' : '#4a5138', R ? '' : '#a3956c');
-  if (place === 'town') { ROADS.forEach(l => { const L = l.map(p => [TC.x + p[0], p[1]]); g.save(); path(floors[0]); g.clip(); line(L, 3, '#94815a'); g.restore() }); PLAZA.forEach(([p, r]) => fill(ring(TC.x + p[0], p[1], r * .8), '#94815a')); BOX.filter(b => b.x > 150 && b.z < 150 && Math.min(b.w, b.d) > 1.4).forEach(b => fill(rect(b), '#a34a30', '#2b1812')) }
+  for (const b of lines) line([[b.ax, b.az], [b.bx, b.bz]], b.z ? 5 : 3, b.z ? '#a98f5f' : '#7d5a36');
+  for (const f of floors) fill(f, R ? '#a98f5f' : '#b49a68', R ? '' : '#3a2616');
+  if (place === 'town') { ROADS.forEach(l => { const L = l.map(p => [TC.x + p[0], p[1]]); g.save(); path(floors[0]); g.clip(); line(L, 3, '#dcc897'); g.restore() }); PLAZA.forEach(([p, r]) => fill(ring(TC.x + p[0], p[1], r * .8), '#dcc897')); BOX.filter(b => b.x > 150 && b.z < 150 && Math.min(b.w, b.d) > 1.4).forEach(b => fill(rect(b), '#8a4a38', '#2b1812')) }
 }
 function drawMap() {
   if (!mapOn) return; const key = [place, mapEl.clientWidth, inside() && ROOMS[place].doors.map(q => q.open), place === 'zygos' && ZYG.seen + ZYG.st].join(); if (key !== mapFor) { mapFor = key; mapBack() }
-  const k = mapV.k, dot = (o, r, c) => { mx.beginPath(); mx.arc(...mapPt(o.x, o.z), r * k, 0, TAU); mx.fillStyle = c; mx.fill(); mx.strokeStyle = '#0b1110'; mx.lineWidth = k; mx.stroke() }, word = (t, x, z, c, s, dy = 0) => { const [u, v] = mapPt(x, z); mx.font = `600 ${s * k}px "Alegreya Sans",sans-serif`; mx.lineWidth = 3 * k; mx.strokeStyle = '#0b1110'; mx.strokeText(t, u, v + dy * k); mx.fillStyle = c; mx.fillText(t, u, v + dy * k) };
+  const k = mapV.k, dot = (o, r, c) => { mx.beginPath(); mx.arc(...mapPt(o.x, o.z), r * k, 0, TAU); mx.fillStyle = c; mx.fill(); mx.strokeStyle = '#f0e2bd'; mx.lineWidth = 1.2 * k; mx.stroke() }, word = (t, x, z, c, s, dy = 0) => { const [u, v] = mapPt(x, z); mx.font = `600 ${s * k}px "Alegreya Sans",sans-serif`; mx.lineWidth = 3.4 * k; mx.strokeStyle = '#ead9b0'; mx.strokeText(t, u, v + dy * k); mx.fillStyle = c; mx.fillText(t, u, v + dy * k) };
   mx.clearRect(0, 0, mapEl.width, mapEl.height); mx.drawImage(mapBg, 0, 0); mx.textAlign = 'center'; mx.lineJoin = 'round';
-  if (place === 'town') for (const n of mapNames()) word(n[0], n[1], n[2], '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
-  if (place === 'zygos') for (const [n, id] of zMapN()) word(n, ZDI[id].x, ZDI[id].z, '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
-  if (NAM8[place]) for (const n of NAM8[place]) word(n[0], n[1], n[2], '#e9dfc4', mapEl.clientWidth < 200 ? 15 : 12.5);
-  if (place === 'isles') for (let i = 1; i < 4; i++) dot(candles[i], 3.6, lit[i] ? '#ffb347' : '#6d7472');
-  for (const n of NPCS) if (n.place === place && zKnown(n)) dot(n, 2.4, '#e9dfc4'); for (const n of targets()) if (n.mark && n.mark() && zKnown(n)) word(n.mark(), n.x, n.z, '#ffc24a', 19, -4);
-  for (const e of E) if (e.st !== 'dead') dot(e, e.boss ? 5 : 2.6, '#e0353c');
-  const t = questTarget(); if (t) { mx.beginPath(); mx.arc(...mapPt(t.x, t.z), (6 + Math.sin(time * 4) * 1.5) * k, 0, TAU); mx.strokeStyle = '#ffc24a'; mx.lineWidth = 2 * k; mx.stroke() }
-  const [u, v] = mapPt(P.x, P.z), [a, b] = mapTurn(Math.sin(P.a), Math.cos(P.a)); mx.save(); mx.translate(u, v); mx.rotate(Math.atan2(b, a)); mx.beginPath(); mx.moveTo(9 * k, 0); mx.lineTo(-6 * k, 5.5 * k); mx.lineTo(-3 * k, 0); mx.lineTo(-6 * k, -5.5 * k); mx.closePath(); mx.fillStyle = '#fff6dc'; mx.fill(); mx.strokeStyle = '#7c1420'; mx.lineWidth = 1.6 * k; mx.stroke(); mx.restore()
+  if (place === 'town') for (const n of mapNames()) word(n[0], n[1], n[2], '#2b1c12', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (place === 'zygos') for (const [n, id] of zMapN()) word(n, ZDI[id].x, ZDI[id].z, '#2b1c12', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (NAM8[place]) for (const n of NAM8[place]) word(n[0], n[1], n[2], '#2b1c12', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (place === 'isles') for (let i = 1; i < 4; i++) dot(candles[i], 3.6, lit[i] ? '#b5702a' : '#6f6753');
+  for (const n of NPCS) if (n.place === place && zKnown(n)) dot(n, 2.6, '#3a2616'); for (const n of targets()) if (n.mark && n.mark() && zKnown(n)) word(n.mark(), n.x, n.z, '#8a1f22', 21, -4);
+  for (const e of E) if (e.st !== 'dead') dot(e, e.boss ? 5 : 2.6, '#a3262a');
+  const t = questTarget(); if (t) { mx.beginPath(); mx.arc(...mapPt(t.x, t.z), (6 + Math.sin(time * 4) * 1.5) * k, 0, TAU); mx.strokeStyle = '#8a1f22'; mx.lineWidth = 2.4 * k; mx.stroke() }
+  const [u, v] = mapPt(P.x, P.z), [a, b] = mapTurn(Math.sin(P.a), Math.cos(P.a)); mx.save(); mx.translate(u, v); mx.rotate(Math.atan2(b, a)); mx.beginPath(); mx.moveTo(9 * k, 0); mx.lineTo(-6 * k, 5.5 * k); mx.lineTo(-3 * k, 0); mx.lineTo(-6 * k, -5.5 * k); mx.closePath(); mx.fillStyle = '#24364c'; mx.fill(); mx.strokeStyle = '#f5ead0'; mx.lineWidth = 1.8 * k; mx.stroke(); mx.restore()
 }
 $('#bMap').onclick = e => { mapSet(!mapOn); e.currentTarget.blur() };
 addEventListener('keydown', e => { if (run && !paused && !e.repeat && e.code === 'KeyM') mapSet(!mapOn) });
