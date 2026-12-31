@@ -164,22 +164,24 @@ def wood(L,W,rs,cx,fr,knots=(),worn=1.): # μία σανίδα με τα νερ�
 def shade(h,tone,warm,wrap=True): # ματ: πλάγιο φως και βάθος στις εσοχές, καμία γυαλάδα
     m='wrap' if wrap else 'nearest'; P=6; H=np.pad(h,P,mode='wrap' if wrap else 'edge'); gy,gx=np.gradient(H); gx,gy=gx[P:-P,P:-P],gy[P:-P,P:-P]; lit=(1+(gx*.60+gy*.72)*.62)/np.sqrt(1+gx*gx+gy*gy); lit=np.clip(lit,.22,1.62)
     ao=np.clip((G(h,2.2,mode=m)-h)/1.7,0,1)*.50+np.clip((G(h,8,mode=m)-h)/3.2,0,1)*.42; t=np.clip(tone,0,1)[...,None]; A,B,C=map(hexc,('#150e08','#4a3423','#977250')); c=A+(B-A)*np.clip(t/.55,0,1)+(C-B)*np.clip((t-.55)/.45,0,1); c=c*warm; return c*(lit*(1-ao))[...,None]
-def sanides(): # σανίδες για τους πίνακες, 1024, κλείνουν γύρω γύρω
-    N=1024; W=(262,214,300,248); h=np.zeros((N,N)); t=np.zeros((N,N)); warm=np.ones((N,N,3)); x0=0
-    K=(((.30,.72,13),),(),((.74,.24,17),(.12,.80,8)),((.52,.60,10),)); C=(.35,1.25,.62,-.18); F=(11.5,9.5,13,10.5); T=((1.02,.98,.94),(.84,.82,.82),(1.0,.94,.88),(.90,.90,.90))
-    for i,w in enumerate(W):
-        a,b,g_=wood(N,w,40+i*7,C[i],F[i],K[i]); u=np.arange(w); e=np.minimum(u,w-1-u).astype(float); wv=1.2*np.sin(np.arange(N)/N*TAU*3+i)[:,None]; e=np.clip(e[None,:]+wv,0,None); a=a-7.5*np.exp(-(e/2.6)**2)-1.8*np.exp(-(e/11)**2); b=b*(1-.75*np.exp(-(e/2.4)**2)); s=slice(x0,x0+w); h[:,s]=a+(.8,-.6,.4,0)[i]; t[:,s]=b; warm[:,s]=T[i]; x0+=w
-    Y,X=np.mgrid[0:N,0:N].astype(float); g_=np.random.RandomState(7); x0=0 # καρφότρυπες, με σκουριά που κατέβηκε στα νερά
-    for w in W:
-        for y in(118,630):
-            for q in(.2,.8):
-                if g_.rand()<.22: continue
-                a,b=x0+w*q+g_.normal()*5,y+g_.normal()*9; d=np.hypot(X-a,Y-b); rg=3.6+g_.rand()*1.2; hole=np.clip((rg-d)/1.4+.5,0,1); h=h-hole*4.5+np.exp(-((d-rg-1.6)/1.5)**2)*.9; t=t*(1-.8*hole); dy=Y-b; st=np.exp(-((X-a)/(3.2+np.clip(dy,0,99)*.035))**2)*np.where(dy>0,np.exp(-dy/52.),np.exp(dy/9.))*.75; t=t*(1-.42*st); warm=warm*(1-st[...,None]*np.array([.0,.20,.38]))
-        x0+=w
-    c=shade(h,t,warm); x0=0
-    for i,w in enumerate(W): # κάθε σανίδα ρίχνει λίγη σκιά στη διπλανή
-        s=slice(x0,x0+w); u=np.arange(w); c[:,s]*=(1-.34*np.exp(-u/13.)-.10*np.exp(-(w-u)/16.))[None,:,None]; x0+=w
-    tex(c,'sanides',82)
+def sanides(): # τρεις φαρδιές, στραβές σανίδες με μεγάλους ρόζους. Τα νερά και οι αρμοί κυλούν γύρω από κάθε ρόζο, όπως το νερό γύρω από πέτρα. 1024, κλείνει γύρω γύρω
+    from scipy.ndimage import map_coordinates as MC
+    N=1024; g_=np.random.RandomState(23); Y,X=np.mgrid[0:N,0:N].astype(float); nz=lambda sy,sx:(lambda q:q/q.std())(G(g_.normal(size=(N,N)),(sy,sx),mode='wrap')); wr=lambda d:(d+N/2)%N-N/2
+    F=Y+nz(70,190)*17+nz(26,80)*3.4; KN=((262,206,40),(748,418,56),(120,700,30),(560,858,47),(905,120,20),(420,560,17)); kn=np.zeros((N,N)); kr=np.zeros((N,N)); ang=np.zeros((N,N)); star=np.zeros((N,N)); push=np.zeros((N,N)); rim=np.zeros((N,N))
+    for kx,ky,R in KN:
+        dx=wr(X-kx)/1.55; dy=wr(Y-ky); wob=1+.07*np.sin(3*np.arctan2(dy,dx)+kx)+.05*np.sin(5*np.arctan2(dy,dx)+ky); r=np.hypot(dx,dy)/wob; push+=-dy*R*R*1.75/(r*r+R*R*.22)*np.exp(-(r/(R*4.6))**2); m=np.clip((R*.92-r)/3+.5,0,1); kn=np.maximum(kn,m); kr=np.where(r<R*1.1,r,kr); ang=np.where(r<R*1.1,np.arctan2(dy,dx),ang); rim=np.maximum(rim,np.exp(-((r-R*.94)/3.2)**2)); A_=np.arctan2(dy,dx); q=[np.clip(1-np.abs((A_-a0+math.pi)%TAU-math.pi)*r*.42,0,1)*np.clip(1-r/(R*l),0,1)*(r<R) for a0,l in zip(g_.rand(3)*TAU,(.95,.6,.35))]; star=np.maximum(star,np.maximum(np.maximum(q[0],q[1]),q[2]) if R>25 else q[0])
+    F=F+push; E=(28,356,640,1052); Fm=(F-28)%N+28; smp=lambda n:MC(n,[Fm%N,X],order=1,mode='wrap'); fib,fib2,soft=smp(nz(.75,46)),smp(nz(.6,16)),smp(nz(16,120)); po=G((g_.rand(N,N)>.994).astype(float),(.65,9),mode='wrap'); po=smp(np.clip(po/np.percentile(po,99.6),0,1)); wav=nz(34,150)
+    h=np.zeros((N,N)); t=np.zeros((N,N)); warm=np.ones((N,N,3)); jd=np.full((N,N),99.)
+    for i in range(3):
+        lo,hi=E[i],E[i+1]; m=(Fm>=lo)&(Fm<hi); c0=(.38,.66,.30)[i]*(hi-lo)+lo; d=80+58*np.cos(X/N*TAU+(.6,2.9,4.6)[i])+26*np.cos(2*X/N*TAU+(1.9,.4,3.1)[i]); rr=np.sqrt((Fm-c0)**2+d**2)/(19,23,17)[i]+wav*.16; f=rr%1.; ring=np.clip(f/.78,0,1)**1.3*np.clip((1-f)/.2,0,1); st=.5+.5*np.sin(np.floor(rr)*2.4+i); h=np.where(m,ring*(.5+.8*st)+(0,.35,-.2)[i],h); t=np.where(m,.50-ring*(.10+.15*st)+(.02,-.05,.0)[i],t); warm=np.where(m[...,None],np.array(((1.0,.97,.94),(.93,.92,.92),(1.0,.95,.90))[i]),warm); jd=np.where(m,np.minimum(Fm-lo,hi-Fm),jd)
+    h=h+fib*.15+fib2*.09-po*.85+wav*.9; t=t+fib*.032+fib2*.014-po*.13+soft*.045
+    kin=.5+.5*np.sin(kr*.78+np.sin(ang*2)*.8); h=h*(1-kn)+kn*(.6+kin*.7+fib2*.05-star*2.2); t=t*(1-kn)+kn*(.25+.11*kin-star*.16); h=h-rim*1.3; t=t-rim*.10
+    cr=np.zeros((N,N)) # δύο τρία σκασίματα που ακολουθούν τα νερά
+    for x0,y0,ln in((470,250,150),(80,470,120),(860,770,130)): k=np.clip(1-np.abs(wr(X-x0))/ln,0,1); cr=np.maximum(cr,np.exp(-((wr(Fm-y0)+nz(60,40)*.8)/(.4+1.5*k))**2)*np.clip(k*3,0,1)*(1-kn))
+    h=h-cr*2.8-5.2*np.exp(-(jd/2.4)**2)-1.6*np.exp(-(jd/12)**2); t=(t-cr*.32)*(1-.62*np.exp(-(jd/2.2)**2))*(1-.16*np.exp(-(jd/16)**2))
+    for x0,y0 in((1000,392),(385,672)): # καρφιά κοντά στους αρμούς, με λίγη σκουριά
+        dd=np.hypot(wr(X-x0),wr(Y-y0)); o=np.clip((4.2-dd)/1.4+.5,0,1); h=h-o*3.6; t=t*(1-.7*o); q=np.exp(-(dd/15)**2)*.5; warm=warm*(1-q[...,None]*np.array([.0,.16,.30])); t=t*(1-.25*q)
+    tex(shade(h*.92,t,warm),'sanides',82)
 def walnut(): # η ίδια καρυδιά, πιο ψιλή και οριζόντια, για κουμπιά και πλαίσιο
     N=512; H0=np.zeros((N,N)); a,b,_=wood(N,N+80,91,.44,8.5,((.33,.72,8),),.8); w=np.clip(np.arange(N)/80,0,1)[None,:]; mix=lambda z:z[:,:N]*w+np.pad(z[:,N:],((0,0),(0,N-80)))*(1-w); a,b=mix(a),mix(b); c=shade(a.T,b.T,np.array([.92,.90,.88])); tex(c,'walnut',84)
 def leather():
