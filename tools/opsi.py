@@ -93,18 +93,56 @@ def slot():
         for sy in(0,1):
             f=lambda x,y:((N-x) if sx else x,(N-y) if sy else y); ax=math.pi if sx else 0; ang=lambda t:math.atan2(math.sin(t)*(-1 if sy else 1),math.cos(t)*(-1 if sx else 1)); q.poly([f(0,0),f(27,0),f(25,6),f(18,9),f(12,12),f(9,18),f(6,25),f(0,27)]); p.leaf(*f(4,4),ang(math.pi/4),17,8); p.leaf(*f(9,5),ang(.05),16,5); p.leaf(*f(5,9),ang(math.pi/2-.05),16,5)
     hq=dome(q,2.2,3)+dome(p,2.4,2.2); aq=q.mask()[...,None]; c=c*(1-aq)+metal(hq,'silver',1.3,1.1)*aq; a=np.maximum(a,aq[...,0]); save(c,a,'slot')
-# ---------- 4. ασημένιο στεφάνι για τα δύο τάσια, το χειριστήριο και το κουμπί της σπαθιάς
+# ---------- 4. μενταγιόν: στεφάνι από μαυρισμένο ασήμι για τη ζωή, τα φυσέκια, το χειριστήριο και το κουμπί της σπαθιάς
+def medal(side=0): # side 1: θηλύκι προς τα δεξιά, -1: προς τα αριστερά, 0: σκέτο στεφάνι
+    H=400; W=452 if side else H; cx=200. if side>=0 else W-200.; cy=200.; f=(lambda x:x) if side>=0 else (lambda x:W-x); Y,X=np.mgrid[0:H,0:W].astype(float); dx,dy=X+.5-cx,Y+.5-cy; A=np.arctan2(dy,dx)
+    r0=np.hypot(dx,dy); r=r0+np.clip((r0-150)/40,0,1)*(.45*np.sin(A*3+.7)+.35*np.sin(A*7+2.1)); pol=lambda R,a:(cx+math.cos(a)*R,cy+math.sin(a)*R); jit=lambda s:float(rng.normal()*s)
+    disc=np.clip(193-r,0,1); hole=np.clip(142-r,0,1); g1=lambda c,w,h:np.exp(-((r-c)/w)**2)*h
+    # χαμηλή βάση, στριφτό σύρμα έξω, βαθύ αυλάκι, στενή λωρίδα με ρόμβους, λείο χείλος που κρατά το γυαλί
+    base=np.clip((193-r)/4,0,1)*2.4-np.clip((184.5-r)/2.5,0,1)*1.9+np.clip((158.5-r)/1.6,0,1)*1.5-np.clip((149-r)/1.4,0,1)*.7
+    rope_=np.sqrt(np.clip(1-((r-188)/4.6)**2,0,1))*(.66+.34*np.cos(A*72+(r-188)*.55))*3.2; wires=g1(182.2,1.2,1.7)+g1(159,1.4,2.2)+g1(149.4,1.1,1.6)
+    w,q,g,z=Pen(W,H),Pen(W,H),Pen(W,H),Pen(W,H); vn=Pen(W,H); m=8; R=170.6 # κληματίδα: οκτώ κύματα με στρογγυλά φύλλα, αρκετά μεγάλα για να φαίνονται στο κινητό
+    for i in range(m):
+        a0=i/m*TAU+TAU/m*.5; st=TAU/m; w.line([pol(R+7*math.sin(t/30*TAU),a0+t/30*st) for t in range(31)],2.9)
+        for t,s in((.25,1),(.75,-1)): # στην κοιλιά κάθε κύματος ένα φύλλο που ακολουθεί την καμπύλη, και δύο ρώγες
+            a=a0+(t-.13)*st; P=[]; L=.27*st+jit(.006); wd=6.1+jit(.3); mid=R-3.6*s
+            for k in range(41): v=k/40; P.append(pol(mid+wd*math.sin(math.pi*v**.62)*1.,a+v*L))
+            for k in range(40,-1,-1): v=k/40; P.append(pol(mid-wd*math.sin(math.pi*v**.62)*1.,a+v*L))
+            q.poly(P); vn.line([pol(mid,a+L*(.1+.75*k/12)) for k in range(13)],1.5,.8); [vn.line([pol(mid,a+L*u),pol(mid+n_*wd*.62,a+L*(u+.16))],1.1,.6) for u in(.22,.42,.6) for n_ in(-1,1)]
+            for u,k in((.17,3.0),(.215,2.1)): g.dot(*pol(R-7.2*s,a0+(t+u)*st),k)
+    for i in range(44): # ρόμβοι και κουκκίδες
+        a=i/44*TAU; c_,s_=math.cos(a),math.sin(a); x,y=pol(154.2,a)
+        if i%2: z.dot(x,y,1.5)
+        else: k=5.4+jit(.35); z.poly([(x+c_*3.7,y+s_*3.7),(x-s_*k,y+c_*k),(x-c_*3.7,y-s_*3.7),(x+s_*k,y-c_*k)])
+    h=base+rope_+wires+dome(w,2.5,1.4)+dome(q,3.6,4.2)+dome(g,2.8,2.4)+dome(z,1.7,1.8)-vn.mask()*1.0
+    e=Pen(W,H) # χαραγμένα νεύρα στα φύλλα και γρατζουνιές
+    for _ in range(26): a=rng.rand()*TAU; R9=150+rng.rand()*40; L=4+rng.rand()*11; b=a+1.2+jit(.5); x,y=pol(R9,a); e.line([(x,y),(x+math.cos(b)*L,y+math.sin(b)*L)],.7,.3)
+    h=h-e.mask()*.55; al=disc*(1-hole)
+    if side: # θηλύκι ζώνης: έλασμα που στενεύει ως την μπάρα της εμπειρίας, με έναν έλικα στη γωνία
+        p,v,u=Pen(W,H),Pen(W,H),Pen(W,H); p.poly([(f(x),y) for x,y in((290,340),(326,330),(341,337),(354,347),(376,350),(398,348),(418,351),(449,353),(449,369),(418,371),(398,374),(376,372),(350,376),(326,381),(300,384),(280,385),(262,383))]); p.dot(f(338),327,11)
+        S=spiral(f(338),327,9,1.1,math.pi*.5 if side>0 else math.pi*.5,-1 if side>0 else 1); v.line(S,2.8,1.8); v.dot(*S[-1],2.6); d0=0 if side>0 else math.pi; u.leaf(f(326),361,d0,46,13); u.leaf(f(322),356,d0-side*.42,26,9); u.leaf(f(322),367,d0+side*.30,26,8); u.dot(f(382),361,2.6); u.dot(f(391),361,2)
+        hp=dome(p,3.2,4)+dome(v,2.8,1.6)+dome(u,3,3); ap=p.mask(); under=np.clip(1-(r<186),0,1); ap=ap*np.clip((r-187)/1.5,0,1); h=np.where(ap>.02,hp,h); al=np.maximum(al,ap)
+    c=metal(h,'silver',1.32,1.45,.8); blk=np.clip(1-(h-G(h,2.6)+.42)/.75,0,1)*np.clip(al,0,1); c=c*(1-.62*blk)[...,None] # οξείδωση στα βαθιά
+    wear=np.clip((h-G(h,5))/2.2-.25,0,1)*np.clip(.55+fbm(H,W,26,3,False)*.4,0,1); c=c+(hexc('#e9dcc0')-c)*(wear*.42)[...,None]
+    bz=np.sqrt(np.clip(1-((r-145.4)/3.7)**2,0,1))*3.4; bw=np.clip(bz/1.1,0,1)[...,None]; c=c*(1-bw)+metal(bz,'brass',1.2,.9)*bw # μπρούντζινο χείλος
+    B,D2,E2=Pen(W,H),Pen(W,H),Pen(W,H) # τέσσερα καρφιά και, στο θηλύκι, ένα δαχτυλίδι
+    for i in range(4): x,y=pol(170.6,i/4*TAU+math.pi/4); B.dot(x,y,10.6); D2.dot(x,y,6.6); E2.line([(x-3,y-1.6+jit(1)),(x+3,y+1.6+jit(1))],1.1)
+    if side: B.rect(*sorted((f(424),f(432)))[:1],347,sorted((f(424),f(432)))[1],375); D2.rect(sorted((f(426),f(430)))[0],347,sorted((f(426),f(430)))[1],375)
+    aq=B.mask()[...,None]; hq=dome(B,2.4,2.4)+dome(D2,3.2,5)-E2.mask()*1.1; sh=(np.roll(G(B.mask(),3),(2,2),(0,1))*.6*(1-aq[...,0])*(al>.5))[...,None]; c=c*(1-sh); c=c*(1-aq)+metal(hq,'brass',1.3,1.)*aq; al=np.maximum(al,aq[...,0])
+    ex=np.exp(-np.clip(142-r,0,999)/9.)*.80*(r<=142.5); c=np.where((r<=141.6)[...,None],0,c); al=np.maximum(al,ex); save(c,al,{0:'ring',1:'medal_l',-1:'medal_r'}[side],88)
 def ring():
-    N=384; Y,X=np.mgrid[0:N,0:N].astype(float); c0=N/2; r=np.hypot(X-c0+.5,Y-c0+.5); A=np.arctan2(Y-c0,X-c0); R1,R0=190.,146.; body=((r<R1)&(r>R0)); prof=np.exp(-((r-184)/4.2)**2)*4.2+np.exp(-((r-151)/3.4)**2)*3.6; n=96; prof+=np.exp(-((r-168)/99)**2)*.0
-    rp=np.sqrt(np.clip(1-((r-176)/4.6)**2,0,1))*(.70+.30*np.cos(A*n+(r-176)*.5))*3.0; w,q,g=Pen(N,N),Pen(N,N),Pen(N,N); m=14
-    for i in range(m): # κληματίδα που τρέχει γύρω γύρω
-        a0=i/m*TAU; P=[(c0+math.cos(a0+t/20*TAU/m)*(163+4.2*math.sin(t/20*TAU)),c0+math.sin(a0+t/20*TAU/m)*(163+4.2*math.sin(t/20*TAU))) for t in range(21)]; w.line(P,2.3)
-        for t,s in((.25,1),(.75,-1)): a=a0+t*TAU/m; rr=163+4.2*s; x,y=c0+math.cos(a)*rr,c0+math.sin(a)*rr; q.leaf(x,y,a+math.pi/2+s*-.9,17,8.6); q.leaf(x,y,a-math.pi/2+s*.9,14,7); g.dot(c0+math.cos(a+.06)*(163-6.5*s),c0+math.sin(a+.06)*(163-6.5*s),1.7)
-    for i in range(4): a=i/4*TAU+math.pi/4; x,y=c0+math.cos(a)*168,c0+math.sin(a)*168; q.dot(x,y,0); 
-    hv=prof+rp+(dome(w,2.4,1.2)+dome(q,2.6,2)+dome(g,2,1.6)); c=metal(hv,'silver',1.15,1.15); al=np.clip(R1-r,0,1)*np.clip(r-R0,0,1); ex=np.exp(-np.clip(R0-r,0,999)/11.)*.85*(r<=R0+1); c=np.where((r<=R0)[...,None],0,c); al=np.maximum(al,ex)
-    B,D2,E2=Pen(N,N),Pen(N,N),Pen(N,N)
-    for i in range(4): a=i/4*TAU+math.pi/4; x,y=c0+math.cos(a)*168,c0+math.sin(a)*168; B.dot(x,y,20.5); rosette(D2,E2,x,y,17,8,a)
-    aq=B.mask()[...,None]; hq=dome(B,3,4)+dome(D2,3,3)+dome(E2,3,3); c=c*(1-aq)+metal(hq,'brass',1.25,1.0)*aq; al=np.maximum(al*(1-aq[...,0]),aq[...,0]); save(c,al,'ring')
+    for s in(0,1,-1): medal(s)
+# ---------- 4β. γρανάτης, κεχριμπάρι και το γυαλί που τα σκεπάζει
+def gems():
+    N=288; Y,X=np.mgrid[0:N,0:N].astype(float); x,y=(X-N/2+.5)/(N/2),(Y-N/2+.5)/(N/2); r=np.hypot(x,y)
+    for name,D,M,H,V in(('garnet','#150306','#5e1119','#952a29','#c5543f'),('amber','#1a0d05','#6b3f16','#a87332','#dcae62')):
+        D,M,H,V=map(hexc,(D,M,H,V)); f1,f2,f3=fbm(N,N,44,3),fbm(N,N,16,4),fbm(N,N,5,3); veil=np.exp(-((f1+y*.7-x*.4)/.20)**2)*np.clip(.5+f2*.5,0,1); core=np.exp(-(((x-.16)/.55)**2+((y-.42)/.40)**2)); t=.30+.46*core+.10*f1+.075*f2+.13*veil-.34*np.clip((r-.52)/.48,0,1)**1.5
+        t=np.clip(t,0,1)[...,None]; c=D+(M-D)*np.clip(t/.38,0,1)+(H-M)*np.clip((t-.38)/.42,0,1); c=c+(V-c)*(np.clip(core*1.1-.72,0,1)*np.clip(.6+f2*.35,0,1)*.42)[...,None]
+        s=np.zeros((N,N)); # μικρές φυσαλίδες και σκόνη μέσα στην πέτρα
+        for _ in range(26): a,b=rng.rand(2)*N; q=1.0+rng.rand()*1.7; dd=np.hypot(X-a,Y-b); s+=np.exp(-((dd-q)/.7)**2)*.5*rng.rand()
+        c=c+(V-c)*np.clip(s*.5,0,.4)[...,None]; c=c*(1-.10*np.clip(-f3-.6,0,1))[...,None]; tex(c,name,88)
+    sh=np.clip((r-.60)/.40,0,1)**2.1*.80; an=np.arctan2(y,x); arc=np.exp(-((r-.80)/.050)**2)*np.clip(np.cos((an+2.20)*1.55),0,1)**2*(np.abs(an+2.20)<1.0); win=np.exp(-((r-.68)/.018)**2)*np.clip(np.cos((an+2.35)*2.6),0,1)*(np.abs(an+2.35)<.6)*.35; low=np.exp(-((r-.90)/.030)**2)*np.clip(np.cos((an-.95)*1.5),0,1)**2*(np.abs(an-.95)<1.05)*.30
+    br=np.clip(.75+fbm(N,N,9,3,False)*.35,0,1); lt=G((arc*.27+win*.6+low*.75)*br,1.0); a=1-(1-sh)*(1-lt); c=hexc('#f2e2c4')*lt[...,None]/np.maximum(a,1e-3)[...,None]; save(c,a*np.clip((1-r)*N/2+1,0,1),'glass',90)
 # ---------- 5. σμάλτο πάνω σε χαραγμένο μέταλλο
 def enamel():
     N=288; Y,X=np.mgrid[0:N,0:N].astype(float); c0=N/2; r=np.hypot(X-c0,Y-c0)/c0; A=np.arctan2(Y-c0,X-c0); g=np.sin(A*24+r*5.5)*np.clip(r*2.2,0,1)*.42+np.exp(-((r-.60)/.012)**2)*1.2+np.exp(-((r-.66)/.008)**2)*.8; h=G(g,1.1)*.9; gy,gx=np.gradient(h); l=np.clip(.5-(gx+gy)*.9,0,1); cl=fbm(N,N,20,4)
@@ -162,5 +200,5 @@ def headpiece():
     for k in range(12): leaf(W/2+math.cos(k/12*TAU)*9,m+math.sin(k/12*TAU)*9,k/12*TAU,27,13,[RED,BLU][k%2])
     d.ellipse([(W/2-9)*S,(m-9)*S,(W/2+9)*S,(m+9)*S],fill=OCH,outline=INK,width=2*S); im=im.resize((W,H),Image.LANCZOS); a=np.asarray(im,float)/255; wear=np.clip(1.02-np.clip(fbm(H,W,5,3,False)-.55,0,1)*.75,0,1); a=a.copy(); a[...,3]*=wear; Image.fromarray((a*255).astype('uint8'),'RGBA').save('ui/epititlo.webp',quality=90,method=6)
 if __name__=='__main__':
-    F=dict(walnut=walnut,leather=leather,parchment=parchment,cloth=cloth,frame=frame,button=button,slot=slot,ring=ring,enamel=enamel,divider=divider,bossbar=bossbar,headpiece=headpiece)
+    F=dict(walnut=walnut,leather=leather,parchment=parchment,cloth=cloth,frame=frame,button=button,slot=slot,ring=ring,gems=gems,enamel=enamel,divider=divider,bossbar=bossbar,headpiece=headpiece)
     for k in(sys.argv[1:] or F): rng=np.random.RandomState(1819+len(k)); F[k](); print(k)
