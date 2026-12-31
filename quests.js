@@ -109,7 +109,7 @@ function townStep(dt) { // αντί για τα κύματα των νησιών
 }
 function afflict(dt) { if (P.root > 0) { P.root -= dt; netG.visible = true; netG.position.set(P.x, .95, P.z); netG.scale.set(.75, 1.15, .75); netG.rotation.y += dt * .4 } else netG.visible = false; if (P.pois > 0) { P.pois -= dt; P.pt = (P.pt || 0) - dt; if (P.pt <= 0) { P.pt = .5; const d = (3 + P.lv * .5) * (has('divari') ? .88 : 1); P.hp = Math.max(1, P.hp - d); num(P.x, 2.2, P.z, Math.round(d), '#8fd85a', 18); spark(P.x, 1, P.z, 4, '#6fc040', { v: 1, up: 2, k: 1 }) } } }
 // στα νησάκια όσοι τριγυρνούν μακριά δεν εμποδίζουν τις κουβέντες
-const foeNear = () => E.some(e => e.st !== 'dead' && (place !== 'isles' || e.boss || hyp(e.x - P.x, e.z - P.z) < 8));
+const foeNear = () => E.some(e => e.st !== 'dead' && (place !== 'isles' && place !== 'simios' || e.boss || hyp(e.x - P.x, e.z - P.z) < 8));
 function townWorld(dt, rdt) {
   inkStep(dt); waterMesh.visible = !inside(); ROOM.chest.visible = Q3 < 3; ROOM.shoe.visible = !shoe;
   sky(rdt); townLights(); for (const m of LANDMARK.wisps) { m.material.opacity = place === 'isles' ? 0 : (Q1 < 5 ? .12 + tod * .5 : .02) * (.7 + .3 * Math.sin(time * 1.3 + m.position.x)); m.visible = m.material.opacity > .03 } waterMesh.position.x = look.x; waterMesh.position.z = look.z; for (const m of TOWNONLY) m.visible = place !== 'isles';

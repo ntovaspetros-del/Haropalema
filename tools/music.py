@@ -314,10 +314,42 @@ def vasmaxi():
     for t0,c in((12,(-12,-5,0)),(20,(-12,-5,0)),(24,(-14,-7,-2)),(28,(-12,-5,1))): S.put(voices(c,4*B+.6,'o' if t0<20 else 'a',.6),t0*B,.24,0,.7)
     for t0 in(0,16): S.put(bell(-7,7),t0*B+e,.16,.5,1.)
     return S.mix(2.4,5000,.95,.132),S.n
+# ---------- 12. Η ανάβαση στον Άη-Συμιό: κρουστά μπροστά, βαρύ ρυθμικό ριφ σε χιτζάζ, ζουρνάς από πάνω. Πρωτότυπο
+def riff(sm,T,mute=0): n=int((T+.05)*SR); t=np.arange(n)/SR; f=220*2**(sm/12); x=sum(((f*r*d*t+p)%1)*2-1 for r,d,p in((1,1,0),(1,1.006,.3),(1.4983,.997,.6),(2,1.003,.1))); x=np.tanh(5.5*lp(x,3200 if not mute else 1500)/2.2); x=hp(lp(x,4300 if not mute else 2100),75); e=np.exp(-t/.075) if mute else np.minimum(1,t/.004)*np.exp(-t/(T*1.5)); e=e*np.clip((T+.05-t)/.04,0,1); return x*e/np.abs(x*e).max()
+def toumb(v=0): t=np.arange(int(.34*SR))/SR; f=[78,196,340][v]; x=np.sin(2*np.pi*np.cumsum(f*(1+.7*np.exp(-t/.018)))/SR)*np.exp(-t/[.13,.06,.035][v])+[.12,.45,.8][v]*bp(rng.normal(size=len(t)),[300,1400,2400][v],[1200,5200,8000][v])*np.exp(-t/[.012,.020,.028][v]); return x/np.abs(x).max()
+def crash9(): t=np.arange(int(2.2*SR))/SR; x=hp(rng.normal(size=len(t)),2600)*np.exp(-t/.55)+.3*sum(np.sin(2*np.pi*f*t+k) for k,f in enumerate((2210,3170,4410,5630)))*np.exp(-t/.4); return x/np.abs(x).max()
+def anavasi():
+    e=60/134/4; B=16*e; S=Song(40*B); H=[0,1,4,5,7,8,11,12]; dum=(0,6,8,11,14); tek=(2,4,7,10,12,15)
+    brk=lambda b: b in(0,1,20,21); full=lambda b: b>=8 and not brk(b)
+    R=[[(0,0,1),(1,0,1),(2,0,1),(3,1,0),(6,0,1),(7,0,1),(8,4,0),(10,1,1),(11,0,1),(12,0,1),(14,1,0)],[(0,0,1),(1,0,1),(2,0,1),(3,1,0),(6,0,1),(7,0,1),(8,5,0),(10,4,0),(12,1,0),(14,0,1),(15,0,1)],[(0,-2,0),(3,-2,1),(4,-2,1),(6,0,0),(8,1,0),(11,1,1),(12,4,0),(14,1,0)],[(0,0,0),(4,0,1),(5,0,1),(6,0,1),(7,0,1),(8,0,1),(9,0,1),(10,0,1),(11,0,1),(12,1,0),(14,-1,0)]]
+    for b in range(40):
+        T0=b*B
+        for a in dum: S.put(daouli(2 if a in(0,8) else 1),T0+a*e,.92 if a==0 else .62,(a%3-1)*.15,.22); S.put(toumb(0),T0+a*e,.42,.1,.1)
+        for a in tek: S.put(toumb(1+(a%4==0)),T0+a*e+rng.normal()*.002,.30 if a%4 else .40,.35 if a%2 else -.3,.18)
+        if b>=2 and not b in(20,): 
+            for a in range(16): S.put(toumb(2),T0+a*e,.10+.07*(a%4==2),.45,.12)
+        if full(b): S.put(snare(),T0+4*e,.52,0,.18,.6); S.put(snare(),T0+12*e,.56,0,.18,.6)
+        if b in(2,8,16,22,24,32): S.put(crash9(),T0,.24,.3,.5)
+        if b%8==7: [S.put(daouli(k%3),T0+(8+k)*e,.40+.06*k,(-1)**k*.45,.28) for k in range(8)]
+        if b%8==3: [S.put(toumb(1),T0+(12+k*.5)*e,.24+.03*k,(-1)**k*.5,.2) for k in range(8)]
+        if b>=4 and not brk(b):
+            m=R[b%4] if b<32 else R[(b*3+2)%4]
+            for i,(a,n,mu) in enumerate(m):
+                L=((m[i+1][0] if i+1<len(m) else 16)-a)*e; 
+                for pan in(-.62,.62): S.put(riff(-29+n,L*.92,mu),T0+a*e+(.006 if pan>0 else 0),.25 if mu else .29,pan,.05)
+                S.put(bass(-29+n,L*.8,.9),T0+a*e,.46,0,.03)
+        elif b in(1,2,3,21): [S.put(pluck(n-12,.8,1.2),T0+a*e,.38,-.2,.3) for a,n,_ in R[b%2]]
+        if b>=24 and b%2==0 and not brk(b): [S.put(chain(k%2),T0+(4+k*8)*e,.10,(-1)**k*.6,.4) for k in range(2)]
+    zl=[(0,12,0),(4,13,1),(8,12,0),(10,11,1),(12,8,1),(16,7,0),(22,8,1),(24,7,0),(26,5,0),(28,4,1),(32,5,0),(36,7,0),(38,8,1),(40,7,0),(42,5,0),(44,4,0),(48,1,1),(56,0,0)]; zh=[(0,16,0),(3,17,1),(6,19,0),(12,20,1),(16,19,0),(20,17,0),(22,16,1),(24,13,1),(32,12,0),(36,13,1),(38,16,0),(40,17,0),(44,16,1),(48,13,1),(52,12,0)]
+    for b,ns,g in((8,zl,.24),(12,zl,.26),(16,zh,.27),(24,zl,.25),(28,zh,.27),(32,zh,.28),(36,zl,.28)): 
+        for det,p,gg in((0,.18,1.),(.12,-.35,.55)): S.put(bowed([(a*e,n+det,o) for a,n,o in ns],62*e,1.7),b*B+(0 if p>0 else .012),g*gg,p,.35)
+    for b in(4,8,16,20,24,32): S.put(horn(-29,3.2),b*B,.30,-.1,.7); S.put(horn(-22,3.0),b*B+.03,.16,.3,.7)
+    for b,c in((16,(-17,-10,-5)),(18,(-19,-12,-7)),(20,(-17,-10,-5)),(32,(-17,-10,-5)),(34,(-16,-9,-4)),(36,(-17,-10,-5)),(38,(-19,-12,-7))): S.put(voices(c,2*B+.4,'a',.55),b*B,.26,0,.6)
+    return S.mix(1.8,7000,.95,.16),S.n
 if __name__=='__main__':
     pre=int(.5*SR)
     pick=sys.argv[1:]
-    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi)):
+    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi)):
         if pick and name not in pick: continue
         m,n=fn(); x=np.concatenate([m[-pre:],m,m[:pre]]); p=(np.clip(x,-1,1)*32767).astype('<i2')
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k',f'music_{name}.mp3'],input=p.tobytes(),check=True); print(name,'loop',n/SR)

@@ -80,5 +80,5 @@ function savDead(e, dt) { // το σάβανο αδειάζει, η φλόγα �
 
 /* ---------- το κοιμητήρι: τι βγαίνει, και τι ακούγεται αφού χαθεί ο ράφτης ---------- */
 { const T9 = ZENC.find(q => q.id === 'tafoi'); T9.w = ['υξ', 'δδξ', 'χ'] }
-const grav9 = () => place === 'zygos' && Math.min(hyp(P.x - ZDI.tafoi.x, P.z - ZDI.tafoi.z), hyp(P.x - ZDI.xoklisi.x, P.z - ZDI.xoklisi.z), hyp(P.x - ZDI.perasma.x, P.z - ZDI.perasma.z)) < 19, battle7 = () => place === 'vasiladi' && songs.vasmaxi ? 'vasmaxi' : songs.nekroi && (grav9() || E.some(e => e.k === 'χ')) ? 'nekroi' : 'battle';
+const grav9 = () => place === 'zygos' && Math.min(hyp(P.x - ZDI.tafoi.x, P.z - ZDI.tafoi.z), hyp(P.x - ZDI.xoklisi.x, P.z - ZDI.xoklisi.z), hyp(P.x - ZDI.perasma.x, P.z - ZDI.perasma.z)) < 19, battle7 = () => place === 'simios' && songs.anavasi ? 'anavasi' : place === 'vasiladi' && songs.vasmaxi ? 'vasmaxi' : songs.nekroi && (grav9() || E.some(e => e.k === 'χ')) ? 'nekroi' : 'battle';
 let andr9 = 0; { const old = song7; song7 = () => { if (ANDR.st === 2 && !andr9) andr9 = time; return andr9 && time - andr9 < 60 && ZYG.st < 5 && grav9() && songs.nekroi ? 'nekroi' : old() } }
