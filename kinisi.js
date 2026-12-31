@@ -16,7 +16,7 @@ function wall7(dt, x, z) { if (dt <= 0) return; const ax = (P.x - x) / dt, az = 
 function cut7(ma) { P.lag7 = P.atk; P.gap = -P.atk; P.atk = 0; P.rc7 = time; const v = S.ms * KIN.kick; P.vx = Math.sin(ma) * v; P.vz = Math.cos(ma) * v }
 
 /* ---------- βηματισμός ---------- */
-const GA = { a: .44, b: .425, h: .865 }; // μηρός, κνήμη, ύψος γοφού πάνω από τον αστράγαλο
+let GA = { a: .44, b: .425, h: .865 }; // μηρός, κνήμη, ύψος γοφού πάνω από τον αστράγαλο
 function leg7(J, q, x, y, z, toe) { // πού πάει ο αστράγαλος ως προς τον γοφό, και πόσο δείχνουν κάτω τα δάχτυλα
   const r = hyp(x, y), D = clamp(hyp(r, z), .3, GA.a + GA.b - .002), k = Math.PI - Math.acos(clamp((GA.a * GA.a + GA.b * GA.b - D * D) / (2 * GA.a * GA.b), -1, 1)), al = Math.acos(clamp((GA.a * GA.a + D * D - GA.b * GA.b) / (2 * GA.a * D), -1, 1)), L = J['l' + q], h = Math.atan2(-z, r) - al;
   L.rotation.set(h, 0, Math.atan2(x, -y)); J['k' + q].rotation.x = k; J['f' + q].rotation.set(clamp(toe - h - k, -1.1, 1.0), 0, -L.rotation.z * .8)
@@ -24,12 +24,12 @@ function leg7(J, q, x, y, z, toe) { // πού πάει ο αστράγαλος �
 const rest7 = J => { for (const n of ['ch', 'c2', 'c3']) J[n].rotation.set(0, 0, 0) };
 // f: μπροστά, r: προς τα αριστερά του, σε ταχύτητα σώματος. n: 0 ακίνητος, 1 τρέχει. Το πόδι που πατά πάει πίσω όσο ακριβώς προχωρά το έδαφος
 function gait7(J, dt, f, r, n, o = {}) {
-  const v = hyp(f, r), C = lerp(1.45, 2.9, Math.min(1, n)) , d = lerp(.60, .37, clamp(n, 0, 1)); // C: μήκος κύκλου, d: πόσο μένει κάτω
-  if (v > .05) P.ph7 = (P.ph7 + v / C * dt) % 1; const g = P.gt7 = lerp(P.gt7, v > .25 ? 1 : 0, 1 - Math.exp(-dt * (v > .25 ? 26 : 12))), uf = v > .05 ? f / v : 1, ur = v > .05 ? r / v : 0, half = C * d / 2, b = P.br7 = lerp(P.br7, clamp(o.brake || 0, 0, 1), 1 - Math.exp(-dt * 22));
-  const bob = Math.cos(P.ph7 * 2 * TAU - d * TAU), dip = g * (.035 + .030 * n) - g * n * .040 * bob + b * .07 + .012; P.wk7 = [];
-  ['L', 'R'].forEach((q, i) => { const p = (P.ph7 + i * .5) % 1, sd = i ? -1 : 1; let s, up, toe; if (p < d) { const u = p / d; s = half * (1 - 2 * u); toe = u < .18 ? -lerp(.10, .30, n) * (1 - u / .18) : u > .58 ? lerp(.45, .80, n) * ((u - .58) / .42) ** 1.4 : 0; up = .125 * Math.sin(Math.max(0, toe)) } else { const u = (p - d) / (1 - d), e = u * u * (3 - 2 * u), t0 = lerp(.45, .80, n); s = half * (2 * e - 1); toe = lerp(t0, -lerp(.10, .30, n), e) + Math.sin(PI * u) * .25 * n; up = Math.sin(PI * u ** .80) * lerp(.08, .30, n) + .125 * Math.sin(t0) * (1 - e) } P.wk7[i] = s / half;
-    const z = lerp(sd * .055, s * uf, g) + (s > 0 ? b * .16 : -b * .02) * uf, x = lerp(sd * .045, s * ur + sd * .01, g); leg7(J, q, x, -(GA.h - dip) + up * g, z, (toe * uf - b * (s > 0 ? .22 : 0)) * g) });
-  return { g, dip, sw: (P.wk7[0] - P.wk7[1]) / 2 * g, b }
+  const S = o.s || P, G0 = GA; if (o.g) GA = o.g; const zs = o.zs || .055, xs = o.xs || .045, lim = o.lim || 0; const v = hyp(f, r), C = lerp(1.45, 2.9, Math.min(1, n)) , d = lerp(.60, .37, clamp(n, 0, 1)); // C: μήκος κύκλου, d: πόσο μένει κάτω
+  if (v > .05) S.ph7 = (S.ph7 + v / C * dt) % 1; const g = S.gt7 = lerp(S.gt7, v > .25 ? 1 : 0, 1 - Math.exp(-dt * (v > .25 ? 26 : 12))), uf = v > .05 ? f / v : 1, ur = v > .05 ? r / v : 0, half = C * d / 2, b = S.br7 = lerp(S.br7, clamp(o.brake || 0, 0, 1), 1 - Math.exp(-dt * 22));
+  const bob = Math.cos(S.ph7 * 2 * TAU - d * TAU), dip = g * (.035 + .030 * n) - g * n * .040 * bob + b * .07 + .012 + (1 - g) * (o.cr || 0) + lim * g * .05 * Math.max(0, Math.sin(S.ph7 * TAU)); S.wk7 = [];
+  ['L', 'R'].forEach((q, i) => { const p = (S.ph7 + i * .5) % 1, sd = i ? -1 : 1; let s, up, toe; if (p < d) { const u = p / d; s = half * (1 - 2 * u); toe = u < .18 ? -lerp(.10, .30, n) * (1 - u / .18) : u > .58 ? lerp(.45, .80, n) * ((u - .58) / .42) ** 1.4 : 0; up = .125 * Math.sin(Math.max(0, toe)) } else { const u = (p - d) / (1 - d), e = u * u * (3 - 2 * u), t0 = lerp(.45, .80, n); s = half * (2 * e - 1); toe = lerp(t0, -lerp(.10, .30, n), e) + Math.sin(PI * u) * .25 * n; up = Math.sin(PI * u ** .80) * lerp(.08, .30, n) + .125 * Math.sin(t0) * (1 - e) } if (i && lim) up *= 1 - lim * .85; S.wk7[i] = s / half;
+    const z = lerp(sd * zs, s * uf, g) + (s > 0 ? b * .16 : -b * .02) * uf, x = lerp(sd * xs, s * ur + sd * (.01 + (o.wd || 0)), g); leg7(J, q, x, -(GA.h - dip) + up * g, z, (toe * uf - b * (s > 0 ? .22 : 0)) * g) });
+  GA = G0; return { g, dip, sw: (S.wk7[0] - S.wk7[1]) / 2 * g, b }
 }
 // ολόκληρο το σώμα: γέρνει εκεί που επιταχύνει, στρίβει κόντρα στα πόδια, το κεφάλι κοιτά πρώτο
 function loco7(J, dt, ma) {
