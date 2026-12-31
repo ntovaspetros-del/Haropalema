@@ -2,7 +2,7 @@
 /* ---------- αριθμοί που αξίζει να πειράξεις ---------- */
 const TUNE = {
   hero: { hp: 110, hpLv: 16, dmg: 11, dmgLv: 2.6, speed: 5.6, atk: .46, range: 2.5 },
-  gun: { cd: 1.4, mult: 2.9, reach: 13, max: 12, find: .2 }, dash: { cd: 2, n: 2, dist: 3.5, t: .29, inv: .22 }, keg: { cd: .5, mult: 4.2, r: 4.1, max: 3, fuse: 9 }, raki: { heal: .5, max: 3, cd: 1.5 },
+  gun: { cd: 1.4, mult: 2.3, boss: .8, reach: 13, max: 12, find: .2 }, dash: { cd: 2, n: 2, dist: 3.5, t: .29, inv: .22 }, keg: { cd: .5, mult: 4.2, r: 4.1, max: 3, fuse: 9 }, raki: { heal: .5, max: 3, cd: 1.5 },
   v: { hp: 56, dmg: 14, speed: 2.5, r: .5, xp: 11, name: 'Βρικόλακας' },
   c: { hp: 25, dmg: 8, speed: 4.7, r: .4, xp: 6, name: 'Καλικάντζαρος' },
   l: { hp: 43, dmg: 13, speed: 2.9, r: .5, xp: 14, name: 'Λάμια' },
@@ -109,7 +109,7 @@ const RAR = ['Κοινό', 'Μαγικό', 'Σπάνιο', 'Θρυλικό'], RC
 const SLOT = { blade: 'Σπαθί', gun: 'Πιστόλα', garb: 'Φορεσιά', charm: 'Φυλαχτό' };
 const TAIL = ['του Βάλτου', 'της Λίμνης', 'του Κουρσάρου', 'της Ντάπιας', 'του Νεκροθάφτη', 'της Φεγγαρόστρατης', 'του Λύκου', 'του Αγρύπνου', 'της Παλιάς Βεντέτας', 'του Καπετάνιου'];
 const LEG = { blade: ['Δρακοντιά', 'wave', 'Κάθε τρίτη σπαθιά στέλνει κύμα φωτιάς.'], gun: ['Η Γλώσσα της Λάμιας', 'tri', 'Η κουμπούρα ρίχνει τρία βόλια μαζί.'], garb: ['Κάπα του Αερικού', 'trail', 'Ο ελιγμός αφήνει φλόγες πίσω του.'], charm: ['Δόντι του Βρικόλακα', 'burst', 'Όποιος πέφτει από το χέρι σου εκρήγνυται.'] };
-const AF = { dmg: ['ζημιά', 1], hp: ['ζωή', 7], crit: ['% πιθανότητα για καίριο', 1.6], as: ['% ταχύτητα επίθεσης', 2.4], ms: ['% ταχύτητα κίνησης', 1.8], loh: ['ζωή ανά χτύπημα', .5], pow: ['% πιθανότητα να βρεις φυσέκι', 1.6], gun: ['% ζημιά κουμπούρας', 6] };
+const AF = { dmg: ['ζημιά', 1], hp: ['ζωή', 7], crit: ['% πιθανότητα για καίριο', 1.6], as: ['% ταχύτητα επίθεσης', 2.4], ms: ['% ταχύτητα κίνησης', 1.8], loh: ['ζωή ανά χτύπημα', .5], pow: ['% πιθανότητα να βρεις φυσέκι', 1.6], gun: ['% ζημιά κουμπούρας', 3] };
 const MAIN = { blade: 'dmg', gun: 'gun', garb: 'hp', charm: 'crit' };
 function item(lv, rar, slot) {
   slot = slot || pick(Object.keys(SLOT)); const q = 1 + lv * .32, main = MAIN[slot], roll = k => Math.max(1, Math.round(AF[k][1] * q * rnd(.8, 1.35) * ({ blade: 2, gun: 1.6, garb: 1.6, charm: 1.4 }[slot] * (k === main) || 1)));
@@ -143,11 +143,11 @@ function spawn(k, x, z, o = {}) {
   scene.add(e.g); E.push(e); spark(e.x, .1, e.z, g ? 60 : 12, k === 'l' ? '#3aa090' : k === 's' ? '#ff8a5a' : g ? '#8fd6ea' : '#8a7a5a', { v: g ? 7 : 2.5, up: 3, k: g ? 2 : .5, s: .22 }); if (g) boss = e; gear7(e); hardUp(e); return e
 }
 function hurtE(e, d, o = {}) {
-  if (e.st === 'dead' || (e.boss && (e.st === 'rise' || e.st === 'sky'))) return; const cr = rnd(100) < S.crit + (o.crit || 0); d = d * rnd(.88, 1.14) * (cr ? 2 : 1); e.hp -= d; e.fl = e.boss ? .35 : 1; if (o.gun) break7(e); e.tw7 = Math.max(e.tw7 || 0, o.stun ? 1 : .55); num(e.x + rnd(-.3, .3), e.k === 'q' ? 2.4 : 'rγπξ'.includes(e.k) ? 1.3 : e.sc * 1.75, e.z, Math.round(d), cr ? '#ffcf4a' : '#fff4df', cr ? 29 : 20);
+  if (e.st === 'dead' || (e.boss && (e.st === 'rise' || e.st === 'sky'))) return; const cr = rnd(100) < S.crit + (o.crit || 0); d = d * rnd(.88, 1.14) * (cr ? 2 : 1) * (o.gun && e.boss ? TUNE.gun.boss : 1); e.hp -= d; e.fl = e.boss ? .35 : 1; if (o.gun) break7(e); e.tw7 = Math.max(e.tw7 || 0, o.stun ? 1 : .55); num(e.x + rnd(-.3, .3), e.k === 'q' ? 2.4 : 'rγπξ'.includes(e.k) ? 1.3 : e.sc * 1.75, e.z, Math.round(d), cr ? '#ffcf4a' : '#fff4df', cr ? 29 : 20);
   const a = o.a === undefined ? angTo(P, e) : o.a, kb = (o.kb || 3.5) * (e.boss ? 0 : e.el ? .35 : 1); e.kx += Math.sin(a) * kb; e.kz += Math.cos(a) * kb; spark(e.x, e.k === 'q' ? 1 : 'rξ'.includes(e.k) ? .4 : e.sc, e.z, cr ? 16 : 8, { r: '#7c1420', q: '#7c1420', h: '#7f97a6', g: '#3a3d55', v: '#7c1420', c: '#8a1220', l: '#2fae86', x: '#8fd6ea', s: '#ffb08a', d: '#4f8a68', υ: '#3a2a1c' }[e.k] || '#7c1420', { a, v: 5, k: 1.7, s: .15 });
   at(e, cr ? sfx.crit : sfx.hit); if (!calm) { shake = Math.max(shake, cr ? .2 : .08) } // κοφτή: μικρό τίναγμα, ο εχθρός συνεχίζει. Βαριά: παραπατά. Μόνο τα μικρά ζώα κόβονται και με την κοφτή
   if (!e.boss && e.st !== 'rise' && (o.stun && !(e.el && e.hv) || o.melee && !e.el && 'cr'.includes(e.k) && e.st !== 'leap' && rnd() < .6)) { const t0 = e.st === 'stag' ? e.tm : 0; e.st = 'stag'; e.tm = Math.max(t0, (o.stun || .26) * (e.el ? .55 : 1)); e.sg7 = e.tm; e.hv = 0; e.n7 = 0; clearOwn(e) }
-  if (o.melee) { P.hp = Math.min(S.hp, P.hp + S.loh) } if (e.boss && e.hp > 0) { const q = Math.ceil(e.hp / e.max * 6); if (q < (e.fq || 6)) { e.fq = q; fysAdd(2) } } if (e.hp <= 0) kill(e, a)
+  if (o.melee) { P.hp = Math.min(S.hp, P.hp + S.loh) } if (e.boss && e.hp > 0) { const q = Math.ceil(e.hp / e.max * 6); if (q < (e.fq || 6)) { e.fq = q; fysAdd(1) } } if (e.hp <= 0) kill(e, a)
 }
 const clearOwn = e => { for (const d of decals) if (d.own === e) d.t = d.life };
 const FAN9 = .35; let inBlast = 0; /* FAN9: 20 μοίρες από κάθε πλευρά της κάννης */ function kill(e, a) {
