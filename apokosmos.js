@@ -84,9 +84,10 @@ const grav9 = () => place === 'zygos' && Math.min(hyp(P.x - ZDI.tafoi.x, P.z - Z
 // Μετά τον ράφτη η τρομακτική μουσική δεν ξεκολλά: παίζει σε όλο τον Ζυγό, και πάνω στη μάχη με ληστές ή λύκους. Τελειώνει όταν σωθεί ο Νικόλας και γυρίσεις στο Μισολόγγι (ZYG.eri)
 const eri7 = () => !!ZYG.andr && !ZYG.eri && ZYG.st < 10 && (place === 'zygos' || place === 'spilia') && !!songs.nekroi;
 { const old = song7; song7 = () => eri7() ? 'nekroi' : old() }
-const battle7 = () => eri7() ? 'nekroi' : battle9();
+let battle7 = () => eri7() ? 'nekroi' : battle9();
 // πόσο κοντά στη σπηλιά: 0 στους τάφους και πιο κάτω, 1 στο στόμα της και μέσα. Αφού σωθεί ο Νικόλας, μισή
-const eriK = () => { const m = ZDI.spilia, k = place === 'spilia' ? 1 : clamp(1 - (hyp(P.x - m.x, P.z - m.z) - 4) / (hyp(ZDI.tafoi.x - m.x, ZDI.tafoi.z - m.z) + 4), 0, 1); return ZYG.st > 8 ? k * .45 : k };
+let eriV = () => 0; // το Βασιλάδι βάζει κι αυτό το δεύτερο στρώμα (retzep.js)
+let eriK = () => { const m = ZDI.spilia, k = place === 'spilia' ? 1 : clamp(1 - (hyp(P.x - m.x, P.z - m.z) - 4) / (hyp(ZDI.tafoi.x - m.x, ZDI.tafoi.z - m.z) + 4), 0, 1); return ZYG.st > 8 ? k * .45 : k };
 // Από πάνω μπαίνει δεύτερο στρώμα: δύο χαμηλές φωνές που χτυπιούνται, ψηλές χορδές κολλητά η μία στην άλλη, μια ανάσα, και πού και πού ένα σύρσιμο. Φτιάχνεται μόνο όταν χρειάζεται
 const ERI = { on: 0, k: 0, off: 0, nx: 6, n: [] };
 function eriOn() {
@@ -101,6 +102,6 @@ function eriOff() { for (const o of ERI.n) try { o.stop() } catch (e) { } ERI.n 
 function eriScr(k) { const n = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), q = rnd(420, 780); o.type = 'sawtooth'; o.frequency.setValueAtTime(q, n); o.frequency.exponentialRampToValueAtTime(q * rnd(.55, .75), n + 2.2); f.type = 'bandpass'; f.frequency.value = q * 2; f.Q.value = 4; g.gain.setValueAtTime(.0001, n); g.gain.linearRampToValueAtTime(.05 + .10 * k, n + .9); g.gain.linearRampToValueAtTime(.0001, n + 2.4); o.connect(f); f.connect(g); g.connect(ERI.out); o.start(n); o.stop(n + 2.5) }
 { const old = music; music = dt => {
   if (ZYG.andr && ZYG.st > 8 && !ZYG.eri && place !== 'zygos' && place !== 'spilia') { ZYG.eri = 1; save() }
-  old(dt); if (!ac || !musicG) return; const on = songOn === 'nekroi' && eri7(), n = ac.currentTime;
+  old(dt); if (!ac || !musicG) return; const on = songOn === 'nekroi' && eri7() || eriV(), n = ac.currentTime;
   if (on) { if (!ERI.on) eriOn(); ERI.off = 0; const k = ERI.k = lerp(ERI.k, eriK(), Math.min(1, dt * .6)); ERI.low.gain.setTargetAtTime(.05 + .17 * k, n, .8); ERI.str.gain.setTargetAtTime(.055 * k * k, n, .8); ERI.air.gain.setTargetAtTime(.02 + .16 * k, n, .8); ERI.beat.frequency.setTargetAtTime(55.6 + 2.6 * k, n, 1.5); const s = songs.nekroi.src; if (s) s.playbackRate.setTargetAtTime(1 - .10 * k, n, 1.5); if (!paused && k > .15 && (ERI.nx -= dt) < 0) { ERI.nx = rnd(9, 15) - 6 * k; eriScr(k) } }
   else if (ERI.on) { ERI.k = 0; for (const g of [ERI.low, ERI.str, ERI.air]) g.gain.setTargetAtTime(0, n, .8); if ((ERI.off += dt) > 4) eriOff() } } }

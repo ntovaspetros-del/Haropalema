@@ -346,10 +346,63 @@ def anavasi():
     for b in(4,8,16,20,24,32): S.put(horn(-29,3.2),b*B,.30,-.1,.7); S.put(horn(-22,3.0),b*B+.03,.16,.3,.7)
     for b,c in((16,(-17,-10,-5)),(18,(-19,-12,-7)),(20,(-17,-10,-5)),(32,(-17,-10,-5)),(34,(-16,-9,-4)),(36,(-17,-10,-5)),(38,(-19,-12,-7))): S.put(voices(c,2*B+.4,'a',.55),b*B,.26,0,.6)
     return S.mix(1.8,7000,.95,.16),S.n
+# ---------- 13. Η ομίχλη πριν από το Βασιλάδι: καμία μελωδία. Βόμβος που φουσκώνει, ξύλα που τρίζουν, ψίθυροι ανάποδα, μια καμπάνα που δεν κουρδίζει
+def rev(x): return x[::-1]
+def whisper(T,k): n=int(T*SR); t=np.arange(n)/SR; x=rng.normal(size=n); e=np.clip(np.sin(2*np.pi*(2.3+.6*np.sin(t*.9+k))*t+k)*.6+np.sin(2*np.pi*5.1*t+2*k)*.5,0,1)**1.4; x=bp(x,1300+300*(k%3),2600+500*(k%2))*.7+hp(x,5200)*.35; x=lp(x,7500)*e*np.sin(np.pi*np.clip(t/T,0,1)); return x/np.abs(x).max()
+def heartb(): t=np.arange(int(.62*SR))/SR; x=sum(a*np.where(t>=o,np.sin(2*np.pi*(46+34*np.exp(-np.maximum(t-o,0)/.03))*(t-o))*np.exp(-np.maximum(t-o,0)/.085),0) for o,a in((0,1.),(.27,.72))); return x/np.abs(x).max()
+def omichli():
+    B=2.; S=Song(32*B); n=S.n; t=np.arange(n)/SR; L=n/SR; q=lambda f: round(f*L)/L; x=np.zeros(n)
+    for sm,g,k in((-26,1.,2),(-25.7,.8,3),(-25,.55,5),(-20,.25,4),(-19.6,.22,7)): x+=g*(np.sin(2*np.pi*q(hz(sm))*t)+.5*np.sin(2*np.pi*q(hz(sm)*2)*t+k)+.28*np.sin(2*np.pi*q(hz(sm)*3)*t+2*k)+.16*np.sin(2*np.pi*q(hz(sm)*5)*t))*(.55+.45*np.sin(2*np.pi*k*t/L+k))
+    S.put(np.tanh(1.8*x)/1.8,0,.40,0,.25); a=bp(rng.normal(size=n),180,520)*(.5+.5*np.sin(2*np.pi*8*t/L))**2; S.put(a/np.abs(a).max(),0,.20,.1,.5)
+    for t0,k,T,g,p in((1,0,2.6,.10,-.8),(5.5,1,3.2,.13,.8),(9,2,2.2,.12,-.6),(12.5,3,3.4,.15,.7),(16.2,4,2.8,.15,-.8),(20,5,3.6,.17,.5),(24.5,6,2.6,.17,-.7),(27.5,7,3.6,.20,.8)): S.put(rev(whisper(T,k)),t0*B,g,p,.7); S.put(whisper(T*.8,k+3),t0*B+.7,g*.6,-p,.5)
+    for t0,sm,T,up,g,p in((3.,25,2.6,.6,.10,.6),(7.5,30,2.2,-1.5,.09,-.7),(11.,26,3.2,1.,.13,.3),(15.,31,1.8,-6,.13,-.4),(18.6,25,3.,.7,.14,.7),(22.6,32,2.4,-3,.14,-.6),(26.,27,3.4,1.4,.17,.2),(30.,33,1.8,-9,.17,-.3)): S.put(scrape(sm,T*B,up),t0*B,g,p,.8)
+    for t0,c,T,v,g in((4,(-24,-18,-17),5,'u',.20),(13,(-23,-17,-12,-11),6,'u',.24),(21,(-18,-17,-12.5,-11),6,'o',.28),(27,(-17,-12,-11.5,-6),5,'a',.28)): S.put(voices(c,T*B,v,2.2),t0*B,g,0,1.)
+    for t0,sm,g in((2,-13,.22),(10,-13.4,.24),(19,-12.7,.24),(25,-19.3,.22)): S.put(bell(sm,7),t0*B,g,.5,1.); S.put(rev(bell(sm+.6,4))*.7,t0*B-3.6 if t0>2 else 0,g*.5,-.5,.8)
+    for t0,k,g in((6,0,.24),(14.4,1,.26),(17.3,2,.22),(23.2,1,.28),(29,0,.28)): S.put(creakw(k),t0*B,g,(-1)**k*.6,.6)
+    for i in range(24,32): S.put(heartb(),i*B,.30+.05*(i-24),0,.2); S.put(heartb(),(i+.5)*B,.26+.05*(i-24),0,.2) if i>27 else None
+    return S.mix(3.6,3800,1.05,.120),S.n
+# ---------- 14. Ο Ρετζέπ και το τζίνι: επτά και οκτώ χτύποι που σπρώχνονται, ζουρνάδες ξεκούρδιστοι μισό τόνο, χορωδία που ουρλιάζει, και τρεις φορές σιωπή με βροντή
+def boomx(): n=int(3.2*SR); t=np.arange(n)/SR; x=lp(rng.normal(size=n),1500)*np.exp(-t/.10)*1.4+lp(rng.normal(size=n),170)*np.exp(-t/.9)*6+np.sin(2*np.pi*np.cumsum(30+50*np.exp(-t/.06))/SR)*np.exp(-t/.5); return np.tanh(x)/np.abs(np.tanh(x)).max()
+def shriek(T,k): n=int(T*SR); t=np.arange(n)/SR; f=(520+130*k)*(1+.35*np.clip(t/T,0,1))*(1+.035*np.sin(2*np.pi*7.3*t)+.02*lp(rng.normal(size=n),30)*8); ph=np.cumsum(f)/SR; x=np.tanh(3*(((ph%1)*2-1)+.7*(((ph*1.059)%1)*2-1))); x=bp(x,700,3400)+.25*hp(rng.normal(size=n),2500); x*=np.minimum(1,t/.05)*np.exp(-t/(T*.7))*np.minimum(1,(T-t)/.1); return x/np.abs(x).max()
+def kick9(): t=np.arange(int(.30*SR))/SR; x=np.sin(2*np.pi*np.cumsum(46+150*np.exp(-t/.022))/SR)*np.exp(-t/.11)+.4*hp(rng.normal(size=len(t)),2500)*np.exp(-t/.004); x=np.tanh(2.2*x); return x/np.abs(x).max()
+def acid(sm,T,k,ac=0): n=int(T*SR); t=np.arange(n)/SR; f=hz(sm); x=((f*t)%1)*2-1+.6*np.sign(np.sin(2*np.pi*f*.5*t)); fc=180+(1500+900*ac)*k*np.exp(-t/(.05+.04*k)); y=lp(x,240)*.7+bp(x,max(120,fc.mean()*.55),min(9000,fc.mean()*1.35))*1.7+lp(x,900)*np.exp(-t/.03); y=np.tanh(2.6*y/np.abs(y).max()); return y*np.minimum(1,t/.002)*np.clip((T-t)/.012,0,1)
+def stab(sms,T=.22): n=int(T*SR); t=np.arange(n)/SR; x=sum(((hz(sm)*d*t+p)%1)*2-1 for sm in sms for d,p in((1,0),(1.007,.3),(.993,.7))); x=lp(x,3400)*np.exp(-t/.07)*np.minimum(1,t/.002)*np.clip((T-t)/.02,0,1); return x/np.abs(x).max()
+def chopv(sm,T,k): # κομμένη γυναικεία φωνή: δύο φωνήεντα που αλλάζουν μέσα στη νότα
+    n=int(T*SR); t=np.arange(n)/SR; f=hz(sm)*(1+.012*np.sin(2*np.pi*5.8*t)*np.clip(t*5,0,1)-.05*np.exp(-t/.03)); ph=np.cumsum(f)/SR; x=(((ph%1)*2-1)+.35*rng.normal(size=n)*.4); A,B9=[((880,1250,2900),(420,2200,3000)),((500,900,2700),(880,1250,2900)),((330,2500,3300),(880,1250,2900))][k%3]; u=np.clip(t/T*1.6,0,1); y=sum(bp(x,c*.88,c*1.13)*(1-u)*g for c,g in zip(A,(1,.8,.45)))+sum(bp(x,c*.88,c*1.13)*u*g for c,g in zip(B9,(1,.8,.45))); y=y*np.minimum(1,t/.008)*np.clip((T-t)/.03,0,1); return y/np.abs(y).max()
+# ηλεκτρονικό σπασμένο 4/4 στα 156, με μπάσο που δαγκώνει και κομμένες φωνές, και πάνω του ζουρνάς, νταούλι και τρομάρα. Δική μας μελωδία σε χιτζάζ
+def tzini():
+    e=60/156/4; B=16*e; S=Song(48*B); root=[0,0,1,0,-2,-2,1,-1]; K=(0,3,10); K2=(0,6,10,11); SN=(4,12); BL=[0,0,12,0,1,0,12,-2,0,0,13,12,0,7,4,1]
+    for bar in range(48):
+        T0=bar*B; r=root[bar//2%8]; gap=bar in(15,31); thin=bar<4 or 24<=bar<28; hot=bar>=8 and not thin; mad=bar>=32
+        if gap: S.put(boomx(),T0,.62,0,.6); S.put(rev(voices((-12,-11,-6,0),B*.8,'a',.3)),T0+B*.15,.30,0,.6); [S.put(chopv(12+(k%3),e*.9,k),T0+(8+k)*e,.10+.03*k,(-1)**k*.6,.4) for k in range(8)]; continue
+        for a in (K2 if bar%2 else K): S.put(kick9(),T0+a*e,.80,0,.05)
+        if not thin:
+            for a in SN: S.put(snare(),T0+a*e,.52,0,.18,.6)
+            for a,g in((7,.12),(9,.16),(15,.14)): S.put(snare(),T0+a*e,g,.15,.1,.4)
+        for a in range(16): S.put(tek(a%4==2),T0+a*e+(.012 if a%2 else 0),.07+.06*(a%4==2),.35,.15)
+        for a in range(16):
+            if a in(3,8) and bar%2: continue
+            S.put(acid(-24+r+BL[a],e*(.92 if a%3 else 1.5),(.35 if thin else .55)+.45*np.sin(np.pi*(bar%8)/8),a%4==0),T0+a*e,.30 if not thin else .22,0,.05)
+        if hot: [S.put(stab((r-12,r-5,r,r+(1 if r else 4))),T0+a*e,.17,p,.35) for a,p in((0,-.4),(3,.4),(6,-.4),(11,.4))]
+        if bar%2==0: S.put(daouli(0),T0,.55,0,.35); S.put(daouli(2),T0+6*e,.32,.3,.3)
+        if bar%2==1: S.put(daouli(1),T0+10*e,.34,-.3,.3)
+        if mad: [S.put(riff(-24+r+d,e*2.6,0),T0+a*e,.16,p,.12) for a,d in((0,0),(6,1),(10,0),(13,4)) for p in(-.6,.6)]
+        if bar%8==7: [S.put(snare(),T0+(8+k*.5)*e,.16+.022*k,(-1)**k*.2,.15,.5) for k in range(16)]
+        if bar%8==3: S.put(chain(bar%2),T0+8*e,.18,.6,.6)
+    V=[(0,12,1.6,0),(3,12,.9,1),(6,13,1.6,2),(8,12,.9,0),(10,16,2.6,1),(14,12,1.2,2)]
+    for bar in(4,5,6,8,10,12,14,17,19,21,23,25,26,27,32,34,36,38,40,42,44,46): [S.put(chopv(nn+(12 if bar>=32 and k%2 else 0)+(1 if bar%8==6 else 0),l*e,q+bar),bar*B+a*e,.17,(-1)**k*.5,.35) for k,(a,nn,l,q) in enumerate(V)]
+    M=[[(0,12,3),(3,13,3),(6,16,2),(8,17,4),(12,16,2),(14,13,2)],[(0,12,2),(2,10,2),(4,12,4),(8,13,2),(10,12,2),(12,8,4)],[(0,19,3),(3,20,1),(4,19,4),(8,17,2),(10,16,2),(12,13,4)],[(0,24,4),(4,25,2),(6,24,2),(8,20,2),(10,19,2),(12,17,2),(14,16,2)]]
+    for bar,m in((8,0),(9,1),(10,0),(11,2),(12,0),(13,1),(14,2),(16,2),(17,3),(18,2),(19,1),(20,3),(21,2),(22,3),(23,0),(32,3),(33,2),(34,3),(35,1),(36,2),(37,3),(38,2),(39,0),(40,3),(41,2),(42,3),(43,1),(44,2),(45,3),(46,3),(47,2)):
+        for a,nn,l in M[m]: S.put(pipe(nn,l*e*.95),bar*B+a*e,.17,-.4,.35); bar>=16 and S.put(pipe(nn+(1.04 if bar>=32 else 12),l*e*.9),bar*B+a*e+.016,.09,.45,.35)
+    for i,c in enumerate([(-24,-12,-5,0),(-23,-11,-4,1),(-26,-14,-7,-2),(-23,-11,-5,1)]*3): S.put(voices(c,4*B,'a' if i>=8 else 'o',.25),i*4*B,(.13+.012*i) if i not in(3,7) else .08,0,.7)
+    for t0,k,g,p in((0,0,.18,-.6),(7,1,.18,.6),(16,2,.24,0),(24,0,.20,-.7),(28,1,.22,.5),(32,3,.26,.2),(40,2,.24,-.4),(47,1,.24,0)): S.put(shriek(B*1.3,k),t0*B,g,p,.6)
+    for t0,sm,T,up,g,p in((2,19,2,7,.20,.5),(14,24,1.,9,.26,0),(26,24,2.,13,.24,-.2),(30,18,1.,12,.26,.5),(46,25,2.,-12,.22,.3)): S.put(scrape(sm,T*B,up),t0*B,g,p,.6)
+    for t0,sm in((0,-24),(8,-24),(16,-23),(32,-24),(40,-23)): S.put(horn(sm,3.),t0*B,.30,-.2,.8); S.put(horn(sm+1.03,3.),t0*B+.04,.20,.3,.8); S.put(crash9(),t0*B,.30,.2,.6)
+    return S.mix(2.0,6500,1.12,.150),S.n
 if __name__=='__main__':
     pre=int(.5*SR)
     pick=sys.argv[1:]
-    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi)):
+    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi),('omichli',omichli),('tzini',tzini)):
         if pick and name not in pick: continue
         m,n=fn(); x=np.concatenate([m[-pre:],m,m[:pre]]); p=(np.clip(x,-1,1)*32767).astype('<i2')
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k',f'music_{name}.mp3'],input=p.tobytes(),check=True); print(name,'loop',n/SR)
