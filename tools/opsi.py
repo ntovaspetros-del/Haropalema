@@ -149,10 +149,39 @@ def enamel():
     for name,D,B,H in(('enamel_crimson','#22080a','#76272a','#b0594f'),('enamel_bronze','#24160c','#8a6338','#d9b271'),('enamel_teal','#0b1a1a','#2d5752','#7fa79c')):
         D,B,H=map(hexc,(D,B,H)); t=np.clip(.30+.42*l+cl*.05-.30*np.clip(r-.55,0,1),0,1)[...,None]; c=D+(B-D)*np.clip(t*1.8,0,1)+(H-B)*np.clip(t-.58,0,1)*1.3; tex(c,name,84)
 # ---------- 6. υλικά που επαναλαμβάνονται
-def walnut():
-    N=512; Y,X=np.mgrid[0:N,0:N].astype(float); w1=fbm(N,N,60,3); warp=w1*22; g=np.zeros((N,N))
-    for f,a in((4,.5),(9,.34),(21,.22)): g+=a*np.sin((Y/N*f+warp/N*f*.55+fbm(N,N,40,2)*.05)*TAU)
-    st=G(rng.normal(size=(N,N)),(.6,26),mode='wrap'); st/=st.std(); po=G((rng.rand(N,N)>.9965).astype(float),(.55,7),mode='wrap'); po/=po.max(); t=np.clip(.46+g*.17+st*.065+w1*.05,0,1)[...,None]; c=hexc('#17100c')+(hexc('#3b2a20')-hexc('#17100c'))*t; c=c*(1-.55*np.clip(po*1.6,0,1))[...,None]; tex(c,'walnut',82)
+def wood(L,W,rs,cx,fr,knots=(),worn=1.): # μία σανίδα με τα νερά κατά μήκος του L. Επιστρέφει ύψος και τόνο, και τα δύο κλείνουν στο μήκος
+    g_=np.random.RandomState(rs); v,u=np.mgrid[0:L,0:W].astype(float); nz=lambda s:(lambda q:q/q.std())(G(g_.normal(size=(L,W)),s,mode=('wrap','reflect'))); t=v/L*TAU; x=u-cx*W
+    x=x+nz((90,30))*9+nz((34,12))*2.2; d=60+46*np.cos(t+g_.rand()*6)+24*np.cos(2*t+g_.rand()*6); pull=np.zeros((L,W)); kn=np.zeros((L,W)); ks=np.zeros((L,W))
+    for ky,kx,kr in knots: # τα νερά ανοίγουν γύρω από τον ρόζο
+        dy=(v-ky*L+L/2)%L-L/2; dx=u-kx*W; q=np.hypot(dy/1.35,dx)+nz((14,10))*1.1; e=np.exp(-(q/(kr*2.6))**2); pull+=e*kr*1.5*np.sign(kx-cx+1e-6); kn=np.maximum(kn,np.clip((kr-q)/2.5+.5,0,1)); ks=ks+np.where(q<kr,.5+.5*np.sin(q*1.35),0)
+    r=np.sqrt((x-pull)**2+d**2)/fr+nz((60,8))*.10; f=r%1.; ring=np.clip(f/.80,0,1)**1.25*np.clip((1-f)/.16,0,1); strong=.55+.45*np.sin(np.floor(r)*2.4) # όψιμο ξύλο: σκούρο, σκληρό, εξέχει
+    fib=nz((38,.7)); fib2=nz((14,.55)); po=G((g_.rand(L,W)>.9925).astype(float),(8,.65),mode=('wrap','reflect')); po=np.clip(po/np.percentile(po,99.6),0,1)*(1-ring*.5); ch=nz((26,40)) # πόροι και μαλακές μαχαιριές από τη ροκάνη
+    cr=np.zeros((L,W))
+    for _ in range(2): # σκασίματα από την ξηρασία
+        y0=g_.rand()*L; ln=L*(.10+.12*g_.rand()); xc=W*(.15+.7*g_.rand()); dy=(v-y0+L/2)%L-L/2; k=np.clip(1-np.abs(dy)/ln,0,1); path=xc+6*np.sin(v/L*TAU*2+y0)+nz((30,60))*1.0; cr=np.maximum(cr,np.exp(-((u-path)/(.5+1.3*k))**2)*np.clip(k*3,0,1))
+    h=ring*strong*1.35*worn+fib*.17+fib2*.12-po*1.25+ch*.75*worn-cr*3.6; h=h*(1-kn)+kn*(1.5+ks*.9+fib2*.12); h=h-np.exp(-((kn-.5)/.28)**2)*1.5*(kn>0)
+    tone=.52-ring*strong*.30+fib*.040+fib2*.022-po*.24+nz((70,22))*.075-cr*.45; tone=tone*(1-kn)+kn*(.20+.10*ks); return h,tone,g_
+def shade(h,tone,warm,wrap=True): # ματ: πλάγιο φως και βάθος στις εσοχές, καμία γυαλάδα
+    m='wrap' if wrap else 'nearest'; P=6; H=np.pad(h,P,mode='wrap' if wrap else 'edge'); gy,gx=np.gradient(H); gx,gy=gx[P:-P,P:-P],gy[P:-P,P:-P]; lit=(1+(gx*.60+gy*.72)*.62)/np.sqrt(1+gx*gx+gy*gy); lit=np.clip(lit,.22,1.62)
+    ao=np.clip((G(h,2.2,mode=m)-h)/1.7,0,1)*.50+np.clip((G(h,8,mode=m)-h)/3.2,0,1)*.42; t=np.clip(tone,0,1)[...,None]; A,B,C=map(hexc,('#150e08','#4a3423','#977250')); c=A+(B-A)*np.clip(t/.55,0,1)+(C-B)*np.clip((t-.55)/.45,0,1); c=c*warm; return c*(lit*(1-ao))[...,None]
+def sanides(): # σανίδες για τους πίνακες, 1024, κλείνουν γύρω γύρω
+    N=1024; W=(262,214,300,248); h=np.zeros((N,N)); t=np.zeros((N,N)); warm=np.ones((N,N,3)); x0=0
+    K=(((.30,.72,13),),(),((.74,.24,17),(.12,.80,8)),((.52,.60,10),)); C=(.35,1.25,.62,-.18); F=(11.5,9.5,13,10.5); T=((1.02,.98,.94),(.84,.82,.82),(1.0,.94,.88),(.90,.90,.90))
+    for i,w in enumerate(W):
+        a,b,g_=wood(N,w,40+i*7,C[i],F[i],K[i]); u=np.arange(w); e=np.minimum(u,w-1-u).astype(float); wv=1.2*np.sin(np.arange(N)/N*TAU*3+i)[:,None]; e=np.clip(e[None,:]+wv,0,None); a=a-7.5*np.exp(-(e/2.6)**2)-1.8*np.exp(-(e/11)**2); b=b*(1-.75*np.exp(-(e/2.4)**2)); s=slice(x0,x0+w); h[:,s]=a+(.8,-.6,.4,0)[i]; t[:,s]=b; warm[:,s]=T[i]; x0+=w
+    Y,X=np.mgrid[0:N,0:N].astype(float); g_=np.random.RandomState(7); x0=0 # καρφότρυπες, με σκουριά που κατέβηκε στα νερά
+    for w in W:
+        for y in(118,630):
+            for q in(.2,.8):
+                if g_.rand()<.22: continue
+                a,b=x0+w*q+g_.normal()*5,y+g_.normal()*9; d=np.hypot(X-a,Y-b); rg=3.6+g_.rand()*1.2; hole=np.clip((rg-d)/1.4+.5,0,1); h=h-hole*4.5+np.exp(-((d-rg-1.6)/1.5)**2)*.9; t=t*(1-.8*hole); dy=Y-b; st=np.exp(-((X-a)/(3.2+np.clip(dy,0,99)*.035))**2)*np.where(dy>0,np.exp(-dy/52.),np.exp(dy/9.))*.75; t=t*(1-.42*st); warm=warm*(1-st[...,None]*np.array([.0,.20,.38]))
+        x0+=w
+    c=shade(h,t,warm); x0=0
+    for i,w in enumerate(W): # κάθε σανίδα ρίχνει λίγη σκιά στη διπλανή
+        s=slice(x0,x0+w); u=np.arange(w); c[:,s]*=(1-.34*np.exp(-u/13.)-.10*np.exp(-(w-u)/16.))[None,:,None]; x0+=w
+    tex(c,'sanides',82)
+def walnut(): # η ίδια καρυδιά, πιο ψιλή και οριζόντια, για κουμπιά και πλαίσιο
+    N=512; H0=np.zeros((N,N)); a,b,_=wood(N,N+80,91,.44,8.5,((.33,.72,8),),.8); w=np.clip(np.arange(N)/80,0,1)[None,:]; mix=lambda z:z[:,:N]*w+np.pad(z[:,N:],((0,0),(0,N-80)))*(1-w); a,b=mix(a),mix(b); c=shade(a.T,b.T,np.array([.92,.90,.88])); tex(c,'walnut',84)
 def leather():
     N=512; v=rng.rand(900,2)*N; from_=np.full((N,N),1e9); s2=from_.copy(); Y,X=np.mgrid[0:N,0:N].astype(float)
     for x,y in v: dx=np.abs(X-x); dx=np.minimum(dx,N-dx); dy=np.abs(Y-y); dy=np.minimum(dy,N-dy); d=dx*dx+dy*dy; s2=np.where(d<from_,from_,np.minimum(s2,d)); from_=np.minimum(from_,d)
@@ -201,5 +230,5 @@ def headpiece():
     for k in range(12): leaf(W/2+math.cos(k/12*TAU)*9,m+math.sin(k/12*TAU)*9,k/12*TAU,27,13,[RED,BLU][k%2])
     d.ellipse([(W/2-9)*S,(m-9)*S,(W/2+9)*S,(m+9)*S],fill=OCH,outline=INK,width=2*S); im=im.resize((W,H),Image.LANCZOS); a=np.asarray(im,float)/255; wear=np.clip(1.02-np.clip(fbm(H,W,5,3,False)-.55,0,1)*.75,0,1); a=a.copy(); a[...,3]*=wear; Image.fromarray((a*255).astype('uint8'),'RGBA').save('ui/epititlo.webp',quality=90,method=6)
 if __name__=='__main__':
-    F=dict(walnut=walnut,leather=leather,parchment=parchment,cloth=cloth,frame=frame,button=button,slot=slot,ring=ring,gems=gems,enamel=enamel,divider=divider,bossbar=bossbar,headpiece=headpiece)
+    F=dict(sanides=sanides,walnut=walnut,leather=leather,parchment=parchment,cloth=cloth,frame=frame,button=button,slot=slot,ring=ring,gems=gems,enamel=enamel,divider=divider,bossbar=bossbar,headpiece=headpiece)
     for k in(sys.argv[1:] or F): rng=np.random.RandomState(1819+len(k)); F[k](); print(k)

@@ -293,7 +293,16 @@ const flameM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blen
   vertexShader: 'varying vec2 u;varying float o;void main(){u=uv;vec4 c=modelMatrix*vec4(0.,0.,0.,1.);o=c.x*3.+c.z;float s=length(modelMatrix[0].xyz);vec4 p=viewMatrix*c;p.xy+=vec2(position.x,position.y+.5)*s;gl_Position=projectionMatrix*p;}',
   fragmentShader: `uniform float t;varying vec2 u;varying float o;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
   void main(){vec2 p=u;vec2 q=vec2(p.x*4.+o,p.y*3.2-t*2.6);float f=n(q)*.55+n(q*2.1+3.)*.3+n(q*4.3)*.15;p.x+=(f-.5)*.42*p.y;float w=.27*pow(max(1.-p.y,0.),.8)*smoothstep(-.12,.2,p.y);float a=1.-abs(p.x-.5)/max(w,.001);a=clamp(a+(f-.55)*1.5*p.y,0.,1.);a*=smoothstep(1.,.55,p.y+f*.25)*smoothstep(0.,.08,p.y);vec3 c=mix(vec3(1.5,.16,.01),vec3(2.4,.95,.18),smoothstep(.15,.6,a));c=mix(c,vec3(2.9,2.1,1.),smoothstep(.65,1.,a)*(1.-p.y));gl_FragColor=vec4(c*a,a);}` });
-function flame(x, y, z, s) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), flameM); m.position.set(x, y, z); m.scale.setScalar(s); scene.add(m); flames.push(m); return m }
+// Κερί: ψηλή, σχεδόν ακίνητη φλόγα με γαλάζια ρίζα και σκούρο φιτίλι, και γύρω λίγο φως που σβήνει στο σκοτάδι. Για κάθε φλόγα ως .25
+const candM = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, uniforms: { t: flameM.uniforms.t },
+  vertexShader: flameM.vertexShader.replace('vec2(position.x,position.y+.5)*s', 'vec2(position.x*4.,position.y*4.+.5)*s'),
+  fragmentShader: `uniform float t;varying vec2 u;varying float o;void main(){vec2 p=(u-.5)*4.;p.y+=.5;float k=fract(o*.37)*6.28,y=clamp(p.y,0.,1.);
+  float b=.5*sin(t*1.7+k)+.3*sin(t*3.1+k*2.)+.2*sin(t*7.3+k*3.);p.x-=b*.035*y*y;float H=1.+b*.045;y=clamp(p.y/H,0.,1.);
+  float w=.30*pow(y,.5)*pow(1.-y,.85)+.004;float a=smoothstep(1.,.35,abs(p.x)/w)*smoothstep(-.02,.05,p.y)*step(p.y,H);
+  float c=smoothstep(.75,0.,abs(p.x)/w)*smoothstep(.10,.38,y);vec3 f=mix(vec3(1.5,.48,.07),vec3(2.5,1.75,.85),c);f=mix(vec3(.10,.24,.80),f,smoothstep(.02,.24,y));
+  f*=1.-.55*exp(-(p.x*p.x*900.+(p.y-.10)*(p.y-.10)*130.));vec2 q=p-vec2(0.,.42);float r=length(q);float g=(exp(-r*r*3.2)*.13+exp(-r*2.6)*.055)*(1.+b*.10)*smoothstep(1.95,1.,r);
+  gl_FragColor=vec4(f*a+vec3(1.,.56,.20)*g,1.);}` });
+function flame(x, y, z, s) { const m = new T.Mesh(new T.PlaneGeometry(1, 1), s > .25 ? flameM : candM); m.position.set(x, y, z); m.scale.setScalar(s); scene.add(m); flames.push(m); return m }
 const inset = (I, k = 1) => { const a = sr(TAU), r = Math.sqrt(sr(.12, 1)) * I.r * k; return [I.x + Math.cos(a) * r, I.z + Math.sin(a) * r] };
 const nearBridge = (x, z, d) => BR.some(b => { const vx = b.bx - b.ax, vz = b.bz - b.az, t = clamp(((x - b.ax) * vx + (z - b.az) * vz) / (vx * vx + vz * vz), 0, 1); return hyp(b.ax + vx * t - x, b.az + vz * t - z) < d });
 function scatter(k, n, rad, gap, fn, kmax = .9) { const I = ISL[k]; let c = 0, tries = 0; while (c < n && tries++ < 400) { const [x, z] = inset(I, kmax); if (hyp(x - I.x, z - I.z) < 4 || nearBridge(x, z, rad + 2.1) || COL.some(o => hyp(o.x - x, o.z - z) < o.r + rad + gap) || BOX.some(o => Math.abs(o.x - x) < o.w + rad + gap && Math.abs(o.z - z) < o.d + rad + gap)) continue; fn(x, z); c++ } }

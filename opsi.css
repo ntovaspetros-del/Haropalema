@@ -26,7 +26,7 @@
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
 --disp:'GFS Didot','Didot','Times New Roman',serif;--text:'Alegreya','Georgia',serif;--body:'Alegreya Sans','Segoe UI',sans-serif;
 /* υλικά */
---walnutT:url(ui/walnut.webp) 0 0/420px;--leatherT:url(ui/leather.webp) 0 0/300px;--parchT:url(ui/parchment.webp) 0 0/560px;--clothT:url(ui/cloth.webp) 0 0/110px;
+--walnutT:url(ui/walnut.webp) 0 0/420px;--boardT:url(ui/sanides.webp) 50% 0/768px;--leatherT:url(ui/leather.webp) 0 0/300px;--parchT:url(ui/parchment.webp) 0 0/560px;--clothT:url(ui/cloth.webp) 0 0/110px;
 --shade:0 18px 60px #000c,0 3px 10px #0009;--lift:0 3px 9px #0009;--fr:38px;--ic:var(--gold);
 --i-journal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5.500c3-1.400 6-1.200 9 .8 3-2 6-2.200 9-.8v13.500c-3-1.400-6-1.200-9 .8-3-2-6-2.200-9-.8zM12 6.300v13.500M6 9.500c1.200-.3 2.400-.2 3.500.3M6 13c1.200-.3 2.400-.2 3.500.3M18 9.500c-1.200-.3-2.400-.2-3.500.3M18 13c-1.200-.3-2.400-.2-3.500.3'/%3E%3C/svg%3E");
 --i-map:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6.200c0-1.700 2.600-1.700 2.600 0v11.600c0 1.700-2.600 1.700-2.600 0zM6.600 5.200c4 .9 8-.6 10.800.3M6.600 18.600c4 .9 8-.6 10.800.3M17.400 6.200c0-1.700 2.600-1.700 2.600 0v11.600c0 1.700-2.600 1.700-2.600 0zM9 14.500l2-2.500 1.700 1.300 2.500-3.800'/%3E%3Ccircle cx='15.200' cy='9.200' r='.9'/%3E%3C/svg%3E");
@@ -60,13 +60,13 @@ h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.1}
 ::selection{background:var(--crimson);color:var(--ivory)}
 
 /* ===== 1. ΕΛΑΣΜΑ: κάθε κουμπί. ::before το υλικό, ::after η μπρούντζινη κορνίζα με τις κοίλες γωνιές ===== */
-.btn,.go,#act,#skip,#tr button,#arm button,#many button,.sl7 button,.eq button,#sv7,#title .menu button,#lin{position:relative;isolation:isolate;border-radius:0;box-shadow:none;background:none;color:var(--ivory);--m:var(--walnutT);--v:linear-gradient(#ffffff0f,#0000 45%,#0005);text-shadow:0 1px 2px #000c}
+.btn,.go,#act,#skip,#tr button,#arm button,#many button,.sl7 button,.eq button,#sv7,#title .menu button,#lin{position:relative;isolation:isolate;border-radius:0;box-shadow:none;background:none;color:var(--ivory);--m:var(--walnutT);--v:linear-gradient(#0007,#0002 26%,#0002 70%,#0005);text-shadow:0 1px 2px #000c}
 .btn::before,.go::before,#act::before,#skip::before,#tr button::before,#arm button::before,#many button::before,.sl7 button::before,.eq button::before,#sv7::before,#title .menu button::before,#lin::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--v),var(--m);filter:drop-shadow(0 2px 5px #0009);transition:filter .16s;
 -webkit-mask:radial-gradient(circle 6.500px at 0 0,#0000 96%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle 6.500px at 100% 0,#0000 96%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle 6.500px at 0 100%,#0000 96%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle 6.500px at 100% 100%,#0000 96%,#000) 100% 100%/51% 51% no-repeat;
 mask:radial-gradient(circle 6.500px at 0 0,#0000 96%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle 6.500px at 100% 0,#0000 96%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle 6.500px at 0 100%,#0000 96%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle 6.500px at 100% 100%,#0000 96%,#000) 100% 100%/51% 51% no-repeat}
 .btn::after,.go::after,#act::after,#skip::after,#tr button::after,#arm button::after,#many button::after,.sl7 button::after,.eq button::after,#sv7::after,#title .menu button::after,#lin::after{content:"";position:absolute;inset:0;pointer-events:none;border:15px solid #0000;border-image:url(ui/btn.webp) 40/15px stretch;transition:filter .16s}
 /* κύρια πράξη: βυσσινί ύφασμα. Δεύτερη: καρυδιά */
-.btn:not(.q),.go,#many button.go,#title .menu button:first-child{--m:var(--clothT);--v:linear-gradient(#ffffff12,#0000 45%,#0006)}
+.btn:not(.q),.go,#many button.go,#title .menu button:first-child{--m:var(--clothT);--v:linear-gradient(#0006,#0000 28%,#0000 66%,#0005)}
 .btn{padding:10px 22px;min-height:46px;font-weight:500;line-height:1.25}
 .go{font:400 22px/1 var(--disp);padding:15px 34px 16px;min-height:50px}
 /* καταστάσεις, ίδιες παντού */
@@ -85,8 +85,9 @@ button[aria-pressed=true]{--m:var(--tealT,linear-gradient(var(--teal),#162b29))}
 
 /* ===== 2. ΠΙΝΑΚΑΣ: καρυδιά με ασημένιες γωνιές ===== */
 .veil{position:fixed;inset:0;display:grid;place-items:center;padding:18px;overflow:auto;background:radial-gradient(ellipse at 50% 45%,#15151399,#0c0b0aeb)}
-.box,#talk,#seal>div{border:var(--fr) solid #0000;border-image:url(ui/frame.webp) 112/var(--fr) round;border-radius:0;box-shadow:var(--shade)}
-.box,#talk,#seal>div{background:linear-gradient(#0000 40%,#0007),radial-gradient(ellipse at 50% 0,#8061432e,#0000 65%),var(--walnutT);background-origin:border-box}
+.box,#talk,#seal>div{text-shadow:0 1px 2px #000c,0 0 5px #0008;border:var(--fr) solid #0000;border-image:url(ui/frame.webp) 112/var(--fr) round;border-radius:0;box-shadow:var(--shade)}
+/* παλιές σανίδες, ματ, σαν να τις φωτίζει ένα κερί: ζωντανές στη μέση, σβήνουν στις άκρες. Το πλαίσιο ρίχνει σκιά μέσα, πιο βαριά πάνω και αριστερά */
+.box,#talk,#seal>div{background:linear-gradient(#0009,#0000 74px),linear-gradient(90deg,#0009,#0000 62px),linear-gradient(270deg,#0006,#0000 46px),linear-gradient(0deg,#0007,#0000 60px),radial-gradient(ellipse 78% 66% at 44% 32%,#ffb8660f,#0b070400 42%,#0b0704a3 100%),linear-gradient(#120b0726,#120b0726),var(--boardT);background-origin:border-box}
 .box{padding:10px 14px 14px;width:min(860px,100%)}
 .box h2{font-size:31px;color:var(--ivory);text-shadow:0 2px 3px #000}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding-bottom:var(--s3);background:url(ui/divider.webp) 50% 100%/270px 27px no-repeat;margin-bottom:var(--s2);min-height:66px}
