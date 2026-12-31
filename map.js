@@ -25,9 +25,10 @@ function drawMap() {
   const k = mapV.k, dot = (o, r, c) => { mx.beginPath(); mx.arc(...mapPt(o.x, o.z), r * k, 0, TAU); mx.fillStyle = c; mx.fill(); mx.strokeStyle = '#c4a878'; mx.lineWidth = 1.2 * k; mx.stroke() }, word = (t, x, z, c, s, dy = 0) => { let [u, v] = mapPt(x, z); mx.font = `700 ${s * k}px "Alegreya Sans",sans-serif`; const m = mx.measureText(t).width / 2 + 5 * k; u = clamp(u, m, Math.max(m, mapEl.width - m)); // κανένα όνομα δεν κόβεται στην άκρη
      mx.lineWidth = 3.4 * k; mx.strokeStyle = '#a88a5c'; mx.strokeText(t, u, v + dy * k); mx.fillStyle = c; mx.fillText(t, u, v + dy * k) };
   mx.clearRect(0, 0, mapEl.width, mapEl.height); mx.drawImage(mapBg, 0, 0); mx.textAlign = 'center'; mx.lineJoin = 'round';
-  if (place === 'town') for (const n of mapNames()) word(n[0], n[1], n[2], '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
-  if (place === 'zygos') for (const [n, id] of zMapN()) word(n, ZDI[id].x, ZDI[id].z, '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
-  if (NAM8[place]) for (const n of NAM8[place]) word(n[0], n[1], n[2], '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
+  const nm7 = mapEl.clientWidth >= 150; // σε πολύ μικρό χάρτη τα ονόματα δεν διαβάζονται, μένουν μόνο τα σημάδια
+  if (nm7 && place === 'town') for (const n of mapNames()) word(n[0], n[1], n[2], '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (nm7 && place === 'zygos') for (const [n, id] of zMapN()) word(n, ZDI[id].x, ZDI[id].z, '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
+  if (nm7 && NAM8[place]) for (const n of NAM8[place]) word(n[0], n[1], n[2], '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
   if (place === 'isles') for (let i = 1; i < 4; i++) dot(candles[i], 3.6, lit[i] ? '#d08a34' : '#6f6753');
   for (const n of NPCS) if (n.place === place && zKnown(n)) dot(n, 2.6, '#3a2616'); for (const n of targets()) if (n.mark && n.mark() && zKnown(n)) word(n.mark(), n.x, n.z, '#701518', 21, -4);
   for (const e of E) if (e.st !== 'dead') dot(e, e.boss ? 5 : 2.6, '#8a1a1c');

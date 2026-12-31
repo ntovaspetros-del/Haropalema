@@ -350,7 +350,7 @@ function overlay(dt) {
 }
 const xpI = $('#xp i');
 const word = (el, v) => { if (el.w7 !== v) el.textContent = el.w7 = v }; // γράφει μόνο όταν αλλάζει
-function hud() { xpI.style.width = P.xp / need() * 100 + '%'; skEl.forEach(b => { const k = b.dataset.k, c = P.cd[k], m = (TUNE[k] && TUNE[k].cd) || 1; b.children[1].style.height = c ? c / m * 100 + '%' : 0; b.classList.toggle('no', k === 'raki' ? !P.raki : k === 'gun' ? !P.fys : k === 'keg' ? !P.keg && !keg7 : k === 'dash' ? !P.ch : false) }); word(skEl[2].children[2], P.ch); if (P.ch) skEl[2].children[1].style.height = 0; word(skEl[4].children[2], P.raki); word(skEl[3].children[2], keg7 ? '✹' : P.keg); skEl[3].classList.toggle('lit', !!keg7); if (boss) $('#bossF').style.width = clamp(boss.hp / boss.max, 0, 1) * 100 + '%' }
+function hud() { xpI.style.width = P.xp / need() * 100 + '%'; skEl.forEach(b => { const k = b.dataset.k, c = P.cd[k], m = (TUNE[k] && TUNE[k].cd) || 1; b.children[1].style.height = c ? c / m * 100 + '%' : 0; b.classList.toggle('no', k === 'raki' ? !P.raki : k === 'gun' ? !P.fys : k === 'keg' ? !P.keg && !keg7 : k === 'dash' ? !P.ch : false) }); word(skEl[2].children[2], P.ch); if (P.ch) skEl[2].children[1].style.height = 0; word(skEl[4].children[2], P.raki); word(skEl[3].children[2], keg7 ? '•' : P.keg); skEl[3].classList.toggle('lit', !!keg7); if (boss) $('#bossF').style.width = clamp(boss.hp / boss.max, 0, 1) * 100 + '%' }
 
 /* ---------- βρόχος ---------- */
 // όποιος εχθρός σφηνώσει κάπου όπου δεν φτάνεις, ξαναβγαίνει από το χώμα δίπλα σου. Αλλιώς το κύμα δεν θα τελείωνε ποτέ

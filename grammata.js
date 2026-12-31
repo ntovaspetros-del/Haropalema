@@ -1,7 +1,7 @@
 // «Τα γράμματα του Ζυγού»: MAIN_ZYGOS_01 ο χαμένος αγγελιοφόρος, BOUNTY_ZYGOS_01 ο Στραβο-Λιάς, MAIN_GRAVES_01 οι ανοιγμένοι τάφοι (μόνο η αρχή). Ο χώρος και οι εχθροί στο zygos.js.
 // ZYG.st: 0 τίποτα, 1 πήρε την αποστολή, 2 μίλησε με τον Μήτρο, 3 βρήκε το ξωκλήσι, 4 είδε τους τάφους και ήρθαν οι νεκροί, 5 τους νίκησε, 6 βρήκε τον Νικόλα, 7 κρατά το γράμμα, 8 το έκαψε, 9 ο Νικόλας είναι στη στάνη, 10 έδωσε αναφορά
 // ZYG.lias: 0 ζει, 1 νεκρός, 2 πληρώθηκε. mak: ο Μακρής έδειξε τον δρόμο. bn: ποια επικήρυξη τρέχει, 0 καμία. bc: πόσους έριξε για αυτήν
-const ZYG0 = { st: 0, mak: 0, lias: 0, koufia: 0, schismi: 0, pougki: 0, tafoi: '', gr: 0, bn: 0, bc: 0, clr: null, lore: '', seen: '', sim: '', amb: '', rock: 0, log: 0, son: 0, prize: 0, desp: 0, desb: 0, andr: 0, lsc: 0 }, ZYG = { ...ZYG0, clr: {} };
+const ZYG0 = { st: 0, mak: 0, lias: 0, koufia: 0, schismi: 0, pougki: 0, tafoi: '', gr: 0, bn: 0, bc: 0, clr: null, lore: '', seen: '', sim: '', amb: '', rock: 0, log: 0, son: 0, prize: 0, desp: 0, desb: 0, andr: 0, eri: 0, lsc: 0 }, ZYG = { ...ZYG0, clr: {} };
 { const a = extraLoad; extraLoad = s => { a(s); Object.assign(ZYG, ZYG0, s.zyg || {}); ZYG.clr = { ...(ZYG.clr || zOld()) } } }
 const zygReady = () => isFilikos() && Q1 > 5 && Q2 > 2 && Q3 > 3; // διβαράς, γραφιάς, κυρα-Λένη, καντήλια και όρκος
 const ZDIARY = { name: 'Ημερολόγιο' }, zset = n => { if (ZYG.st < n) { ZYG.st = n; goal(); save() } };
