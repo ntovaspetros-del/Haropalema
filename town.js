@@ -14,11 +14,12 @@ const WALK = rim([[0, 49], [20, 47], [40, 40], [60, 29], [80, 26], [105, 26], [1
 const SHORE = WALK.map((r, i) => { const a = i / 32 * 360, k = a > 228 && a < 318 ? Math.sin((a - 228) / 90 * PI) : 0; return r + 1.4 + 34 * Math.pow(k, .7) });
 const rimAt = (T0, a) => { const u = ((a / TAU % 1) + 1) % 1 * 32, i = Math.floor(u), t = u - i, s = t * t * (3 - 2 * t); return lerp(T0[i % 32], T0[(i + 1) % 32], s) };
 const PEL = { x: TC.x - 47, z: TC.z + 51, r: 11, name: 'Η πελάδα' }, PIER = { ax: TC.x + 1.3, az: 22, bx: TC.x + 2.6, bz: 42, w: 1.9 };
+const DECK7 = [{ ax: TC.x + 1.6, az: 32.5, bx: TC.x - 10.6, bz: 32.5, w: 1.75 }, { ax: TC.x + 1.9, az: 33, bx: TC.x + 14.2, bz: 33, w: 1.75 }]; // προβλήτες της λόντζας και του κουμερκιού: istoria.js
 function clampTown(o, r) {
   if (o.z > 150) return clampRooms(o, r);
   let best = 1e9, bx = o.x, bz = o.z; { const dx = o.x - PEL.x, dz = o.z - PEL.z, d = hyp(dx, dz), R = PEL.r + .3 - r; if (d <= R) best = 0; else { best = d - R; bx = PEL.x + dx / d * R; bz = PEL.z + dz / d * R } }
   if (best) { const dx = o.x - TC.x, dz = o.z - TC.z, d = hyp(dx, dz), R = rimAt(WALK, Math.atan2(dz, dx)) - r; if (d <= R) best = 0; else if (d - R < best) { best = d - R; bx = TC.x + dx / d * R; bz = TC.z + dz / d * R } }
-  if (best) { const b = PIER, vx = b.bx - b.ax, vz = b.bz - b.az, t = clamp(((o.x - b.ax) * vx + (o.z - b.az) * vz) / (vx * vx + vz * vz), 0, 1), px = b.ax + vx * t, pz = b.az + vz * t, dx = o.x - px, dz = o.z - pz, d = hyp(dx, dz), R = b.w - r * .5; if (d <= R) best = 0; else if (d - R < best) { best = d - R; bx = px + dx / d * R; bz = pz + dz / d * R } }
+  for (const b of [PIER, ...DECK7]) if (best) { const vx = b.bx - b.ax, vz = b.bz - b.az, t = clamp(((o.x - b.ax) * vx + (o.z - b.az) * vz) / (vx * vx + vz * vz), 0, 1), px = b.ax + vx * t, pz = b.az + vz * t, dx = o.x - px, dz = o.z - pz, d = hyp(dx, dz), R = b.w - r * .5; if (d <= R) best = 0; else if (d - R < best) { best = d - R; bx = px + dx / d * R; bz = pz + dz / d * R } }
   if (best) { o.x = bx; o.z = bz }
 }
 
