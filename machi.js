@@ -56,7 +56,7 @@ function swing7(J, atk, dt) {
   } else {
     const k = Math.exp(-dt * 11); on7 *= Math.exp(-dt * 9); P.yw7 *= k; P.pt7 *= k; P.hp7 = adiff(0, P.hp7) * k; J.body.rotation.y += P.yw7; J.body.rotation.x += P.pt7; const q = 1 - Math.exp(-dt * 11); for (const n in QP7) { QP7[n].slerp(J[n].quaternion, q); J[n].quaternion.copy(QP7[n]) }
   }
-  hero.g.rotation.y = P.va + P.hp7; P.lg7 = lerp(P.lg7 || 0, lg, 1 - Math.exp(-dt * 14)); const L = P.lg7, f = side7e < 0 ? -1 : 1, A = f > 0 ? ['lL', 'lR', 'kL', 'kR'] : ['lR', 'lL', 'kR', 'kL']; J[A[0]].rotation.x = lerp(J[A[0]].rotation.x, -.62, L); J[A[1]].rotation.x = lerp(J[A[1]].rotation.x, .52, L); J[A[2]].rotation.x = lerp(J[A[2]].rotation.x, .75, L); J[A[3]].rotation.x = lerp(J[A[3]].rotation.x, .12, L); hero.g.position.y -= .09 * L
+  hero.g.rotation.y = P.va + P.hp7; P.lg7 = lerp(P.lg7 || 0, lg, 1 - Math.exp(-dt * (time - P.rc7 < .3 ? 32 : 14))); const L = P.lg7, f = side7e < 0 ? -1 : 1, A = f > 0 ? ['lL', 'lR', 'kL', 'kR'] : ['lR', 'lL', 'kR', 'kL']; J[A[0]].rotation.x = lerp(J[A[0]].rotation.x, -.62, L); J[A[1]].rotation.x = lerp(J[A[1]].rotation.x, .52, L); J[A[2]].rotation.x = lerp(J[A[2]].rotation.x, .75, L); J[A[3]].rotation.x = lerp(J[A[3]].rotation.x, .12, L); hero.g.position.y -= .09 * L
 }
 // ρυθμός της σειράς, γέμισμα της κουμπούρας, και ένα μικρό σημάδι στη λάμα όταν η παύση έχει γίνει αρκετή για τη διαγώνια
 function flow7(dt) {

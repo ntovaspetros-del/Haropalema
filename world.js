@@ -485,6 +485,11 @@ for (const k in MODELS) {
   const l = new T.BufferGeometry(); for (const a of ['position', 'skinIndex', 'skinWeight']) l.setAttribute(a, g.attributes[a]); l.setIndex(new T.BufferAttribute(Y, 1)); l.boundingSphere = g.boundingSphere; G['l_' + k] = l; // για τη σκιά
 }
 delete window.MODELS;
+// ο ήρωας έχει πέντε κόκαλα παραπάνω: θώρακας, δύο αστράγαλοι και δύο ακόμα κομμάτια στην κάπα. Τα βάρη μοιράζονται εδώ, με ομαλό πέρασμα γύρω από κάθε νέα άρθρωση
+BK.push('ch', 'fL', 'fR', 'c2', 'c3'); const XB = { ch: 1.14, f: .095, c2: 1.02, c3: .60 };
+{ const g = G.m_k, P0 = g.attributes.position, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, id = n => BK.indexOf(n), sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }, B = { b: id('body'), kL: id('kL'), kR: id('kR'), x: id('x1') };
+  for (let i = 0; i < P0.count; i++) { const y = P0.getY(i), m = {}; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k], b = I[i * 4 + k]; if (!w) continue; const put = (n, v) => { if (v > .5) m[n] = (m[n] || 0) + v }; if (b === B.b) { const t = sm(1.00, 1.27, y); put(B.b, w * (1 - t)); put(id('ch'), w * t) } else if (b === B.kL || b === B.kR) { const t = 1 - sm(.065, .150, y); put(b, w * (1 - t)); put(id(b === B.kL ? 'fL' : 'fR'), w * t) } else if (b === B.x) { const t = 1 - sm(.86, 1.18, y), u = 1 - sm(.44, .76, y); put(b, w * (1 - t)); put(id('c2'), w * t * (1 - u)); put(id('c3'), w * t * u) } else put(b, w) }
+    const L = Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 4), S = L.reduce((s, q) => s + q[1], 0); let left = 255; for (let k = 0; k < 4; k++) { const q = L[k], v = q ? (k === L.length - 1 ? left : Math.round(q[1] / S * 255)) : 0; I[i * 4 + k] = q ? +q[0] : 0; W[i * 4 + k] = v; left -= v } } }
 // θέσεις αρθρώσεων στη στάση που σμιλεύτηκαν: λεκάνη, κεφάλι, ώμος, μήκος ως τον αγκώνα, ισχίο, γόνατο, μάτια
 const SPEC = {
   k: { hip: .98, head: [1.5, 0], sh: [.178, 1.425, -.012], el: .29, leg: [.095, .96, 0], kn: [.095, .52, .006], x: [[0, 1.44, -.1, 'body']] },
@@ -501,6 +506,7 @@ function rig(kind) {
   for (const [n, e, q] of [['aL', 'eL', 1], ['aR', 'eR', -1]]) { j(n, s.sh[0] * q, s.sh[1], s.sh[2], 'body'); const b = new T.Bone(); b.position.set(0, -s.el, 0); J[n].add(b); J[e] = b; J[n].rotation.z = ANG * q }
   if (s.leg) for (const [n, e, q] of [['lL', 'kL', 1], ['lR', 'kR', -1]]) { j(n, s.leg[0] * q, s.leg[1], s.leg[2]); j(e, s.kn[0] * q, s.kn[1], s.kn[2], n) }
   (s.x || []).forEach((q, i) => j('x' + (i + 1), q[0], q[1], q[2], q[3]));
+  if (kind === 'k') { j('ch', 0, XB.ch, 0, 'body'); for (const n of ['head', 'aL', 'aR', 'x1']) { J.ch.add(J[n]); J[n].position.y -= XB.ch - s.hip } for (const [n, y, p] of [['c2', XB.c2, 'x1'], ['c3', XB.c3, 'c2']]) j(n, 0, y, -.14, p); for (const [n, p] of [['fL', 'kL'], ['fR', 'kR']]) { const b = new T.Bone(); b.position.set(0, XB.f - s.kn[1], -.006); J[p].add(b); J[n] = b } }
   g.updateMatrixWorld(true); const bones = BK.map(n => J[n] || J.hip), m = new T.SkinnedMesh(G['m_' + kind], mat); m.receiveShadow = true; m.frustumCulled = false; g.add(m); const sk = new T.Skeleton(bones), shade = k => { const l = new T.SkinnedMesh(G[k], SHADE); l.castShadow = true; l.frustumCulled = false; g.add(l); l.bind(sk, new T.Matrix4()) }; m.bind(sk, new T.Matrix4()); shade('l_' + kind); if (G['m_' + kind.toUpperCase()]) { const h = new T.SkinnedMesh(G['m_' + kind.toUpperCase()], mat); h.receiveShadow = true; h.frustumCulled = false; g.add(h); h.bind(sk, new T.Matrix4()); shade('l_' + kind.toUpperCase()) }
   J.aL.rotation.z = .2; J.aR.rotation.z = -.2;
   const hold = (n, geo, par, x, y, z, rx, mt = PROP) => { const p = new T.Group(), h = new T.Mesh(geo, mt); p.position.set(x, y, z); p.rotation.x = rx; h.castShadow = true; p.add(h); J[par].add(p); J[n] = p };
