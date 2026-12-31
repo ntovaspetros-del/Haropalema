@@ -21,6 +21,10 @@
 - Βιογραφικά του Μακρή ([Τόποι Μνήμης](https://topoimnimis.keni.gr/index.php/el/prosopa/item/290-makris-dimitrios), [epoxi24](https://www.epoxi24.gr/persons37.htm)). Αποσπάσματα.
 - [Ορισμός του στοιχειού κατά Πολίτη](https://haunted.gr/laografia/stoixeia/orismos-stoicheia-politis). Απόσπασμα, από δεύτερο χέρι.
 
+## Αρχεία που έστειλε ο χρήστης
+
+Leake I, Hobhouse, Holland (επιλογή), Hughes I και II. Σημειώσεις στο `periigites.md`. Μένουν αδιάβαστα τα κεφάλαια για Σούλι, Αθήνα, Μοριά, Πόλη, και οι εικόνες.
+
 ## Δεν ανοίχτηκαν
 
 - **01 Διακάκης.** Το πιο χρήσιμο για εμάς. Ο σύνδεσμος του Dropbox είναι πολύ μακρύς για το εργαλείο, και ο σύντομος δεν επιτρέπει αυτόματη ανάγνωση. Διαβάστηκε μόνο η [σελίδα του βιβλίου](https://www.openbook.gr/i-poli-toy-mesologgioy-kata-tin-epanastasi-toy-1821/).
