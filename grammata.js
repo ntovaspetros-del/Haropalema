@@ -1,8 +1,8 @@
 // «Τα γράμματα του Ζυγού»: MAIN_ZYGOS_01 ο χαμένος αγγελιοφόρος, BOUNTY_ZYGOS_01 ο Στραβο-Λιάς, MAIN_GRAVES_01 οι ανοιγμένοι τάφοι (μόνο η αρχή). Ο χώρος και οι εχθροί στο zygos.js.
 // ZYG.st: 0 τίποτα, 1 πήρε την αποστολή, 2 μίλησε με τον Μήτρο, 3 βρήκε το ξωκλήσι, 4 είδε τους τάφους και ήρθαν οι νεκροί, 5 τους νίκησε, 6 βρήκε τον Νικόλα, 7 κρατά το γράμμα, 8 το έκαψε, 9 ο Νικόλας είναι στη στάνη, 10 έδωσε αναφορά
 // ZYG.lias: 0 ζει, 1 νεκρός, 2 πληρώθηκε. mak: ο Μακρής έδειξε τον δρόμο. bn: ποια επικήρυξη τρέχει, 0 καμία. bc: πόσους έριξε για αυτήν
-const ZYG0 = { st: 0, mak: 0, lias: 0, koufia: 0, schismi: 0, pougki: 0, tafoi: '', gr: 0, bn: 0, bc: 0, lore: '', seen: '', sim: '', amb: '', rock: 0, log: 0, son: 0, prize: 0, desp: 0, desb: 0, andr: 0, lsc: 0 }, ZYG = { ...ZYG0 };
-{ const a = extraLoad; extraLoad = s => { a(s); Object.assign(ZYG, ZYG0, s.zyg || {}) } }
+const ZYG0 = { st: 0, mak: 0, lias: 0, koufia: 0, schismi: 0, pougki: 0, tafoi: '', gr: 0, bn: 0, bc: 0, clr: null, lore: '', seen: '', sim: '', amb: '', rock: 0, log: 0, son: 0, prize: 0, desp: 0, desb: 0, andr: 0, lsc: 0 }, ZYG = { ...ZYG0, clr: {} };
+{ const a = extraLoad; extraLoad = s => { a(s); Object.assign(ZYG, ZYG0, s.zyg || {}); ZYG.clr = { ...(ZYG.clr || zOld()) } } }
 const zygReady = () => isFilikos() && Q1 > 5 && Q2 > 2 && Q3 > 3; // διβαράς, γραφιάς, κυρα-Λένη, καντήλια και όρκος
 const ZDIARY = { name: 'Ημερολόγιο' }, zset = n => { if (ZYG.st < n) { ZYG.st = n; goal(); save() } };
 
@@ -99,7 +99,12 @@ const zburn = rdt => { if (!ZY.burn) return; ZY.burn -= rdt; const x = SPIL.fire
 /* ---------- πέρασμα, μάχες, μουσική ---------- */
 let zAt = '', zCP = 'exo', zClear = {}, zFight = null, zWind = 3, zHeard = 0;
 function zGo(id, dx = 0, dz = 0) { const q = ZDI[id]; enter('zygos', q.x + dx, q.z + dz, PI); clampPos(P, P.r); look.x = P.x; look.z = P.z; region = 3; zAt = id; zFight = null; ZG.visible = true; goal() }
-let toZygos = () => { zClear = {}; zCP = 'exo'; zGo('exo', 0, 2.5); toast('Ο Ζυγός', night ? 'Νύχτα στους πρόποδες' : 'Η υγρασία της λιμνοθάλασσας μένει πίσω'); save() };
+// Ό,τι καθάρισες μένει καθαρό (ZYG.clr: ξέφωτο ή ενέδρα -> ώρα παιχνιδιού). Ξαναβγαίνουν μόνο όσοι ζητά η επικήρυξη που τρέχει, ή, αφού τελειώσει η ιστορία, ένα μικρό κύμα μετά από REGEN δευτερόλεπτα παιχνιδιού.
+const REGEN = 2400, zBn = () => { const b = BNTY[ZYG.bn]; return b && ZYG.bc < b.n ? b.k : '' }, zHas = (e, k) => k && e.w.some(w => w.includes(k)), zQuiet = () => ZYG.st > 5 && ZYG.st < 10; // από τη σπηλιά ως την αναφορά το βουνό ησυχάζει
+const zOld = () => { const o = {}; if (ZYG.st > 0) { for (const e of ZENC) if ((ZYG.seen || '').includes(e.id) && (!e.boss || ZYG.lias)) o[e.id] = 0; if (ZYG.st < 5) delete o.tafoi; for (const c of ZYG.amb || '') o['amb_' + c] = 0 } return o }; // παλιές αποθηκεύσεις
+const zRest = () => { const o = {}; if (ZYG.lias) o.lias = 1; for (const id in ZYG.clr) { const e = ZENC.find(q => q.id === id); if (!e || !(zHas(e, zBn()) || (ZYG.st > 9 && playT - ZYG.clr[id] > REGEN))) o[id] = 1 } return o };
+const zAgain = e => { if (ZYG.clr[e.id] === undefined) return e; const k = zBn(), w = zHas(e, k) ? e.w.filter(q => q.includes(k)) : e.w.slice(0, 1); return { ...e, w, boss: 0 } };
+let toZygos = () => { zClear = zRest(); zCP = 'exo'; zGo('exo', 0, 2.5); toast('Ο Ζυγός', night ? 'Νύχτα στους πρόποδες' : 'Η υγρασία της λιμνοθάλασσας μένει πίσω'); save() };
 { const N = SPOTS.find(s => s.name === 'Βόρειος δρόμος'), old = N.talk; N.id = 'north'; Object.defineProperty(N, 'verb', { get: () => ZYG.st > 0 ? 'Βγες: ' : undefined }); Object.defineProperty(N, 'name', { get: () => ZYG.st > 0 ? 'Ο δρόμος για τον Ζυγό' : 'Βόρειος δρόμος' }); N.mark = () => ZYG.st > 0 && ZYG.st < 9 ? '!' : ''; N.talk = n => ZYG.st > 0 ? fadeTo(toZygos, 'Αφήνεις πίσω σου τα τελευταία σπίτια') : old(n) }
 // πού και τι βγαίνει. Τα πρώτα είναι μόνο άνθρωποι και σκυλιά, οι νεκροί έρχονται πιο πάνω
 const ZENC = [
@@ -112,11 +117,11 @@ function zStep(dt) {
   if (at && at !== zAt) { zAt = at; const q = ZDI[at]; if (q.name && !live) toast(q.name); if (['exo', 'drys', 'stani', 'xoklisi', 'spilia', 'proskyn', 'mylos', 'kamini', 'askitario', 'promach'].includes(at)) zCP = at; if (at === 'xoklisi' && ZYG.st > 0) { if (ZYG.st < 3) quest(6, 'Το παλιό ξωκλήσι', 'Κοίτα μέσα, και στο κοιμητήρι από πίσω'); zset(3) } goal() }
   // οι νεκροί έρχονται όταν γυρίσεις την πλάτη στους τάφους
   if (ZYG.st > 0 && ZYG.st < 5 && !zFight) { const T9 = ZDI.tafoi, d = hyp(P.x - T9.x, P.z - T9.z); if (at === 'tafoi' && ZYG.tafoi.length > 0 && !zHeard) zHeard = 1; if ((zHeard === 1 && d > 5.4 && ZYG.tafoi.length > 1) || at === 'perasma' || at === 'spilia') { zHeard = 2; at = 'tafoi'; zset(4); nz(1.4, 120, .7, 1, 40, 'lowpass'); tn(58, 40, 1.4, .5); toast('Κάτι σαλεύει πίσω από το ξωκλήσι'); zFight = { e: ZENC.find(q => q.id === 'tafoi'), n: 0, t: 1.4, x: P.x, z: P.z } } }
-  if (!zFight && at && !live) { const e = ZENC.find(q => q.id === at); if (e && !zClear[at] && (!e.on || e.on()) && hyp(P.x - ZDI[at].x, P.z - ZDI[at].z) < ZDI[at].r * .72) zFight = { e, n: 0, t: .2, x: ZDI[at].x, z: ZDI[at].z } }
+  if (!zFight && at && !live) { const e = ZENC.find(q => q.id === at); if (e && !zClear[at] && !(zQuiet() && !e.boss) && (!e.on || e.on()) && hyp(P.x - ZDI[at].x, P.z - ZDI[at].z) < ZDI[at].r * .72) zFight = { e: zAgain(e), n: 0, t: .2, x: ZDI[at].x, z: ZDI[at].z } }
   const f = zFight; if (!f) return; if (hyp(P.x - f.x, P.z - f.z) > 30 && !boss) { clearFoes(); zFight = null; return } if (live > (f.n && f.n < f.e.w.length ? HARD.mix + (P.lv > 10 ? 1 : 0) : 0)) return; if ((f.t -= dt) > 0) return;
   if (f.n < f.e.w.length) { for (const c of f.e.w[f.n]) zspawn(c); if (/γ/.test(f.e.w[f.n])) zbark(E[E.length - 1]); f.n++; f.t = .7; return }
-  if (f.e.boss && !f.b && !zClear.lias) { f.b = 1; f.t = .5; zClear.lias = 1; if (!ZYG.lsc) return liasScene(); const b = zspawn('σ', 8); b.st = 'go'; $('#boss').hidden = false; $('#boss h2').textContent = b.t.title; toast('Ο Στραβο-Λιάς', 'Από το ζερβί του μάτι δε βλέπει'); horn(); return }
-  zClear[f.e.id] = 1; zFight = null; if (f.e.id === 'tafoi' && ZYG.st === 4) { ZYG.st = 5; quest(6, 'Ο δρόμος άνοιξε', 'Η σπηλιά είναι πάνω από το βραχώδες πέρασμα') } goal(); save()
+  if (f.e.boss && !f.b && !zClear.lias && !ZYG.lias) { f.b = 1; f.t = .5; zClear.lias = 1; if (!ZYG.lsc) return liasScene(); const b = zspawn('σ', 8); b.st = 'go'; $('#boss').hidden = false; $('#boss h2').textContent = b.t.title; toast('Ο Στραβο-Λιάς', 'Από το ζερβί του μάτι δε βλέπει'); horn(); return }
+  zClear[f.e.id] = 1; ZYG.clr[f.e.id] = Math.round(playT); zFight = null; if (f.e.id === 'tafoi' && ZYG.st === 4) { ZYG.st = 5; quest(6, 'Ο δρόμος άνοιξε', 'Η σπηλιά είναι πάνω από το βραχώδες πέρασμα') } goal(); save()
 }
 { const old = townStep; townStep = dt => place === 'zygos' ? zStep(dt) : old(dt) }
 { const old = fall; fall = () => { if (place !== 'zygos' && place !== 'spilia') return old(); P.root = P.pois = 0; clearFoes(); const c = zCP; zGo(c, c === 'stani' ? -4 : 0, 1.5); P.dead = 0; P.hp = S.hp; P.fys = Math.max(P.fys, 6); P.keg = Math.max(P.keg, 1); P.raki = Math.max(P.raki, 3); P.inv = 2; if (ZYG.st === 4) { ZYG.st = 3; zHeard = 1 } delete zClear.lias; toast('Ο Χάρος σ’ άφησε να φύγεις', 'Ξυπνάς πιο κάτω στο μονοπάτι'); goal() } }
