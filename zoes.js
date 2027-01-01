@@ -64,7 +64,7 @@ function bed7(dt) {
 
 /* ---------- τα νησάκια: πού, πότε και πόσοι ξαναβγαίνουν ---------- */
 // Πριν ανάψουν τα καντήλια: τα κύματα του TUNE. Μετά τον όρκο, στον δρόμο ως τη βάρκα: μια μικρή παρέα σε κάθε νησί, μία φορά. Τις άλλες νύχτες: ένα κύμα ανά νησί, κι όποιο ησυχάσει μένει ήσυχο ώσπου να ξαναβραδιάσει
-const RETW = { 3: ['vvc'], 2: ['clvc'], 1: ['vvcc', 'V'] }, NIW = { 1: ['vvccc'], 2: ['lvvcc'], 3: ['Vlccc'] }, ISL_BUSY = () => isFilikos() ? ZYG.st === 9 || (!ZYG.st && zygReady()) : !!FILO.filikiInvitationReceived;
+const RETW = { 3: ['vvc'], 2: ['clvc'], 1: ['vvcc', 'V'] }, NIW = { 1: ['vvccc'], 2: ['lvvcc'], 3: ['Vlccc'] }, ISL_BUSY = () => isFilikos() ? ZYG.st === 9 || (!ZYG.st && zygReady()) || (open8() && (!FILO.vs || FILO.dx === 5)) : !!FILO.filikiInvitationReceived;
 const wavesOf = k => !lit[k] ? TUNE.waves[k] : FILO.ret === 1 ? RETW[k] : nightHunt() && !(FILO.nq || '').includes(k) && !(k === 3 && ISL_BUSY()) ? NIW[k] : null;
 const quiet7 = k => { if (FILO.ret === 1) { decal(3, P.x, P.z, 0, 6, 6, .8, '#ffb050'); goal(); return save() } FILO.nq = (FILO.nq || '') + k; nightQuiet(k) };
 { const old = enter; enter = (...a) => { old(...a); P.bed7 = 0; if (!night) FILO.nq = ''; if (a[0] === 'town' && FILO.ret === 1) FILO.ret = 2; blank7.visible = false; hero.J.blade.visible = true; hero.J.cape.scale.set(1, 1, 1) } }
