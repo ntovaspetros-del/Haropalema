@@ -10,16 +10,18 @@ def smo(X,f,n,it): # μέσος όρος πάνω στο πλέγμα, για ν
         for j in range(3): np.add.at(s,X[:,j],f); np.add.at(c,X[:,j],1)
         f=(s/np.maximum(c,1))[X].mean(1)
     return f
-KP={}; MINA=float(os.environ.get('MINA','.0016')); A=xatlas.Atlas(); G=[]; co=xatlas.ChartOptions(); co.max_iterations=8; co.normal_deviation_weight=.55; co.roundness_weight=.01; co.straightness_weight=1.; co.normal_seam_weight=.2; co.max_cost=float(__import__('os').environ.get('MC','24'))
+KP={}; ONE=not any(k.isupper() for k in keys); MINA=float(os.environ.get('MINA','.0016')); A=xatlas.Atlas(); G=[]; co=xatlas.ChartOptions(); co.max_iterations=8; co.normal_deviation_weight=.55; co.roundness_weight=.01; co.straightness_weight=1.; co.normal_seam_weight=.2; co.max_cost=float(__import__('os').environ.get('MC','24'))
 for k in keys:
     H,bb,Q,O,X,P=rd(k); mt=O[:,7]; ao=O[:,3]/255.; tm=np.array([np.bincount(t,minlength=11).argmax() for t in mt[X]]); ta=ao[X].mean(1); ta=smo(X,ta,len(P),12); cy=P[X].mean(1); head=k.isupper()
     # πυκνότητα: πρόσωπο και χέρια πολύ, κρυφές επιφάνειες λίγο
     sk=smo(X,((tm==0)|(tm==10)).astype(float),len(P),6)>.5; c=cy
     if head: dens=np.where(sk&(c[:,2]>-.005)&(c[:,1]>1.56),2,np.where(c[:,1]<1.5,3,1))
+    elif ONE: # τέρατα και ζώα, σώμα και κεφάλι μαζί: πιο πυκνό μόνο το κεφάλι
+        bn=np.where(O[:,10]>127,O[:,8],O[:,9]); hd=smo(X,(bn[X]==2).sum(1)/3.,len(P),6)>.5; dens=np.where(ta<.26,3,np.where(hd,1,0))
     else: # κέντημα πυκνό, γιδόμαλλο αραιό
         C=O[:,4:7].astype(float)[X].mean(1); ke=smo(X,((C[:,0]>1.9*C[:,2])&(C[:,0]>70)&(tm==1)&(cy[:,1]>1.1)).astype(float),len(P),6)>.5; fu=smo(X,((tm==5)&(cy[:,1]>.3)).astype(float),len(P),10)>.5
         dens=np.where(sk,1,np.where(ta<.30,3,np.where(ke,4,np.where(fu,5,0))))
-        mm=(np.isin(mt[X],(4,)).sum(1)>=2)&(cy[:,1]>1.28); dens=np.where(mm,6,dens) # αλυσίδες και πόρπες: λεπτές, θέλουν δικό τους κομμάτι
+        mm=(mt[X]==4).sum(1)>=2; dens=np.where(mm,6,dens) # αλυσίδες και πόρπες: λεπτές, θέλουν δικό τους κομμάτι
     S={0:1.,1:1.5,2:2.4,3:.42,4:1.45,5:.78,6:1.6}; DN6=1.6; cls=dens*16
     # οι πιέτες και οι τούφες θα έσπαγαν το φύλλο σε χιλιάδες κομμάτια. Το ξεδίπλωμα γίνεται πάνω σε λείο σώμα, το ψήσιμο πάνω στο αληθινό
     PS=P.copy(); f=np.where(mt==4,.04,np.where(np.isin(mt,(0,10)),.10 if not head else .22,.55))[:,None]
@@ -151,11 +153,11 @@ def pack(K):
         if best is None: return None
         _,x,y,q,z=best; occ[y:y+z.shape[0],x:x+z.shape[1]]+=z; res.append((q+[x,y])/RS)
     return res
-f=float(os.environ.get('FILL','.60'))
+f=float(os.environ.get('FILL','.57'))
 while 1:
     R9=pack(np.sqrt(f*RS*RS/AR))
     if R9: break
-    print('δεν χώρεσε',f); f-=.04
+    print('δεν χώρεσε',f); f-=.03
 print('φύλλο: γεμάτο %.0f%%'%(100*f),'κομμάτια',len(CH),'εικονοστοιχεία ανά χιλιοστό στα 2K: %.2f'%(np.sqrt(f/AR)*2048/1000))
 out={k:[[],[],[],0] for k in keys}
 for (k,u,t,_),uv in zip(CH,R9):

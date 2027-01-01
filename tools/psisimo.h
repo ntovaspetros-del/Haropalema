@@ -2,7 +2,11 @@
 //   εργαλεία κοινά για όλους τους χαρακτήρες: υφάνσεις, βελονιές, ραφές, κορδόνια, κεντήματα, ρυτίδες. Ο κάθε χαρακτήρας έχει δικό του αρχείο (psisimo_iroas.c)
 #define TL __thread
 #define main sculpt_main
+#ifdef FNF
+#include FNF
+#else
 #include "sculpt.c"
+#endif
 #undef main
 #include <omp.h>
 typedef struct{float h,r,g,b,ro,me;}M; // ύψος σε μέτρα, χρώμα γραμμικό, τραχύτητα, μέταλλο
@@ -36,4 +40,18 @@ static float vine(float s,float t,float L,float A,float*al){float b=9;*al=0;{flo
 // γραμμή ρυτίδας σε επίπεδο (x,y): αυλάκι με μαλακά χείλη
 static float seg2(float x,float y,float ax,float ay,float bx,float by,float*t){float px=x-ax,py=y-ay,dx=bx-ax,dy=by-ay,h=cl((px*dx+py*dy)/(dx*dx+dy*dy),0,1);if(t)*t=h;return sqrtf(sq(px-dx*h)+sq(py-dy*h));}
 static void crease(M*m,float d,float w,float dp,V red){m->h-=dp*gs(d,w);m->h+=dp*.35f*gs(d-w*2.2f,w*1.3f);wash(m,mul(v(m->r*red.x,m->g*red.y,m->b*red.z),1),.75f*gs(d,w*.9f));}
-typedef struct{int j,np,pt;float d2,cv,cc,ao;V n;int alt;}Q; // νικητής, πλήθος, βαφή, απόσταση του δεύτερου, κυρτό, κοίλο
+static V GL,GD; // χρυσή κλωστή, φως και σκιά
+static V warpP(V p,float a,float s){return v(p.x+a*N(p,s),p.y+a*N(v(p.y,p.z,p.x),s),p.z+a*N(v(p.z,p.x,p.y),s));}
+static void wool(M*m,V p,float s,float t,float fz){ // κετσές: πυκνό, σχεδόν χωρίς ύφανση, με χνούδι
+ float f=N(v(p.x,p.y*.7f,p.z),900)*.5f+N(p,420)*.5f;m->h+=.00022f*fz*f+.00012f*twill(s,t,.0042f);tone(m,1+.13f*fz*f+.06f*(twill(s,t,.0042f)-.5f));m->ro=.95f;m->me=0;}
+static void linen(M*m,V p,float s,float t,float pt,float k){ // λινό και βαμβακερό του αργαλειού: άνισες κλωστές
+ float ws=s+.0010f*N(v(t*7,s*40,1),6),wt=t+.0010f*N(v(s*7,t*40,4),6),w=weave(ws,wt,pt);float sl=N(v(s*25,t*620,2),1)*.5f+N(v(s*620,t*25,7),1)*.5f;m->h+=.00030f*k*(w-.5f)+.00016f*k*sl;tone(m,1+.16f*k*(w-.55f)+.10f*k*sl);m->ro=.90f;m->me=0;}
+static void tsalaka(M*m,V p,float s,float k){float r=rdg(warpP(p,.012f,18),s,3);r=ss(.62f,.88f,r);float r2=fbm(p,s*.7f,2);m->h+=k*(.0011f*r+.0016f*r2);tone(m,1+.07f*(r-.3f)*mn(k,1.5f));}
+static void dirt(M*m,V p,float a,int c){float n=ss(-.25f,.55f,fbm(p,16,4)+.25f*N(p,110));wash(m,rgb(c),a*(.35f+.65f*n));}
+static void gold(M*m,float d,float w,float al){float u=d/w;if(u<1.15f)cord(m,cl(u,0,1),al,.0052f,GL,GD,.0013f);else{tone(m,1-.35f*gs(u-1.15f,.55f));}}
+static void kentima(M*m,float s,float t,float L,float A,float w){float al,d=vine(s,t,L,A,&al);if(d<w*2.4f)gold(m,d,w,al);}
+
+static void hair(M*m,V p,float a,float b,int c0,int c1,float k){ // τρίχα: a εγκάρσια, b κατά μήκος (μέτρα)
+ float w=a+.0022f*N(v(a*60,b*22,1),1)+.0010f*sinf(b*90+a*300),s=N(v(w*900,b*26,3),1)*.55f+N(v(w*2100,b*40,9),1)*.45f,l=ss(-.1f,.75f,N(v(w*260,b*14,5),1));m->h+=k*(.0007f*s+.0010f*(l-.5f));V c=mv(rgb(c0),rgb(c1),cl(.42f+.55f*s+.35f*(l-.5f),0,1));m->r=c.x;m->g=c.y;m->b=c.z;m->ro=.52f-.10f*s;m->me=0;}
+
+typedef struct{int j,np,pt;float d2,cv,cc,ao;V n;int c,m,b,fi;float hem,pd,pe;int ec;float st;V sc;int bc;}Q; // νικητής, πλήθος, βαφή, απόσταση του δεύτερου, κυρτό, κοίλο. Γενικά: χρώμα, υλικό, κόκαλο, πρώτο κομμάτι του προσώπου, απόσταση από την άκρη του ρούχου, βάθος μέσα στη βαφή

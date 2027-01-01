@@ -2,20 +2,6 @@
 #include "psisimo.h"
 #define STEP 1.f
 static const int SKC=0xb07c57;
-static V GL,GD; // χρυσή κλωστή, φως και σκιά
-static V warpP(V p,float a,float s){return v(p.x+a*N(p,s),p.y+a*N(v(p.y,p.z,p.x),s),p.z+a*N(v(p.z,p.x,p.y),s));}
-static void wool(M*m,V p,float s,float t,float fz){ // κετσές: πυκνό, σχεδόν χωρίς ύφανση, με χνούδι
- float f=N(v(p.x,p.y*.7f,p.z),900)*.5f+N(p,420)*.5f;m->h+=.00022f*fz*f+.00012f*twill(s,t,.0042f);tone(m,1+.13f*fz*f+.06f*(twill(s,t,.0042f)-.5f));m->ro=.95f;m->me=0;}
-static void linen(M*m,V p,float s,float t,float pt,float k){ // λινό και βαμβακερό του αργαλειού: άνισες κλωστές
- float ws=s+.0010f*N(v(t*7,s*40,1),6),wt=t+.0010f*N(v(s*7,t*40,4),6),w=weave(ws,wt,pt);float sl=N(v(s*25,t*620,2),1)*.5f+N(v(s*620,t*25,7),1)*.5f;m->h+=.00030f*k*(w-.5f)+.00016f*k*sl;tone(m,1+.16f*k*(w-.55f)+.10f*k*sl);m->ro=.90f;m->me=0;}
-static void tsalaka(M*m,V p,float s,float k){float r=rdg(warpP(p,.012f,18),s,3);r=ss(.62f,.88f,r);float r2=fbm(p,s*.7f,2);m->h+=k*(.0011f*r+.0016f*r2);tone(m,1+.07f*(r-.3f)*mn(k,1.5f));}
-static void dirt(M*m,V p,float a,int c){float n=ss(-.25f,.55f,fbm(p,16,4)+.25f*N(p,110));wash(m,rgb(c),a*(.35f+.65f*n));}
-static void gold(M*m,float d,float w,float al){float u=d/w;if(u<1.15f)cord(m,cl(u,0,1),al,.0052f,GL,GD,.0013f);else{tone(m,1-.35f*gs(u-1.15f,.55f));}}
-static void kentima(M*m,float s,float t,float L,float A,float w){float al,d=vine(s,t,L,A,&al);if(d<w*2.4f)gold(m,d,w,al);}
-
-static void hair(M*m,V p,float a,float b,int c0,int c1,float k){ // τρίχα: a εγκάρσια, b κατά μήκος (μέτρα)
- float w=a+.0022f*N(v(a*60,b*22,1),1)+.0010f*sinf(b*90+a*300),s=N(v(w*900,b*26,3),1)*.55f+N(v(w*2100,b*40,9),1)*.45f,l=ss(-.1f,.75f,N(v(w*260,b*14,5),1));m->h+=k*(.0007f*s+.0010f*(l-.5f));V c=mv(rgb(c0),rgb(c1),cl(.42f+.55f*s+.35f*(l-.5f),0,1));m->r=c.x;m->g=c.y;m->b=c.z;m->ro=.52f-.10f*s;m->me=0;}
-
 static void skinF(M*m,V p,Q*q,int lip){ // πρόσωπο
  float ax=fabsf(p.x),fz=ss(.005f,.05f,p.z);V a=v(ax,p.y,p.z);V b=rgb(SKC);m->ro=.52f;m->me=0;
  // ζώνες: το μέτωπο κιτρινίζει, το μάγουλο κοκκινίζει, το σαγόνι σκουραίνει από τα γένια

@@ -28,6 +28,6 @@ while 1:
         while q.shape[0]>s: q=(q[0::2,0::2]+q[1::2,0::2]+q[0::2,1::2]+q[1::2,1::2])/4
         if q.shape[0]<s: q=np.asarray(Image.fromarray(q).resize((s,s),Image.BICUBIC))
         sv=lambda x,k,ql: Image.fromarray((np.clip(x,0,1)*255+.5).astype('u1')).save(f'{out}/{nm}_{k}{s}.webp',quality=ql,method=6)
-        sv(srg(fill(A,w)),'a',88 if s>600 else 90); sv(fill(NN,w)*.5+.50196,'n',90 if s>600 else 92); sv(np.stack([q,fill(ro[...,None],w)[...,0],fill(O[...,:1],w)[...,0]],-1),'o',84)
+        sv(srg(fill(A,w)),'a',88 if s>600 else 90); sv(fill(NN,w)*.5+.50196,'n',90 if s>1100 else 80 if s>600 else 84); sv(np.stack([q,fill(ro[...,None],w)[...,0],fill(O[...,:1],w)[...,0]],-1),'o',84)
     if s<=sz[-1]: break
     B=[half(x,w) for x in(A,N,O)]; A,N,O=[b[0] for b in B]; w=B[0][1]; s//=2
