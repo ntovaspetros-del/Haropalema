@@ -41,7 +41,7 @@ function cloth8(c, x, z, yaw, dt, wt = 1, sc = 1.24, wind = 0) {
 /* ---------- ο ήρωας ---------- */
 const H8 = { id: 0, gw: 0, al: 0, ft: 0, br: 0, ws: 0, wt: 1, wT: 3, lk: 0, lkT: 0, lkN: 4, lkE: 0, ac: null, acN: rnd(9, 15), w: 0, y: null, st: 0, hp: 0, tk: 0 }, q8 = Array.from({ length: 6 }, () => new T.Quaternion);
 // το χέρι πάει προς μια θέση με βάρος w, χωρίς να χάνεται η στάση που έχει
-const reach8 = (J, s, p, w, tw = 0) => { if (w < .004) return; const A = J['a' + s], E2 = J['e' + s], a = q8[0].copy(A.quaternion), b = q8[1].copy(E2.quaternion), a1 = q8[2], b1 = q8[3]; hand(J, s, p, tw); a1.copy(A.quaternion); b1.copy(E2.quaternion); A.quaternion.copy(a).slerp(a1, w); E2.quaternion.copy(b).slerp(b1, w) };
+let reach8 = (J, s, p, w, tw = 0) => { if (w < .004) return; const A = J['a' + s], E2 = J['e' + s], a = q8[0].copy(A.quaternion), b = q8[1].copy(E2.quaternion), a1 = q8[2], b1 = q8[3]; hand(J, s, p, tw); a1.copy(A.quaternion); b1.copy(E2.quaternion); A.quaternion.copy(a).slerp(a1, w); E2.quaternion.copy(b).slerp(b1, w) };
 { const old = gait7; gait7 = (J, dt, f, r, n, o = {}) => J === hero.J && !o.s ? old(J, dt, f, r, n, { ...o, cr: .055 * H8.gw, zs: .055 + .11 * H8.gw, xs: .045 + .03 * H8.gw }) : old(J, dt, f, r, n, o) } // σε επιφυλακή τα γόνατα λυγίζουν και τα πόδια ανοίγουν
 function man8(dt, talk) {
   const J = hero.J, M = Math.max(S.ms, .1), sp = hyp(P.vx, P.vz) / M, busy = P.atk > 0 || P.dash > 0 || P.shoot > 0 || P.g9 !== undefined, idle = !busy && sp < .07 ? 1 : 0, e = 1 - Math.exp(-dt * 7); H8.id = lerp(H8.id, idle, e); H8.still = idle ? (H8.still || 0) + dt : 0; const iw = H8.id;
