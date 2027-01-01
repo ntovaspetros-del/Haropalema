@@ -220,7 +220,7 @@ function aim() { if (touch) { let b = null, q = 9; for (const e of E) if (e.st !
 const clearShot = (a, b) => { const n = Math.ceil(dist(a, b) / .3); for (let i = 1; i < n; i++) { const x = lerp(a.x, b.x, i / n), z = lerp(a.z, b.z, i / n); for (const q of BOX) if (Math.abs(x - q.x) < q.w && Math.abs(z - q.z) < q.d) return false } return true };
 const gunTargets = () => E.filter(e => e.st !== 'dead' && !(e.boss && (e.st === 'rise' || e.st === 'sky')) && dist(e, P) < TUNE.gun.reach && clearShot(P, e)).sort((a, b) => (!touch && b === mouse.tgt) - (!touch && a === mouse.tgt) || dist(a, P) - dist(b, P));
 /* ---------- μπαρουτοβάρελο: ένα τη φορά. Πρώτο πάτημα το πετάς, δεύτερο το σκας. Σπαθιά το κυλά, βολή ή φωτιά το ανάβει ---------- */
-let keg7 = null; const NOFIRE = () => place === 'baruti' ? 'Εδώ μέσα; Τρελάθηκες;' : place === 'church' || place === 'school' ? 'Όχι εδώ μέσα' : '';
+let keg7 = null; let NOFIRE = () => place === 'baruti' ? 'Εδώ μέσα; Τρελάθηκες;' : place === 'church' || place === 'school' ? 'Όχι εδώ μέσα' : '';
 const BARH = .38; // μισό ύψος του βαρελιού, για να κυλά γύρω από το κέντρο του
 function kegThrow() {
   const dx = mouse.wx - P.x, dz = mouse.wz - P.z, d = hyp(dx, dz), k = d > 9 ? 9 / d : 1, o = { x: P.x + dx * k, z: P.z + dz * k }; P.a = Math.atan2(dx, dz); P.shoot = .25; clampPos(o, .4);

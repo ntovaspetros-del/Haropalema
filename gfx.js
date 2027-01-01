@@ -8,7 +8,7 @@ const shoreGap = () => { // πόσο απέχει το κέντρο της ει�
 const mirClip = new T.Vector4(), mirQ = new T.Vector4(), mirP = new T.Plane(), mirN = new T.Vector3(0, 1, 0), mirV = new T.Vector3();
 function mirror() {
   const on = mirrorOn && run && shoreGap() < 17; mirU.k.value = on ? 1 : 0; if (!on) return;
-  const h = -.5, w = Math.max(4, W * PR * .5 | 0), g = Math.max(4, H * PR * .5 | 0); if (mirRT.width !== w || mirRT.height !== g) mirRT.setSize(w, g);
+  const h = waterMesh.position.y, w = Math.max(4, W * PR * .5 | 0), g = Math.max(4, H * PR * .5 | 0); if (mirRT.width !== w || mirRT.height !== g) mirRT.setSize(w, g);
   cam.updateMatrixWorld(); mirCam.position.set(cam.position.x, 2 * h - cam.position.y, cam.position.z); cam.getWorldDirection(mirV); mirCam.up.set(0, -1, 0).applyQuaternion(cam.quaternion); mirCam.up.y *= -1; mirCam.up.negate(); mirCam.lookAt(mirCam.position.x + mirV.x, mirCam.position.y - mirV.y, mirCam.position.z + mirV.z); mirCam.updateMatrixWorld(); mirCam.projectionMatrix.copy(cam.projectionMatrix);
   mirU.m.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
   // κόβει ό,τι βρίσκεται κάτω από την επιφάνεια (λοξό κοντινό επίπεδο)
