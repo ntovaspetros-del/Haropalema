@@ -32,7 +32,7 @@ if (COARSE) {
   { const old = tierSet; tierSet = k => { old(k); aa9() }; aa9() }
 
   /* ---------- το φύλλο με τα νούμερα πάνω από τη σκηνή υπάρχει μόνο όταν γράφει κάτι ---------- */
-  let ink = 0; for (const k of ['fillText', 'fillRect', 'fill', 'stroke', 'drawImage']) { const f = cx[k]; cx[k] = function (...a) { ink = 30; return f.apply(this, a) } }
+  let ink = 0; for (const k of ['fillText', 'fillRect', 'fill', 'stroke', 'drawImage']) cx[k] = function (...a) { ink = 30; return CanvasRenderingContext2D.prototype[k].apply(this, a) } /* όχι αντίγραφο: το glossa.js αλλάζει τη fillText αργότερα */
   { const old = overlay; overlay = dt => { ink--; old(dt); const v = ink > 0 ? '' : 'hidden'; if (ov.style.visibility !== v) ov.style.visibility = v } }
 }
 
