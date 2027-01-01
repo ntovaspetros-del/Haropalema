@@ -298,7 +298,7 @@ const ISL = [
 const BR = [[0, 1], [1, 2], [2, 3]].map(([a, b]) => { const A = ISL[a], B = ISL[b]; return { ax: A.x, az: A.z, bx: B.x, bz: B.z, w: 1.75, a, b, open: true } });
 const COL = [], BOX = []; // εμπόδια
 const tex = (w, draw, rep = 1) => { const c = document.createElement('canvas'); c.width = c.height = w; draw(c.getContext('2d'), w); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.encoding = T.sRGBEncoding; t.repeat.set(rep, rep); t.anisotropy = 4; return t };
-const Q7 = COARSE ? 1024 : 2048, GT = { md: loadT(`yl/earth_d${Q7}.webp`, 1), mn: loadT(`yl/earth_n${Q7}.jpg`), gd: loadT('grass_d.jpg', 1), gn: loadT('grass_n.jpg'), vd: loadT('yl/gravel_d1024.webp', 1), vn: loadT('yl/gravel_n1024.jpg'), tr: loadT('yl/traces_n1024.jpg') };
+const Q7 = COARSE ? 1024 : 2048, GT = { md: loadT(`yl/ge_d${Q7}.webp`, 1), mn: loadT(`yl/ge_n${Q7}.webp`), gd: loadT(`yl/gr_d${Q7}.webp`, 1), gn: loadT(`yl/gr_n${Q7}.webp`), vd: loadT('yl/gv_d1024.webp', 1), vn: loadT('yl/gv_n1024.webp'), tr: loadT('yl/traces_n1024.jpg') };
 // lay7: η ίδια υφή σε δύο θέσεις, στραμμένη. Το z (αργός θόρυβος) διαλέγει ποια φαίνεται, και περνάει η μία στην άλλη από τα χαμηλά της ανάγλυφης, ώστε να μη διακρίνεται επανάληψη ούτε ραφή
 const LAY7 = (COARSE ? `
 void lay7(sampler2D D,sampler2D N,vec2 u,float z,out vec3 c,out vec3 n){c=texture2D(D,u).rgb;n=texture2D(N,u).rgb;}` : `
