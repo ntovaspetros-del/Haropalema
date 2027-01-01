@@ -111,7 +111,7 @@ function picOf(it) { // και για λάφυρα από παλιές αποθ�
   if (it.name === 'Το δαχτυλίδι της Κυρα-Ρήνης') return 'dach_rini'; if (it.ico && ITEM[it.ico]) return it.ico; if (UNIQUE[it.name]) return UNIQUE[it.name]; let h = 0; for (const c of it.name) h = (h * 31 + c.codePointAt(0)) >>> 0;
   const L = lootPics(it.slot, Math.min(2, it.rar)), M = L.filter(q => it.name.startsWith(q.name)), Q = M.length ? M : L; return Q[h % Q.length].k
 }
-const pic = (k, cls = '') => { const n = ITEM[k].n; return `<span class="ic ${cls}" style="background-position:${(n % 12) / 11 * 100}% ${(n / 12 | 0) / 14 * 100}%"></span>` };
+const pic = (k, cls = '') => { if (k === 'haimali') return `<span class="ic ${cls}" style="background:url(yl/haimali.webp) center/contain no-repeat"></span>`;  const n = ITEM[k].n; return `<span class="ic ${cls}" style="background-position:${(n % 12) / 11 * 100}% ${(n / 12 | 0) / 14 * 100}%"></span>` };
 const picHead = i => `<div class="ihead"><span class="frame" style="--rc:${RC[i.rar]}">${pic(picOf(i))}</span><div><h3 class="r${i.rar}">${i.name}</h3>${RAR[i.rar]}, ${SLOT[i.slot].toLowerCase()}</div></div>${notaOf(i)}`;
 // Το ίδιο sprite όρθιο στον κόσμο, για λάφυρα στο έδαφος
 const itemTex = new T.TextureLoader().load('items.webp'); itemTex.anisotropy = 4; itemTex.encoding = T.sRGBEncoding;
