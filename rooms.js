@@ -14,8 +14,8 @@ function clampRooms(o, r) {
 const ROOM = { doors: { cellar: [], store: [] } };
 {
   /* δάπεδα: το ίδιο καλντερίμι της πόλης, πιο σκούρο. Η αυλή έχει χώμα */
-  const floorM = (d, n, c, k) => { const m = new T.MeshStandardMaterial({ map: d, normalMap: n, color: c, roughness: .82, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 q7=texture2D(normalMap,vUv).rgb;normal=normalize((viewMatrix*vec4(normalize(vec3((q7.r-.5)*2.,1.,(q7.g-.5)*2.)),0.)).xyz);') }; m.customProgramCacheKey = () => 'floor7'; m.userData.k = k; return m };
-  const FS = floorM(GC.d, GC.n, '#8f8a80', 3.4), FW = floorM(GC.d, GC.n, '#8a7458', 3.4), FM = floorM(GT.md, GT.mn, '#c9b08a', 4.6);
+  const floorM = (d, n, c, k) => { const m = new T.MeshStandardMaterial({ map: d, normalMap: n, color: c, roughness: .82, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 q7=texture2D(normalMap,vUv).rgb;normal=normalize((viewMatrix*vec4(normalize(vec3((q7.r-.5)*3.2,1.,(q7.g-.5)*3.2)),0.)).xyz);') }; m.customProgramCacheKey = () => 'floor7'; m.userData.k = k; return m };
+  const FS = floorM(GC.d, GC.n, '#837f76', 3.4), FW = floorM(GC.d, GC.n, '#7f6b52', 3.4), FM = floorM(GT.md, GT.mn, '#9c8a70', 4.6);
   const floor = (x, z, w, d, m) => { const g = new T.PlaneGeometry(w * 2, d * 2).rotateX(-PI / 2), P0 = g.attributes.position, U = g.attributes.uv, k = m.userData.k; for (let i = 0; i < P0.count; i++) U.setXY(i, (P0.getX(i) + x) / k, (P0.getZ(i) + z) / k); add(g, m, x, z).castShadow = false };
   const SC = ['#6f685b', '#5f594e', '#7b7466', '#554f46'];
   // τοίχος από λαξευτές πέτρες μπροστά σε σκούρο όγκο. axis x: τρέχει κατά το x

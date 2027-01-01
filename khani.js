@@ -2,7 +2,7 @@
 const KH = LANDMARK.khan; for (const h of KH.hold) BOX.splice(BOX.indexOf(h), 1);
 /* ---------- ό,τι κρύβει ένα δωμάτιο: στέγη και μπροστινός τοίχος. Σβήνει ολόκληρο όταν μπαίνεις, μισοφαίνεται όταν απλώς σε κρύβει ---------- */
 const REV = [], UPBOX = [], ROOMX = [-7.6, 0, 7.6], DOORX = 2.45; LANDMARK.stair = { x: KH.x + 9.4, z: KH.z - .6 };
-const reveal = (open, v, m, l) => { const g = vmat({ transparent: true }); g.opacity = 1; REV.push({ open, v, m, l, g, o: 1 }) };
+const reveal = (open, v, m, l) => { const g = YLM(vmat({ transparent: true })); g.opacity = 1; REV.push({ open, v, m, l, g, o: 1 }) };
 function reveals(rdt) {
   const lx = P.x - KH.x, lz = P.z - KH.z, far = place !== 'town' || hyp(lx, lz) > 34;
   for (const r of REV) {
