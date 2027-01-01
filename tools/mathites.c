@@ -1,5 +1,5 @@
 // Οι μαθητές της Παλαμαϊκής Σχολής. i Νικόλας, o Σπύρος, u Μήτρος με ρούχα της εποχής. y Ανδρέας, z Γιωργής, n Λάμπρος με απλά ράσα. Βιβλία, κοντάρι, σουγιάς και φλασκί είναι στο scholi.js
-static int WHO;
+static TL int WHO;
 static void mathitis(V p){int q=WHO,cas=q>2;float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=SD(p,KL,KR),A=SD(p,AL,AR),E=SD(p,EL,ER);
  const int skin[]={0xa9764f,0xb58560,0x9c6a46,0xb08a6c,0xbd9170,0xa67d5e},hair[]={0x1c1410,0x4a2f1c,0x241a14,0x17120f,0x5a3d26,0x1e1713},ras[]={0,0,0,0x17181b,0x3b3d42,0x1a191b},sk=skin[q],ha=hair[q],wh=0xc9c0ac;
  const float wid[]={1.f,.92f,1.16f,.88f,.93f,1.03f};float w=wid[q],tb=atan2f(p.x,p.z);V z=v(p.x,p.y,p.z/.76f);

@@ -14,21 +14,26 @@ return mix(mix(mix(H(0,0,0),H(1,0,0),a),mix(H(0,1,0),H(1,1,0),a),b),mix(mix(H(0,
 static inline float N(V p,float s){return ns(v(p.x*s+50,p.y*s+50,p.z*s+50));}
 enum{SKIN,CLOTH,LEATHER,STONE,METAL,FUR,BONE,SCALE,EYE=10};
 enum{HIP,BODY,HEAD,AL,AR,EL,ER,LL,LR,KL,KR,X1,X2,X3,X4};
-static float D;static int rec,np,npt;static struct{float d;int b,c,m;float e;}L[200],PT[60];static float skirtT;
+#ifndef TL
+#define TL
+#endif // στο ψήσιμο κάθε νήμα έχει τα δικά του (psisimo.h)
+static TL float D;static TL int rec,np,npt;static TL struct{float d;int b,c,m;float e;}L[200],PT[60];static TL float skirtT;
 static inline float smin(float a,float b,float k){if(k<=0)return mn(a,b);float h=mx(k-fabsf(a-b),0)/k;return mn(a,b)-h*h*k*.25f;}
 static void U(float d,int b,int c,int m,float k){if(rec){L[np].d=d;L[np].b=b;L[np].c=c;L[np].m=m;np++;}D=smin(D,d,k);}
 static void CUT(float d,float k){D=-smin(-D,d,k);}
-static void PAINT(float d,int c,int m){if(rec){PT[npt].d=d;PT[npt].c=c;PT[npt].m=m;npt++;}}
+static void PAINT(float d,int c,int m){if(rec){PT[npt].d=d;PT[npt].c=c;PT[npt].m=m;PT[npt].e=0;npt++;}}
+static void STAIN(float d,int c,int m){if(rec){PAINT(d,c,m);PT[npt-1].e=1;}} // λεκές: στο πλέγμα ό,τι και η PAINT, στις υφές παίρνει μαλακή άκρη και ποτίζει το υλικό
 static float cap(V p,V a,V b,float ra,float rb){V pa=sub(p,a),ba=sub(b,a);float h=cl(dot(pa,ba)/dot(ba,ba),0,1);return len(v(pa.x-ba.x*h,pa.y-ba.y*h,pa.z-ba.z*h))-mix(ra,rb,h);}
 static float ell(V p,V c,V r){V q=sub(p,c);V a=v(q.x/r.x,q.y/r.y,q.z/r.z);float k0=len(a);V b=v(a.x/r.x,a.y/r.y,a.z/r.z);float k1=len(b);return k1<1e-5?-mn(r.x,mn(r.y,r.z)):k0*(k0-1)/k1;}
 static float box(V p,V c,V h,float r){V q=sub(p,c);float x=fabsf(q.x)-h.x+r,y=fabsf(q.y)-h.y+r,z=fabsf(q.z)-h.z+r;return len(v(mx(x,0),mx(y,0),mx(z,0)))+mn(mx(x,mx(y,z)),0)-r;}
 static V rx(V p,float a){float c=cosf(a),s=sinf(a);return v(p.x,c*p.y-s*p.z,s*p.y+c*p.z);} static V rz(V p,float a){float c=cosf(a),s=sinf(a);return v(c*p.x-s*p.y,s*p.x+c*p.y,p.z);}
 #define ANG .95f
 // τοπικός χώρος χεριού: ώμος στην αρχή, κατά μήκος του -Y. το x γίνεται πάντα «προς τα έξω»
-static V arm(V p,V sh){V q=v(fabsf(p.x)-sh.x,p.y-sh.y,p.z-sh.z);return rz(q,-ANG);}
+static TL V ARM7;static TL float HY7,HS7;static TL int HC7; // ώμος, καρπός και μέγεθος χεριού, για το ψήσιμο
+static V arm(V p,V sh){if(rec)ARM7=sh;V q=v(fabsf(p.x)-sh.x,p.y-sh.y,p.z-sh.z);return rz(q,-ANG);}
 static float tri(float x){x=x-floorf(x);return fabsf(x*2-1)*2-1;}
 static int SD(V p,int l,int r){return p.x>0?l:r;}
-static void hand(V q,float y,float s,int b,int c,int m,int claw,int cc){U(ell(q,v(0,y-.045f*s,.004f),v(.024f*s,.05f*s,.036f*s)),b,c,m,.02f);
+static void hand(V q,float y,float s,int b,int c,int m,int claw,int cc){if(rec){HY7=y;HS7=s;HC7=claw;}U(ell(q,v(0,y-.045f*s,.004f),v(.024f*s,.05f*s,.036f*s)),b,c,m,.02f);
  for(int i=0;i<4;i++){float z=(-.027f+i*.018f)*s;V a=v(0,y-.08f*s,z),e=v(-.012f*s,y-.125f*s,z*1.15f+.004f);U(cap(q,a,e,.0115f*s,.0095f*s),b,c,m,.008f);if(claw)U(cap(q,e,v(-.045f*s,y-.215f*s,z*1.5f+.012f),.011f*s,.006f),b,cc,BONE,.004f);else U(cap(q,e,v(-.04f*s,y-.13f*s,z*1.05f+.004f),.0095f*s,.009f*s),b,c,m,.006f);}
  U(cap(q,v(-.005f,y-.03f*s,.03f*s),v(-.03f*s,y-.075f*s,.052f*s),.013f*s,.01f*s),b,c,m,.01f);}
 
@@ -74,7 +79,7 @@ static void vryk(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=
  U(cap(p,v(0,1.42f,.05f),v(0,1.55f,.12f),.045f,.042f),HEAD,sk,SKIN,.03f);U(ell(p,v(0,1.66f,.135f),v(.079f,.093f,.096f)),HEAD,sk,SKIN,.02f);U(ell(p,v(0,1.565f,.185f),v(.047f,.05f,.048f)),HEAD,sk,SKIN,.03f);U(ell(a,v(.052f,1.63f,.195f),v(.022f,.014f,.028f)),HEAD,sk,SKIN,.02f);U(cap(a,v(0,1.677f,.222f),v(.055f,1.68f,.2f),.017f,.012f),HEAD,dk,SKIN,.018f);CUT(ell(a,v(.034f,1.65f,.238f),v(.024f,.018f,.026f)),.015f);CUT(ell(p,v(0,1.615f,.24f),v(.014f,.017f,.02f)),.01f);CUT(ell(p,v(0,1.572f,.235f),v(.034f,.032f,.04f)),.01f);PAINT(ell(p,v(0,1.572f,.215f),v(.036f,.034f,.05f)),0x1c0706,SKIN);PAINT(ell(a,v(.034f,1.65f,.23f),v(.026f,.02f,.03f)),0x120d0a,SKIN);
  for(int i=-2;i<3;i++){U(cap(p,v(i*.013f,1.602f,.222f),v(i*.013f,1.58f,.226f),.0075f,.004f),HEAD,0xb3aa8b,BONE,0);U(cap(p,v(i*.012f,1.538f,.218f),v(i*.012f,1.556f,.222f),.0075f,.004f),HEAD,0xb3aa8b,BONE,0);}
  {float th=atan2f(p.x,-(p.z-.13f));float d=mx(ell(p,v(0,1.67f,.12f),v(.09f,.095f,.1f))-.008f*sinf(th*18),mx(p.z-.15f,.05f*tri(th*2.2f)-.02f+1.62f-p.y));U(d,HEAD,0x1d1a16,FUR,0);for(int i=-2;i<3;i++)U(cap(p,v(i*.032f,1.66f,.05f-.0f*i),v(i*.045f,1.4f+.03f*(i&1),-.0f),.02f,.0095f),HEAD,0x1d1a16,FUR,.01f);}
- PAINT(mo>.42f&&p.y>.3f?-.001f:1,0x3d3a30,SKIN);PAINT(N(p,17)>.62f?-.001f:1,0x4c1c18,SKIN);CUT(p.y,0);
+ STAIN(mo>.42f&&p.y>.3f?-.001f:1,0x3d3a30,SKIN);STAIN(N(p,17)>.62f?-.001f:1,0x4c1c18,SKIN);CUT(p.y,0);
 }
 static void kali(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=SD(p,KL,KR),A=SD(p,AL,AR),E=SD(p,EL,ER);const int f=0x33251c,f2=0x241a14,sk=0x6b4632;float fr=.012f*N(p,34)+.008f*N(p,70);
  U(ell(p,v(0,.5f,-.005f),v(.155f,.17f,.15f))-fr,BODY,f,FUR,0);U(ell(p,v(0,.47f,.07f),v(.12f,.115f,.1f)),BODY,sk,SKIN,.03f);U(ell(p,v(0,.67f,.01f),v(.165f,.12f,.12f))-fr,BODY,f,FUR,.06f);for(int i=0;i<6;i++)U(cap(p,v(0,.5f+i*.055f,-.13f+.0f*i),v(0,.55f+i*.06f,-.215f+.008f*i),.028f,.006f),BODY,f2,FUR,.015f);
@@ -84,7 +89,7 @@ static void kali(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),k=
  V h=sub(p,v(0,.78f,.09f));V b=v(fabsf(h.x),h.y,h.z);U(cap(h,v(0,-.05f,-.04f),v(0,.06f,0),.07f,.075f)-fr,HEAD,f,FUR,.04f);U(ell(h,v(0,.12f,.02f),v(.118f,.108f,.115f)),HEAD,sk,SKIN,.02f);U(ell(h,v(0,.045f,.07f),v(.092f,.055f,.085f)),HEAD,sk,SKIN,.04f);U(cap(b,v(0,.155f,.125f),v(.075f,.175f,.095f),.022f,.018f),HEAD,sk,SKIN,.02f);U(cap(h,v(0,.125f,.13f),v(0,.075f,.225f),.02f,.03f),HEAD,0x7b4b36,SKIN,.02f);U(cap(h,v(0,.075f,.225f),v(0,.045f,.235f),.024f,.016f),HEAD,0x7b4b36,SKIN,.015f);
  CUT(ell(b,v(.047f,.128f,.142f),v(.027f,.02f,.026f)),.012f);PAINT(ell(b,v(.047f,.128f,.135f),v(.03f,.022f,.03f)),0x130b08,SKIN);{V m=h;m.y-=.028f+b.x*b.x*5;CUT(ell(m,v(0,0,.15f),v(.078f,.02f,.05f)),.008f);PAINT(ell(m,v(0,0,.13f),v(.082f,.024f,.06f)),0x240a08,SKIN);for(int i=-3;i<4;i++)U(cap(m,v(i*.02f,(i&1)?.018f:-.018f,.142f-fabsf(i)*.007f),v(i*.02f,(i&1)?-.008f:.008f,.148f-fabsf(i)*.007f),.01f,.005f),HEAD,0xc4ba96,BONE,0);}
  {V e=sub(b,v(.105f,.13f,0));e=rz(e,-.5f);float d=ell(e,v(.13f,0,-.01f),v(.15f,.055f,.028f));U(d,HEAD,sk,SKIN,.025f);CUT(ell(e,v(.13f,.0f,.022f),v(.115f,.036f,.02f)),.01f);}
- U(cap(b,v(.055f,.2f,.035f),v(.095f,.285f,.02f),.026f,.019f),HEAD,0x8c8164,BONE,.012f);U(cap(b,v(.095f,.285f,.02f),v(.075f,.37f,.05f),.019f,.007f),HEAD,0x8c8164,BONE,.008f);U(ell(h,v(0,.2f,-.03f),v(.075f,.045f,.1f))-fr*1.6f,HEAD,f2,FUR,.02f);PAINT(N(p,14)>.5f?-.001f:1,0x3f2c21,FUR);CUT(p.y,0);
+ U(cap(b,v(.055f,.2f,.035f),v(.095f,.285f,.02f),.026f,.019f),HEAD,0x8c8164,BONE,.012f);U(cap(b,v(.095f,.285f,.02f),v(.075f,.37f,.05f),.019f,.007f),HEAD,0x8c8164,BONE,.008f);U(ell(h,v(0,.2f,-.03f),v(.075f,.045f,.1f))-fr*1.6f,HEAD,f2,FUR,.02f);STAIN(N(p,14)>.5f?-.001f:1,0x3f2c21,FUR);CUT(p.y,0);
 }
 static void lamia(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int A=SD(p,AL,AR),E=SD(p,EL,ER);const int sk=0x8fa595,sc=0x1f4b40,dr=0x173b3c,gold=0x84642f;
  V z=v(p.x,p.y,p.z/.78f);U(cap(z,v(0,1.02f,0),v(0,1.14f,0),.105f,.088f)*.85f,BODY,sk,SKIN,0);U(cap(z,v(0,1.14f,0),v(0,1.32f,0),.09f,.125f)*.85f,BODY,sk,SKIN,.03f);U(cap(a,v(0,1.39f,-.005f),v(.13f,1.395f,-.008f),.045f,.04f),BODY,sk,SKIN,.045f);U(ell(a,v(.06f,1.275f,.075f),v(.062f,.062f,.055f)),BODY,dr,CLOTH,.022f);

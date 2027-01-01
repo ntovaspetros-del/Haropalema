@@ -32,7 +32,7 @@ if (COARSE) {
   { const old = tierSet; tierSet = k => { old(k); aa9() }; aa9() }
 
   /* ---------- το φύλλο με τα νούμερα πάνω από τη σκηνή υπάρχει μόνο όταν γράφει κάτι ---------- */
-  let ink = 0; for (const k of ['fillText', 'fillRect', 'fill', 'stroke', 'drawImage']) { const f = cx[k]; cx[k] = function (...a) { ink = 30; return f.apply(this, a) } }
+  let ink = 0; for (const k of ['fillText', 'fillRect', 'fill', 'stroke', 'drawImage']) cx[k] = function (...a) { ink = 30; return CanvasRenderingContext2D.prototype[k].apply(this, a) } /* όχι αντίγραφο: το glossa.js αλλάζει τη fillText αργότερα */
   { const old = overlay; overlay = dt => { ink--; old(dt); const v = ink > 0 ? '' : 'hidden'; if (ov.style.visibility !== v) ov.style.visibility = v } }
 }
 
@@ -57,3 +57,5 @@ const DL9 = new T.Vector3, zap9 = k => { DL9.set(look.x, look.y + .6, look.z); c
 { const old = world; world = (dt, rdt) => { old(dt, rdt); DRA.now = lerp(1, zoom9(rdt), camK); zap9(DRA.now); DRA.up = 1 } }
 { const old = tick; tick = (rdt, draw = true) => { DRA.up = 0; const d = draw && { f: 0 }; if (!d) { old(rdt, false); if (!DRA.up && run && talking) keep9(rdt); return } const r = comp.render; comp.render = (...a) => { if (!DRA.up && run && talking) keep9(Math.min(rdt, .05)); r.apply(comp, a) }; try { old(rdt, true) } finally { comp.render = r } } }
 function keep9(dt) { const k = lerp(1, zoom9(dt), camK); if (DRA.now > 0) zap9(k / DRA.now); DRA.now = k } // σε κουβέντα ο κόσμος στέκεται, η κάμερα όμως πλησιάζει
+
+trod7(); // town.js: όλα χτίστηκαν, γράφεται η φθορά γύρω από τα σπίτια

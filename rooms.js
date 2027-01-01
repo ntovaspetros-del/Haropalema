@@ -14,8 +14,8 @@ function clampRooms(o, r) {
 const ROOM = { doors: { cellar: [], store: [] } };
 {
   /* δάπεδα: το ίδιο καλντερίμι της πόλης, πιο σκούρο. Η αυλή έχει χώμα */
-  const floorM = (d, n, c, k) => { const m = new T.MeshStandardMaterial({ map: d, normalMap: n, color: c, roughness: .82, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 q7=texture2D(normalMap,vUv).rgb;normal=normalize((viewMatrix*vec4(normalize(vec3((q7.r-.5)*2.,1.,(q7.g-.5)*2.)),0.)).xyz);') }; m.customProgramCacheKey = () => 'floor7'; m.userData.k = k; return m };
-  const FS = floorM(GC.d, GC.n, '#8f8a80', 3.4), FW = floorM(GC.d, GC.n, '#8a7458', 3.4), FM = floorM(GT.md, GT.mn, '#c9b08a', 4.6);
+  const floorM = (d, n, c, k) => { const m = new T.MeshStandardMaterial({ map: d, normalMap: n, color: c, roughness: .82, envMapIntensity: .5 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 q7=texture2D(normalMap,vUv).rgb;normal=normalize((viewMatrix*vec4(normalize(vec3((q7.r-.5)*3.2,1.,(q7.g-.5)*3.2)),0.)).xyz);') }; m.customProgramCacheKey = () => 'floor7'; m.userData.k = k; return m };
+  const FS = floorM(GC.d, GC.n, '#837f76', 3.4), FW = floorM(GC.d, GC.n, '#7f6b52', 3.4), FM = floorM(GT.md, GT.mn, '#9c8a70', 4.6);
   const floor = (x, z, w, d, m) => { const g = new T.PlaneGeometry(w * 2, d * 2).rotateX(-PI / 2), P0 = g.attributes.position, U = g.attributes.uv, k = m.userData.k; for (let i = 0; i < P0.count; i++) U.setXY(i, (P0.getX(i) + x) / k, (P0.getZ(i) + z) / k); add(g, m, x, z).castShadow = false };
   const SC = ['#6f685b', '#5f594e', '#7b7466', '#554f46'];
   // τοίχος από λαξευτές πέτρες μπροστά σε σκούρο όγκο. axis x: τρέχει κατά το x
@@ -62,7 +62,7 @@ const ROOM = { doors: { cellar: [], store: [] } };
     // γραφείο του Σίμου
     { const f = build().kind(WOOD); f(Box(3.4, .14, 1.4), '#3f2c1b', [0, 1.02, 0]); f(Box(3.1, .95, .1), '#33241a', [0, .5, .55]); for (const a of [-1.5, 1.5]) f(Box(.2, 1, 1.2), '#33241a', [a, .5, 0]); f.kind(LEATHER); f(Box(1.5, .1, .9), '#3a1d16', [0, 1.13, 0]); f.kind(CLOTH); for (const q of [-1, 1]) f(Box(.68, .12, .8), '#cdbf98', [q * .36, 1.22, 0], [0, 0, q * .09]); f.kind(STONE); f(Cyl(.09, .12, .16, 10), '#15161b', [1.15, 1.17, .1]); for (let i = 0; i < 7; i++) { f.kind(LEATHER); f(Box(.6, .1, .44), ['#4a2a1c', '#33261c', '#5c1f1c'][i % 3], [-1.25, 1.14 + i * .105, -.1], [0, sr(-.3, .3), 0]) } put(f, X, Z - 40.6, 0); BOX.push({ x: X, z: Z - 40.6, w: 1.75, d: .75 }); candle(X + 1.5, 1.1, Z - 40.4); candle(X - .9, 1.1, Z - 40.1) }
     for (const a of [-8, -4.6, 4.6, 8]) shelf(X + a, Z - 42.2, 0); shelf(X - 10.7, Z - 36, PI / 2); shelf(X - 10.7, Z - 30, PI / 2); papers(X, Z - 33.5, 10, 8.4, 230); for (const [a, b] of [[-9, -25.6], [9.6, -25.6], [-9.4, -40.4], [9.6, -40.2]]) { for (let i = 0; i < 6; i++) candle(X + a + sr(-.5, .5), 0, Z + b + sr(-.4, .4)); LAMPS.push({ x: X + a, y: 1.7, z: Z + b }) }
-    { const f = build().kind(STONE), n = 26; for (let i = 0; i < n; i++) { const a = i / n * TAU, r = 5.4; f(Box(.09, .02, sr(.4, .9)), '#111217', [Math.cos(a) * r, .012, Math.sin(a) * r], [0, -a + sr(-.5, .5), 0], 1, 0) } add(f.geo(), PROP, X, Z - 32).castShadow = false } // μελάνι σε κύκλο
+    { const f = build().kind(STONE), n = 26; for (let i = 0; i < n; i++) { const a = i / n * TAU, r = 5.4; f(Box(.09, .02, sr(.4, .9)), '#111217', [Math.cos(a) * r, .012, Math.sin(a) * r], [0, -a + sr(-.5, .5), 0], 1, 0) } } // ο κύκλος από μελάνι ζωγραφίζεται στο melani.js. Εδώ μένουν μόνο τα τυχαία, για να μη μετακινηθεί ο υπόλοιπος κόσμος
     ROOM.exitC = { x: X + 4.6, z: Z + 3.8 };
   }
   /* ===== η αποθήκη της Κυρα-Λένης ===== */

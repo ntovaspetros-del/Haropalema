@@ -34,13 +34,13 @@ static void lagoum(V p){float ax=fabsf(p.x);V a=v(ax,p.y,p.z);int l=SD(p,LL,LR),
  U(cap(a,v(.095f,.52f,.006f),v(.095f,.10f,-.012f),.053f,.037f),k,0x6d5f49,CLOTH,.02f);U(ell(a,v(.097f,.38f,-.024f),v(.049f,.115f,.050f)),k,0x6d5f49,CLOTH,.03f);for(int i=0;i<4;i++)PAINT(mx(fabsf(p.y-.17f-i*.075f+.3f*(a.x-.095f)*(i&1?1:-1))-.007f,p.y-.46f),0x2c1c13,LEATHER);U(cap(a,v(.096f,.045f,-.05f),v(.101f,.040f,.122f),.043f,.044f),k,0x2c1c13,LEATHER,.02f);
  // μανίκια ανεβασμένα
  {V s=arm(p,v(.170f,1.418f,-.012f));float t=cl(-s.y/.46f,0,1),th=atan2f(s.z,s.x),R=.060f+.014f*t+.005f*sinf(th*5+s.y*14);float d=mx(len(v(s.x,0,s.z))-R,mx(-.255f-s.y,s.y-.01f))*.78f;U(mn(d,len(s)-.060f),A,sh,CLOTH,.03f);U(mx(len(v(s.x,0,s.z))-.068f-.004f*sinf(s.y*160+th*2),fabsf(s.y+.245f)-.024f)*.8f,A,sh,CLOTH,.006f);
-  U(cap(s,v(0,-.24f,0),v(0,-.40f,.004f),.046f,.044f),E,sk,SKIN,.004f);U(cap(s,v(0,-.40f,.004f),v(0,-.555f,.006f),.044f,.030f),E,sk,SKIN,.01f);hand(s,-.562f,1.04f,E,sk,SKIN,0,0);PAINT(mx(-N(p,24)*.03f+.004f,s.y+.33f),0x3a2a1f,SKIN);}
+  U(cap(s,v(0,-.24f,0),v(0,-.40f,.004f),.046f,.044f),E,sk,SKIN,.004f);U(cap(s,v(0,-.40f,.004f),v(0,-.555f,.006f),.044f,.030f),E,sk,SKIN,.01f);hand(s,-.562f,1.04f,E,sk,SKIN,0,0);STAIN(mx(-N(p,24)*.03f+.004f,s.y+.33f),0x3a2a1f,SKIN);}
  face(p,sk,ha,0x80503c,.25f);float ta=atan2f(p.x,-p.z),n=.006f*sinf(ta*26+p.y*16);
  U(mx(ell(p,v(0,1.695f,-.020f),v(.091f,.100f,.097f))-n,mx(p.z-.028f,1.605f-p.y)),HEAD,ha,FUR,.006f);
  // σκούφος, στραβά
  {V q=rz(rx(sub(p,v(0,1.752f,-.014f)),-.14f),.13f);U(mx(ell(q,v(0,-.01f,0),v(.100f,.105f,.106f))-.003f*sinf(q.y*110),-q.y-.010f),HEAD,cap1,CLOTH,.003f);U(mx(fabsf(q.y+.004f)-.019f,ell(q,v(0,-.004f,0),v(.106f,.2f,.111f))),HEAD,0x3b362f,CLOTH,.005f);}
  // μουστάκι και αξύριστα γένια, μουτζούρα από μπαρούτι
  U(cap(a,v(.004f,1.634f,.104f),v(.044f,1.622f,.085f),.0145f,.0105f),HEAD,ha,FUR,.004f);U(cap(a,v(.044f,1.622f,.085f),v(.072f,1.612f,.060f),.0105f,.005f),HEAD,ha,FUR,.004f);U(cap(a,v(.013f,1.719f,.091f),v(.054f,1.722f,.067f),.0095f,.007f),HEAD,ha,FUR,.003f);PAINT(mx(ell(p,v(0,1.605f,.038f),v(.070f,.052f,.078f)),-(p.z-.01f)),0x6b4a34,SKIN);
- PAINT(mx(ell(p,v(.050f,1.668f,.080f),v(.026f,.014f,.03f))+.012f*N(p,70),-1),0x2e241d,SKIN);PAINT(mx(ell(p,v(-.030f,1.735f,.088f),v(.030f,.010f,.03f))+.010f*N(p,70),-1),0x3a2c22,SKIN);PAINT(mx(-N(p,13)*.05f+.022f,mx(p.y-1.40f,-1)),0x7f745f,CLOTH);
+ STAIN(mx(ell(p,v(.050f,1.668f,.080f),v(.026f,.014f,.03f))+.012f*N(p,70),-1),0x2e241d,SKIN);STAIN(mx(ell(p,v(-.030f,1.735f,.088f),v(.030f,.010f,.03f))+.010f*N(p,70),-1),0x3a2c22,SKIN);STAIN(mx(-N(p,13)*.05f+.022f,mx(p.y-1.40f,-1)),0x7f745f,CLOTH);
  CUT(p.y,0);
 }
