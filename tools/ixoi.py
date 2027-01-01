@@ -101,21 +101,28 @@ def xordi(midi,T): x=OG.strum(midi)[:int(4*T*SR)]; used.add(('vcsl','Chordophone
 def iso(T,f=73.42): # χαμηλό ισοκράτημα που φουσκώνει και σβήνει
     t=np.arange(int(T*SR))/SR; x=sum(np.sin(2*np.pi*f*q*(1+d)*t+q)/q**1.3 for q in range(1,6) for d in(-.0016,.0019)); return nrm(flt(x,420))*np.sin(np.pi*np.clip(t/T,0,1)**.6)**2
 _ir=rng.normal(size=int(.22*SR))*np.exp(-np.arange(int(.22*SR))/SR/.045); _ir=flt(_ir,[140,1700],'band'); _ir=np.r_[_ir]; _ir/=np.sqrt((_ir**2).sum())
-def desk(x,T=None):
-    x=flt(flt(x,75,'high'),3400); y=np.r_[x,np.zeros(len(_ir))]; q=fftconvolve(x,_ir); y[:len(q)]+=.20*q[:len(y)]; k=int(.05*SR); e=np.sqrt(np.convolve(y**2,np.ones(k)/k,'same')).max(); y=y*(.20/e); return np.tanh(y/.8)*.8 if np.abs(y).max()>.7 else y
-def U(k,gn,f,note=''): # ίδια ακουστότητα για όλους, άρα το gn λέει την αλήθεια
+def desk(x,hi=3400):
+    x=flt(flt(x,75,'high'),hi); y=np.r_[x,np.zeros(len(_ir))]; q=fftconvolve(x,_ir); y[:len(q)]+=.20*q[:len(y)]; k=int(.05*SR); e=np.sqrt(np.convolve(y**2,np.ones(k)/k,'same')).max(); y=y*(.20/e); return np.tanh(y/.8)*.8 if np.abs(y).max()>.7 else y
+def U(k,gn,f,note='',hi=3400): # ίδια ακουστότητα για όλους, άρα το gn λέει την αλήθεια
     global used
     for i,q in enumerate(f if isinstance(f,list) else [f]):
-        used=set(); x=fade(trim(desk(q()),-52),.002,.05); PK.setdefault('meno',[]).append((k,i,x,0)); e=SRC.setdefault(k,dict(pack='meno',category='interface',gain=gn,loop=False,note=note,variations=0,sources=set())); e['variations']+=1; e['sources']|=used
+        used=set(); x=fade(trim(desk(q(),hi),-52),.002,.05); PK.setdefault('meno',[]).append((k,i,x,0)); e=SRC.setdefault(k,dict(pack='meno',category='interface',gain=gn,loop=False,note=note,variations=0,sources=set())); e['variations']+=1; e['sources']|=used
 U('uMv',.11,[lambda r=r: mix((ksy(r),.5,0),(grab(pan_(1),.07),.5,0)) for r in(.52,.56,.49)],'διαλέγεις μέσα στον ντορβά')
 U('uOk',.21,[lambda r=r,f=f: mix((ksy(r),.7,0),(thud(f,.022),.8,.001),(grab(derC(),.06),.25,.004)) for r,f in((.44,168),(.46,172),(.42,163))],'πάτημα: δάχτυλο σε ξύλο')
 U('uNo',.18,[lambda r=r: mix((ksy(r),.5,0),(thud(128,.026),.9,.001),(grab(pan_(2),.09),.25,.01)) for r in(.36,.38)],'πίσω, κλείσιμο')
 U('uEr',.26,lambda: mix((thud(104,.03),1,0),(thud(98,.03),.7,.095)),'δεν γίνεται')
 U('uOp',.34,lambda: grab(derO(),.42,.01),'ο ντορβάς ανοίγει')
 U('uCl',.32,lambda: mix((grab(derC(),.34,.01),1,0),(thud(120,.03),.5,.06)),'ο ντορβάς κλείνει')
-U('uEq',.36,[lambda i=i: mix((grab(nrm(flt(trim(m(f'CLOTHMvmt_MovementWithGear_OS_0{i}',.88)),2400)),.32,.01),.8,0),(grab(derO(.85),.2),.5,.05),(nrm(flt(trim(g('equip_item',.72)),1500)),.22,.10),(thud(132,.03),.7,.12)) for i in(2,3)],'φοράς κάτι: ύφασμα, λουρί, σβησμένο σίδερο')
 U('uGt',.26,[lambda i=i,f=f: mix((grab(pan_(i),.16),.8,0),(thud(f,.028),.9,.05),(grab(derC(.9),.1),.4,.05)) for i,f in((1,150),(2,142),(3,156))],'μαζεύεις κάτι: χούφτα και δέρμα')
-U('uRr',.44,lambda: mix((grab(pan_(1),.2),.35,0),(grab(derC(.85),.14),.25,.05),(skin(2,.80),.9,.08),(xordi(38,.55),.55,.10)),'σπάνιο εύρημα: το ίδιο άγγιγμα, ένα δέρμα από κάτω και μία χαμηλή χορδή')
+U('uRs',.44,lambda: mix((grab(pan_(1),.2),.35,0),(grab(derC(.85),.14),.25,.05),(skin(2,.80),.9,.08),(xordi(38,.55),.55,.10)),'σπουδαίο εύρημα που δεν είναι πράγμα από μέταλλο: το ίδιο άγγιγμα, ένα δέρμα από κάτω και μία χαμηλή χορδή')
+# χρυσάφι, ασήμι, σίδερο: ό,τι αποκτάς ή φοράς ακούγεται σαν αυτό που είναι. Αληθινές εγγραφές, λίγο πιο αργές για να βαρύνουν, στον ίδιο χώρο με τα υπόλοιπα
+def koin(i,r=.74): x=flt(peaks(m('OBJCoin_CoinsUI_LOOP_01',r),12,.16,.10)[i],900,'high')[int(.044*SR):]; return nrm(fade(_k(x,.050),.002,.03))
+pes=lambda r=.72: nrm(flt(trim(m('OBJCoin_CoinDrop_OS_01',r)),700,'high'))
+mtl=lambda n,r,a=500,T=.30: nrm(fade(flt(trim(m(n,r)),a,'high')[:int(T*SR)],.001,T*.6)); als=lambda a,T,r=.9: fade(nrm(flt(cut(m('CHAINMvmt_ChainsCreepy_OS_01',r),a,a+T),1100,'high')),.015,T*.6)
+U('uCo',.34,[lambda q=q: mix((nrm(_k(pes(.70+.03*q[0]),.09)),.60,0),(koin(q[0]),.75,.045),(koin(q[1],.70),.70,.115),(koin(q[2],.78),.55,.175),(koin(q[3],.72),.42,.265),(grab(derC(.9),.14),.35,.20),(thud(150,.03),.26,.01)) for q in((0,4,8,10),(1,5,9,3),(2,6,11,7))],'γρόσια: χούφτα νομίσματα που πέφτουν το ένα πάνω στο άλλο, σε πουγκί',7800)
+U('uIt',.30,[lambda n=n,r=r,i=i: mix((mtl(n,r,700),.70,0),(koin(i,.66),.55,.05),(als(2.6+.3*i,.22),.28,.03),(grab(derC(.9),.1),.35,.09)) for n,r,i in(('METLImpt_MetalObjDrop_OS_02',.92,1),('METLImpt_MetalObjDrop_OS_03',1.15,5),('METLImpt_MetalHitSurface_OS_04',1.22,8))],'παίρνεις αντικείμενο: μικρό πολύτιμο μέταλλο μέσα στη χούφτα',7000)
+U('uRr',.46,lambda: mix((mtl('METLImpt_MetalObjDrop_OS_03',1.0,600),.55,0),(als(3.0,.55),.42,.04),(koin(0,.64),.60,.10),(koin(4,.68),.50,.20),(koin(8,.62),.40,.33),(steel(1318,.20),.035,.02),(skin(2,.80),.55,.10),(xordi(38,.55),.45,.12)),'κειμήλιο ή σπάνιο: χρυσαφικό με αλυσίδα, και από κάτω δέρμα και χαμηλή χορδή',7000)
+U('uEq',.42,[lambda q=q: mix((grab(nrm(trim(m(f'CLOTHMvmt_MovementWithGear_OS_0{q[0]}'))),.22,.01),.38,0),(grab(nrm(flt(trim(m('MECHLock_DoorUnlockKey_OS_02',1.15)),500,'high')),.05,.002),.90,.010),(mtl('METLImpt_MetalHitSurface_OS_04',q[1],420,.34),.80,.060),(mtl('METLImpt_MetalHitSurface_OS_02',q[1]*.9,500),.42,.150),(steel(1760*q[1],.07),.045,.062),(als(3.4,.20),.14,.17),(thud(118,.035),.75,.060)) for q in((2,1.0),(3,.94),(1,1.06))],'φοράς αρματωσιά: λουρί, κλικ από πόρπη, πλάκα που κάθεται στη θέση της',7800)
 U('uCh',.46,lambda: mix((nrm(flt(trim(h('house/creaky-door-3',.80)),[130,1700],'band')),.30,.03),(nrm(flt(trim(m('OBJLug_CaseOpen_OS_01',.72)),1900)),.7,0),(nrm(flt(trim(m('DOORWood_FrontDoorClose_OS_01',.8)),900)),.5,.45)),'σεντούκι: καπάκι και ξύλο')
 U('uHe',.32,lambda: mix((ksy(.66),.35,0),(thud(190,.030),.8,.13),(thud(172,.032),.8,.30),(thud(150,.036),.7,.47),(grab(pan_(3),.3),.30,.5)),'γιατρικό: πώμα, τρεις γουλιές')
 U('uSv',.34,lambda: mix((sel(0),.6,0),(thud(118,.04),.8,.34),(grab(derC(.8),.14),.35,.33)),'σώσιμο: η σελίδα γυρίζει, το τεφτέρι κλείνει')
@@ -128,7 +135,6 @@ U('uLe',.40,lambda: mix((sel(1),.4,0),(skin(2,.76),.9,.14),(xordi(38,.6),.4,.15)
 U('uQa',.38,lambda: mix((sel(1),.55,0),(skin(2,.78),.9,.20)),'νέα αποστολή: σελίδα και ένα δέρμα')
 U('uQd',.44,lambda: mix((sel(2),.5,0),(skin(2,.78),.8,.16),(skin(2,.70),.9,.55),(xordi(38,.8),.5,.56)),'τέλος αποστολής')
 U('uPg',.28,[(lambda i=i: sel(i)) for i in(0,2)],'σελίδα')
-U('uCo',.24,lambda: mix((grab(nrm(flt(trim(m('OBJCoin_CoinDrop_OS_01',.62)),1900)),.22),.7,0),(grab(derC(.9),.14),.6,.04),(thud(140,.03),.6,.05)),'γρόσια μέσα σε πουγκί')
 U('uBd',.34,lambda: mix((thud(82,.09),1,0),(nrm(flt(air(.5,200,900),800)),.30,.02)),'πάθηση')
 U('uBl',.55,lambda: mix((skin(3,.56),1,0),(nrm(flt(OG.big(.5,.9),260))[:int(1.6*SR)],.7,.004),(iso(2.6,55.0),.40,.12)),'σημαντική στιγμή: βαθύ δέρμα, όχι καμπάνα')
 

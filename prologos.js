@@ -188,7 +188,7 @@ function nyxta0(dt) {
 /* φανάρι, σεντούκι, εικόνισμα, σινιάλο */
 const sp0 = (x, z, o) => SPOTS.push({ place: 'prol', x: PO.x + x, z: PO.z + z, ...o });
 sp0(-2.2, .15, { name: 'Άη-Νικόλας', verb: 'Προσκύνα: ', on: () => PRO.got && P.x < PO.x + 3, talk: () => { save(); ix('uSv') || sfx.bell(); toast('Η πρόοδος σώθηκε', 'Το καντηλάκι καίει ακόμα') } });
-sp0(-1.3, 2.1, { name: 'Το σεντούκι', verb: 'Άνοιξε: ', on: () => PRO.got && !PRO.chest && P.x < PO.x + 3, mark: () => '!', talk: () => { PRO.chest = FILO.pch = 1; P.raki += 2; ix('uCh') || (sfx.get(), creak({ x: P.x, z: P.z }, .3)); num(P.x, 2.6, P.z, '+2 γιατρικά', '#9fe08a', 20, 1.8); save() } });
+sp0(-1.3, 2.1, { name: 'Το σεντούκι', verb: 'Άνοιξε: ', on: () => PRO.got && !PRO.chest && P.x < PO.x + 3, mark: () => '!', talk: () => { PRO.chest = FILO.pch = 1; P.raki += 2; ix('uCh') ? setTimeout(() => ix('uIt'), 480) : (sfx.get(), creak({ x: P.x, z: P.z }, .3)); num(P.x, 2.6, P.z, '+2 γιατρικά', '#9fe08a', 20, 1.8); save() } });
 sp0(4.1, -.8, { name: 'Το φανάρι της πόρτας', verb: 'Πάρε: ', on: () => PRO.f === 3, mark: () => '!', talk: () => { PRO.lan = 1; PRO.f = 4; PRO.t = 0; PRO.say = 0; sfx.get(); goal() } });
 sp0(21.2, -12.9, { name: 'το φανάρι', verb: 'Ύψωσε ', on: () => PRO.f === 4, mark: () => '!', talk: () => sign0() });
 function sign0() {

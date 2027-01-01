@@ -33,16 +33,20 @@ const IXL = {}; function ixLoop(k, v, o = {}) { const e = IXM[k]; let q = IXL[k]
 // BL0: η φωνή κάθε λεπίδας. Το γιαταγάνι του πατέρα κρατά πάντα το ύψος του, έτσι ξεχωρίζει
 const BL0 = () => { const n = (P.eq.blade && P.eq.blade.name || '').toLowerCase(); return n.includes('του πατέρα') ? 1 : /μαχαίρ|χαντζάρ|λάζο|στιλέτο|σουγι/.test(n) ? 1.16 : /πάλα|σπάθ|κιλίτ/.test(n) ? .9 : /ρόπαλ|ξύλο|τσεκ|σκεπάρν/.test(n) ? .8 : .97 };
 let HIT0 = null; const MAT0 = e => !e ? 'fls' : 'ηωhж'.includes(e.k) ? 'air' : e.k === 'щ' ? 'stn' : 'xs'.includes(e.k) ? 'air' : 'ξ'.includes(e.k) ? 'bon' : 'fls', DEAD0 = 'vdlυξθζχεγ', und0 = e => 'vυξθχε'.includes(e.k);
+// τι μόλις πήρες; γρόσια, πράγμα, ή κάτι άυλο. Συγκρίνει με ό,τι είχες στο προηγούμενο καρέ
+const GOT0 = { g: null, n: 0, t: 0 }, own0 = () => Object.values(P.eq).filter(Boolean).length + P.bag.length + chest.length + (P.kei ? P.kei.length : 0), got0 = () => GOT0.g !== null && P.gold !== GOT0.g ? 'uCo' : own0() !== GOT0.n ? 'uIt' : 'uGt';
+function gold0() { const d = GOT0.g === null || P.dead ? 0 : P.gold - GOT0.g, n = performance.now(); if (d && n - GOT0.t > 350 && (d < 0 || paused)) { GOT0.t = n; ix('uCo') } GOT0.g = run ? P.gold : null; GOT0.n = own0() } // αγορά ή πληρωμή χωρίς δικό της ήχο: ακούγονται τα γρόσια
 { const S0 = { ...sfx };
   sfx.swing = () => { const r = BL0(); ix(P.hvy ? 'swh' : 'swd', { r: P.hvy ? r * .98 : r, v: 1 }) || S0.swing() };
   sfx.hit = () => { const e = HIT0, m = MAT0(e); if (HIT0g) { ix('fls', { here: 1, r: .78, v: .8 }) || S0.hit(); return } if (!ix(m, { here: 1, r: BL0() })) return S0.hit(); if (e && und0(e) && rnd() < .3) ix('bon', { here: 1, v: .6, r: .9 }) };
   sfx.crit = () => { const m = MAT0(HIT0); if (!ix(m === 'fls' ? 'flh' : m, { here: 1, r: BL0() * .96, v: 1.15 })) S0.crit(); else tn(120, 42, .18, .22) };
   sfx.ouch = () => { ix('hrt') || S0.ouch() }; sfx.dash = () => { ix('dsh') || S0.dash() };
   sfx.die = () => { const e = HIT0; if (e && e.k === 'r') return ix('rat', { here: 1, r: .8, v: 1.4 }) || S0.die(); if (e && DEAD0.includes(e.k) && e.k !== 'γ') return ix('die', { here: 1, r: e.k === 'c' ? 1.2 : 1 }) || S0.die(); S0.die(); ix('clo', { here: 1, v: 1.4, r: .8 }) };
-  sfx.get = () => { ix(IX.ctx || (!SL.hidden ? 'uSv' : !shop.hidden ? 'uCo' : 'uGt')) || S0.get() }; sfx.leg = () => { ix('uRr') || S0.leg() }; sfx.lvl = () => { ix('uLv') || S0.lvl() }; sfx.drink = () => { ix('uHe') || S0.drink() }; sfx.bell = () => { ix('uBl') || S0.bell() }
+  sfx.get = () => { const k = IX.ctx || (!SL.hidden ? 'uSv' : !shop.hidden ? 'uCo' : got0()); if (k === 'uCo') GOT0.t = performance.now(); ix(k) || S0.get() }; sfx.leg = () => { const k = got0(); GOT0.t = performance.now(); ix(k === 'uGt' ? 'uRs' : 'uRr') || S0.leg() }; sfx.lvl = () => { ix('uLv') || S0.lvl() }; sfx.drink = () => { ix('uHe') || S0.drink() }; sfx.bell = () => { ix('uBl') || S0.bell() }
 }
 let HIT0g = 0; { const old = hurtE; hurtE = (e, d, o = {}) => { const a = HIT0, b = HIT0g, h = e.hp; HIT0 = e; HIT0g = !!o.gun; old(e, d, o); if (e.hp > 0 && e.hp < h && !e.boss && und0(e) && rnd() < .28) at(e, () => ix('zhr', { here: 1, r: e.sz0 || (e.sz0 = rnd(.9, 1.08)) })); HIT0 = a; HIT0g = b } }
 { const old = kill; kill = (e, a) => { const q = HIT0; HIT0 = e; old(e, a); HIT0 = q } }
+{ const old = tick; tick = (r, d) => { old(r, d); gold0() } } { const old = start; start = (...a) => { GOT0.g = null; const r = old(...a); GOT0.g = null; return r } }
 { const old = wear; wear = i => { IX.ctx = 'uEq'; try { old(i) } finally { IX.ctx = null } } }
 // φωνές των νεκρών: λίγες, από έναν κάθε φορά, και ένα γρύλισμα πριν από το χτύπημα
 let MOA0 = 4; function moans0(dt) { const L = E.filter(e => und0(e) && e.st !== 'dead'); for (const e of L) { const w = e.st !== 'go' && e.st !== 'stag' && e.st !== 'rise' && e.st !== 'rec'; if (w && !e.wd0 && rnd() < .4) ix('rag', { at: e, r: e.sz0 || (e.sz0 = rnd(.9, 1.08)) }); e.wd0 = w } if ((MOA0 -= dt) > 0) return; MOA0 = rnd(3.5, 9); const e = L.filter(e => dist(e, P) < 15)[Math.random() * L.length | 0]; if (e) ix('moa', { at: e, r: e.sz0 || (e.sz0 = rnd(.9, 1.08)) }) }

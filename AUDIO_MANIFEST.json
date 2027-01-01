@@ -30,8 +30,8 @@
   },
   "meno": {
    "file": "ixos_meno.mp3",
-   "seconds": 30.9,
-   "bytes": 309857
+   "seconds": 36.4,
+   "bytes": 364714
   }
  },
  "sounds": {
@@ -1430,30 +1430,6 @@
     "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg"
    ]
   },
-  "uEq": {
-   "pack": "meno",
-   "category": "interface",
-   "gain": 0.36,
-   "loop": false,
-   "note": "φοράς κάτι: ύφασμα, λουρί, σβησμένο σίδερο",
-   "variations": 2,
-   "segments": [
-    [
-     4.2995,
-     0.5636
-    ],
-    [
-     4.9531,
-     0.5636
-    ]
-   ],
-   "sources": [
-    "grim:game/assets/audio/equip_item.ogg",
-    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_02.ogg",
-    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_03.ogg",
-    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherOpen_OS_01.ogg"
-   ]
-  },
   "uGt": {
    "pack": "meno",
    "category": "interface",
@@ -1463,15 +1439,15 @@
    "variations": 3,
    "segments": [
     [
-     5.6067,
+     4.2995,
      0.3039
     ],
     [
-     6.0006,
+     4.6934,
      0.3037
     ],
     [
-     6.3943,
+     5.0871,
      0.3082
     ]
    ],
@@ -1482,16 +1458,16 @@
     "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg"
    ]
   },
-  "uRr": {
+  "uRs": {
    "pack": "meno",
    "category": "interface",
    "gain": 0.44,
    "loop": false,
-   "note": "σπάνιο εύρημα: το ίδιο άγγιγμα, ένα δέρμα από κάτω και μία χαμηλή χορδή",
+   "note": "σπουδαίο εύρημα που δεν είναι πράγμα από μέταλλο: το ίδιο άγγιγμα, ένα δέρμα από κάτω και μία χαμηλή χορδή",
    "variations": 1,
    "segments": [
     [
-     6.7925,
+     5.4853,
      2.3068
     ]
    ],
@@ -1500,6 +1476,115 @@
     "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
     "vcsl:Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav",
     "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
+   ]
+  },
+  "uCo": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.34,
+   "loop": false,
+   "note": "γρόσια: χούφτα νομίσματα που πέφτουν το ένα πάνω στο άλλο, σε πουγκί",
+   "variations": 3,
+   "segments": [
+    [
+     7.8821,
+     0.4848
+    ],
+    [
+     8.4569,
+     0.4867
+    ],
+    [
+     9.0336,
+     0.4853
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinDrop_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinsUI_LOOP_01.ogg"
+   ]
+  },
+  "uIt": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.3,
+   "loop": false,
+   "note": "παίρνεις αντικείμενο: μικρό πολύτιμο μέταλλο μέσα στη χούφτα",
+   "variations": 3,
+   "segments": [
+    [
+     9.6089,
+     0.3541
+    ],
+    [
+     10.053,
+     0.3638
+    ],
+    [
+     10.5068,
+     0.3729
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CHAINMvmt_ChainsCreepy_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalObjDrop_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalObjDrop_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinsUI_LOOP_01.ogg"
+   ]
+  },
+  "uRr": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.46,
+   "loop": false,
+   "note": "κειμήλιο ή σπάνιο: χρυσαφικό με αλυσίδα, και από κάτω δέρμα και χαμηλή χορδή",
+   "variations": 1,
+   "segments": [
+    [
+     10.9697,
+     2.3334
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CHAINMvmt_ChainsCreepy_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalObjDrop_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinsUI_LOOP_01.ogg",
+    "vcsl:Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
+   ]
+  },
+  "uEq": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.42,
+   "loop": false,
+   "note": "φοράς αρματωσιά: λουρί, κλικ από πόρπη, πλάκα που κάθεται στη θέση της",
+   "variations": 3,
+   "segments": [
+    [
+     13.3931,
+     0.4657
+    ],
+    [
+     13.9489,
+     0.4647
+    ],
+    [
+     14.5036,
+     0.4728
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CHAINMvmt_ChainsCreepy_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/MECHLock_DoorUnlockKey_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_04.ogg"
    ]
   },
   "uCh": {
@@ -1511,7 +1596,7 @@
    "variations": 1,
    "segments": [
     [
-     9.1893,
+     15.0664,
      2.7145
     ]
    ],
@@ -1530,7 +1615,7 @@
    "variations": 1,
    "segments": [
     [
-     11.9938,
+     17.8709,
      0.8483
     ]
    ],
@@ -1548,7 +1633,7 @@
    "variations": 1,
    "segments": [
     [
-     12.932,
+     18.8092,
      0.7354
     ]
    ],
@@ -1566,7 +1651,7 @@
    "variations": 1,
    "segments": [
     [
-     13.7574,
+     19.6346,
      4.3059
     ]
    ],
@@ -1586,7 +1671,7 @@
    "variations": 1,
    "segments": [
     [
-     18.1533,
+     24.0305,
      2.4789
     ]
    ],
@@ -1605,7 +1690,7 @@
    "variations": 1,
    "segments": [
     [
-     20.7223,
+     26.5994,
      1.1783
     ]
    ],
@@ -1623,7 +1708,7 @@
    "variations": 1,
    "segments": [
     [
-     21.9906,
+     27.8677,
      3.5769
     ]
    ],
@@ -1642,34 +1727,16 @@
    "variations": 2,
    "segments": [
     [
-     25.6575,
+     31.5346,
      0.7481
     ],
     [
-     26.4956,
+     32.3728,
      0.6271
     ]
    ],
    "sources": [
     "meta:corpora/oculus-audio-pack/ogg/PAPRHndl_BookPageTurns_OS_01.ogg"
-   ]
-  },
-  "uCo": {
-   "pack": "meno",
-   "category": "interface",
-   "gain": 0.24,
-   "loop": false,
-   "note": "γρόσια μέσα σε πουγκί",
-   "variations": 1,
-   "segments": [
-    [
-     27.2128,
-     0.325
-    ]
-   ],
-   "sources": [
-    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
-    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinDrop_OS_01.ogg"
    ]
   },
   "uBd": {
@@ -1681,7 +1748,7 @@
    "variations": 1,
    "segments": [
     [
-     27.6278,
+     33.0899,
      0.5854
     ]
    ],
@@ -1696,7 +1763,7 @@
    "variations": 1,
    "segments": [
     [
-     28.3032,
+     33.7653,
      2.5346
     ]
    ],
