@@ -67,7 +67,7 @@ function kGround(m0) {
         // υγρασία, βρύα στα χείλη, λεπτή λάσπη, βότσαλα στον πυθμένα
         float dp=smoothstep(.50,-.02,we+(mid-.5)*.34);{float a=smoothstep(.62,.10,we+(fi-.5)*.5)*smoothstep(-.10,.05,we)*(1.-vK.y*.5);if(a>.25){vec3 g=kC(5.,p*.80)*vec3(.60,.80,.34),n=kN(5.,p*.8);float k=smoothstep(.38,.62,a*(.55+.8*mid));c=mix(c,g,k*.85);q=mix(q,n,k);gR=mix(gR,.9,k);}}
         c*=mix(vec3(1.),vec3(.46,.44,.43),dp);gR=mix(gR,.50,dp*.8);if(vK.w>.02){vec3 g=kC(3.,pr*.85),n=kN(3.,pr*.85);float k=smoothstep(.02,.16,vK.w+(n.b-.5)*.09);c=mix(c,g*mix(vec3(1.02,.98,.90),vec3(.62,.64,.60),dp),k);q=mix(q,n,k);gR=mix(gR,mix(.88,.32,dp),k);}
-        c*=1.02+.46*big;vec3 nn=normalize(bn+vec3((q.r-.5)*1.7,0.,(.5-q.g)*1.7));oc=mix(oc,mix(vec3(.15,.118,.082)*(.5+big),c,kr),vK.x);on=normalize(mix(on,nn,vK.x));}
+        c*=1.02+.46*big;vec3 nn=normalize(bn+vec3((q.r-.5)*1.7,0.,(.5-q.g)*1.7));oc=mix(oc,mix(kr<.99?texture2D(d0,wP.xz/4.6).rgb*vec3(.80,.78,.72)*(.6+.7*big):c,c,kr),vK.x);on=normalize(mix(on,nn,vK.x));}
       gN=on;diffuseColor.rgb=oc;`).replace('#include <normal_fragment_maps>', 'normal=normalize((viewMatrix*vec4(gN,0.)).xyz);').replace('float roughnessFactor=mix(roughness,.36,akW);', 'float roughnessFactor=gR;')
   }; m.customProgramCacheKey = () => 'kground'; return m
 }
