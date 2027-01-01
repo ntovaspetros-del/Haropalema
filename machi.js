@@ -52,11 +52,11 @@ function swing7(J, atk, dt) {
     J.body.rotation.set(P.pt7, P.yw7, 0); J.head.rotation.y = -P.yw7 * .7 - (m.turn ? 0 : clamp(P.hp7 * .5, -.6, .6)); hand(J, 'R', h, .15); const Q = sq7[0].copy(J.aR.quaternion).multiply(J.eR.quaternion), y = sv7[0].set(...d).normalize().negate(), x = sv7[1].set(...m.e); x.addScaledVector(y, -x.dot(y)).normalize(); const z = sv7[2].crossVectors(x, y); sq7[1].setFromRotationMatrix(sm7.makeBasis(x, y, z)); J.blade.quaternion.copy(Q.invert().multiply(sq7[1]));
     for (const k in QP7) { QP7[k].copy(QS7[k]).slerp(J[k].quaternion, b); J[k].quaternion.copy(QP7[k]) }
     J.aL.rotation.set(-.35 + P.yw7 * .5, 0, .55 + Math.abs(P.yw7) * .3); if (P.push && atk > B0 - .06 && atk < B0 + .30) { const s = P.push * dt / (.36 * P.T7); P.x += Math.sin(P.a) * s; P.z += Math.cos(P.a) * s; clampPos(P, P.r) }
-    lg = (P.move === 'lunge' || P.move === 'ctr' ? 1 : P.hvy ? .8 : .4) * (1 - Math.min(1, P.mv * 1.4))
+    lg = (P.move === 'lunge' || P.move === 'ctr' ? 1 : P.hvy ? .9 : .58) * (1 - Math.min(1, P.mv * 1.4))
   } else {
     const k = Math.exp(-dt * 11); on7 *= Math.exp(-dt * 9); P.yw7 *= k; P.pt7 *= k; P.hp7 = adiff(0, P.hp7) * k; J.body.rotation.y += P.yw7; J.body.rotation.x += P.pt7; const q = 1 - Math.exp(-dt * 11); for (const n in QP7) { QP7[n].slerp(J[n].quaternion, q); J[n].quaternion.copy(QP7[n]) }
   }
-  hero.g.rotation.y = P.va + P.hp7; P.lg7 = lerp(P.lg7 || 0, lg, 1 - Math.exp(-dt * (time - P.rc7 < .3 ? 32 : 14))); const L = P.lg7, f = side7e < 0 ? -1 : 1, A = f > 0 ? ['lL', 'lR', 'kL', 'kR'] : ['lR', 'lL', 'kR', 'kL']; J[A[0]].rotation.x = lerp(J[A[0]].rotation.x, -.62, L); J[A[1]].rotation.x = lerp(J[A[1]].rotation.x, .52, L); J[A[2]].rotation.x = lerp(J[A[2]].rotation.x, .75, L); J[A[3]].rotation.x = lerp(J[A[3]].rotation.x, .12, L); hero.g.position.y -= .09 * L
+  hero.g.rotation.y = P.va + P.hp7; P.lg7 = lerp(P.lg7 || 0, lg, 1 - Math.exp(-dt * (time - P.rc7 < .3 ? 32 : 14))); const L = P.lg7, f = side7e < 0 ? -1 : 1, A = f > 0 ? ['lL', 'lR', 'kL', 'kR'] : ['lR', 'lL', 'kR', 'kL']; J[A[0]].rotation.x = lerp(J[A[0]].rotation.x, -.62, L); J[A[1]].rotation.x = lerp(J[A[1]].rotation.x, .52, L); J[A[2]].rotation.x = lerp(J[A[2]].rotation.x, .75, L); J[A[3]].rotation.x = lerp(J[A[3]].rotation.x, .12, L); hero.g.position.y -= .105 * L
 }
 // ρυθμός της σειράς, γέμισμα της κουμπούρας, και ένα μικρό σημάδι στη λάμα όταν η παύση έχει γίνει αρκετή για τη διαγώνια
 function flow7(dt) {
