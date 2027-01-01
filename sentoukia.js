@@ -13,6 +13,8 @@ const CHESTS = [
   { k: 'apothiki2', place: 'store', x: 392.3, z: 265.6, a: .7, g: 35 },
   // στα νησάκια, το θρυλικό
   { k: 'koimitiri', place: 'isles', x: 6, z: -101.6, a: -.8, rar: 3, slot: 'charm' },
+  // στο αδιέξοδο πάνω στο νερό, πριν από το Βασιλάδι
+  { k: 'vskala', place: 'vasiladi', x: 1981.4, z: 473.7, a: .9, g: 30, raki: 2 },
   // στα αδιέξοδα του Ζυγού
   { k: 'zpiges', place: 'zygos', x: ZY.x - 38.6, z: ZY.z + 41.6, a: 1.2, g: 25, raki: 2 },
   { k: 'zmylos', place: 'zygos', x: ZY.x + 61.4, z: ZY.z + 8.6, a: -.3, rar: 2, slot: 'garb' },

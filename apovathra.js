@@ -1,5 +1,5 @@
 // Η προσέγγιση στο Βασιλάδι: η γαΐτα δεν περνά τα ρηχά. Σκάλα στο κύμα, σανίδες πάνω από τον βάλτο, ένα λασπονήσι, η εξέδρα των λαθρεμπόρων, και μετά το κάστρο.
-// Ο Νικολός δένει πάντα στη σκάλα στο κύμα, γιατί τα νερά πιο μέσα είναι ρηχά. FILO.vp: καθάρισε το πέρασμα. back9: ξυπνάς στη σκάλα του κάστρου επειδή έπεσες
+// Ο Νικολός δένει στη μακρινή σκάλα (perasma.js) ώσπου να ανοίξει το πέρασμα. Μετά τον Ρετζέπ, ή αν ξαναπάς, σε περιμένει στη σκάλα του κάστρου. FILO.vp: καθάρισε το πέρασμα. back9: ξυπνάς στη σκάλα του κάστρου επειδή έπεσες
 FILO0.vp = 0; if (FILO.vp === undefined) FILO.vp = 0;
 const AP9 = { L: [.2, 57.2, 3.1], M: [-2.2, 45.6, 4.3], X: [2.0, 32.2, 3.8] }, far9 = () => !FILO.vp && !FILO.vw && FILO.vs < 4;
 W8.vasiladi.D.push(dsk8(VS, ...AP9.L), dsk8(VS, ...AP9.M), dsk8(VS, ...AP9.X)); W8.vasiladi.C.push(cap8(VS, .2, 55.5, -1.6, 48.5, 1.45), cap8(VS, -1.9, 42.6, 1.4, 34.8, 1.4), cap8(VS, 1.7, 29.4, 0, 21.8, 1.45));
@@ -27,12 +27,12 @@ aside(0, () => { seed = 18197; const put = put8('vasiladi', VS), O = VS, few = C
   for (let i = 0; i < (COARSE ? 6 : 12); i++) { const m = new T.Sprite(new T.SpriteMaterial({ map: fumT, transparent: true, depthWrite: false, opacity: 0, color: '#7d8f92', rotation: sr(6) })); m.scale.set(sr(6, 10), sr(2.2, 3.4), 1); m.renderOrder = 4; m.position.set(O.x + sr(-9, 9), sr(.1, .6), O.z + 25 + i / 12 * 36); G8.vasiladi.add(m); MIST9.push({ m, x: m.position.x, ph: sr(9) }) }
 });
 /* ---------- πού δένει η βάρκα ---------- */
-const NIK9 = NPCS.find(n => n.id === 'nik8'), dock9 = () => { const [bx, bz, nx, nz9, a] = [3.95, 57.0, 1.7, 58.6, 2.9]; VAS.boat.position.x = VS.x + bx; VAS.boat.position.z = VS.z + bz; NIK9.x = VS.x + nx; NIK9.z = VS.z + nz9; NIK9.a = NIK9.a0 = a; NIK9.r.g.position.set(NIK9.x, 0, NIK9.z); if (NIK9.col) { NIK9.col.x = NIK9.x; NIK9.col.z = NIK9.z } };
-let back9 = 0, A9 = { a: 0, b: 0, t: 0 }; { const old = toVas; toVas = () => { old(); A9 = { a: 0, b: 0, t: 0 }; dock9(); if (!back9) { P.x = VS.x + .2; P.z = VS.z + 56.4; clampPos(P, P.r); look.x = P.x; look.z = P.z; toast('Ο βάλτος πριν από το κάστρο', 'Η γαΐτα δεν περνά πιο μέσα. Από εδώ με τα πόδια'); goal() } } }
+const NIK9 = NPCS.find(n => n.id === 'nik8'), dock9 = k => { const [bx, bz, nx, nz9, a] = k ? [3.1, 20.2, 1.1, 21.6, 2.6] : [5.35, 113.2, 2.5, 115.2, 2.9]; A9.nr = k ? 1 : 0; VAS.boat.position.x = VS.x + bx; VAS.boat.position.z = VS.z + bz; NIK9.x = VS.x + nx; NIK9.z = VS.z + nz9; NIK9.a = NIK9.a0 = a; NIK9.r.g.position.set(NIK9.x, 0, NIK9.z); if (NIK9.col) { NIK9.col.x = NIK9.x; NIK9.col.z = NIK9.z } };
+let back9 = 0, A9 = { a: 0, b: 0, t: 0 }; { const old = toVas; toVas = () => { old(); A9 = { a: 0, b: 0, t: 0 }; dock9(!far9()); if (!back9 && far9()) { P.x = VS.x + PR9.S[0]; P.z = VS.z + PR9.S[1] - .6; clampPos(P, P.r); look.x = P.x; look.z = P.z; goal() } } }
 { const old = fall; fall = () => { back9 = place === 'vasiladi' && FILO.vp ? 1 : 0; old(); back9 = 0 } }
 const wade9 = (k, x, z) => { const e = foe8(k, VS.x + x, VS.z + z); e.st = 'rise'; e.wet9 = 1; e.rz9 = 0; e.tm = e.rise0 = rnd(1.0, 1.5); e.a = angTo(e, P); return e }, rim9 = ([X, Z, R]) => { let b = [X, Z]; for (let i = 0; i < 24; i++) { const a = rnd(TAU), x = X + Math.sin(a) * (R - .5), z = Z + Math.cos(a) * (R - .5); b = [x, z]; if (hyp(VS.x + x - P.x, VS.z + z - P.z) > 3.2) break } return b };
 const WA9 = ['cc', 'vvc'], WB9 = ['vv', 'cvc'];
-function appr9(dt) { if (P.dead || !far9()) return; const z = P.z - VS.z, live = E.filter(e => e.st !== 'dead').length; if (z < 21) { FILO.vp = 1; dock9(); toast('Το Βασιλάδι', 'Κανείς δεν φωνάζει ποιος είναι'); goal(); save(); return } A9.t -= dt; if (A9.t > 0) return;
+function appr9(dt) { if (!far9() && !A9.nr && P.z < VS.z + 6) dock9(1); if (P.dead || !far9()) return; const z = P.z - VS.z, live = E.filter(e => e.st !== 'dead').length; if (z < 21) { FILO.vp = 1; toast('Το Βασιλάδι', 'Κανείς δεν φωνάζει ποιος είναι'); goal(); save(); return } A9.t -= dt; if (A9.t > 0) return;
   if (z < 50.5 && z > 34 && A9.a < WA9.length && live < 2) { if (!A9.a) toast('Κάτι σαλεύει στα καλάμια'); for (const c of WA9[A9.a]) wade9(c, ...rim9(AP9.M)); A9.a++; A9.t = 1.4; return }
   if (z < 46.5 && !A9.g) { A9.g = 1; for (const [x, dz] of [[-.6, -.4], [1.4, .9]]) { const e = foe8('φ', VS.x + AP9.X[0] + x, VS.z + AP9.X[1] + dz); e.name = 'Λαθρέμπορος του αλατιού'; e.cd = rnd(1.4, 2.4); e.a = 0 } return }
   if (z < 36.5 && A9.b < WB9.length && live < 2) { for (const c of WB9[A9.b]) wade9(c, ...rim9(AP9.X)); A9.b++; A9.t = 1.4 } }
