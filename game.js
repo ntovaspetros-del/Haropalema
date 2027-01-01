@@ -36,7 +36,7 @@ function audio() {
   if (ac) return ac.resume(); try { ac = new (window.AudioContext || webkitAudioContext)() } catch (e) { return }
   master = mixer0(); // ixos.js: κανάλια, εντάσεις, προστασία κορυφής
   nb = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++)d[i] = rnd(-1, 1);
-  const w = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); w.buffer = nb; w.loop = true; wf.type = 'bandpass'; wf.frequency.value = 380; wf.Q.value = .8; wg.gain.value = .07; lfo.frequency.value = .09; lg.gain.value = 190; lfo.connect(lg); lg.connect(wf.frequency); lfo.start(); w.connect(wf); wf.connect(wg); wg.connect(BUS.amb); w.start();
+  const w = ac.createBufferSource(), wf = ac.createBiquadFilter(), wg = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain(); w.buffer = nb; w.loop = true; wf.type = 'bandpass'; wf.frequency.value = 380; wf.Q.value = .8; wg.gain.value = .045; lfo.frequency.value = .09; lg.gain.value = 190; lfo.connect(lg); lg.connect(wf.frequency); lfo.start(); w.connect(wf); wf.connect(wg); wg.connect(BUS.amb); w.start();
   startAmb(); loadMusic(); drones = []; for (const [q, v] of [[73.4, .05], [73.9, .045], [110, .022]]) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = q; f.type = 'lowpass'; f.frequency.value = 260; g.gain.value = v; o.connect(f); f.connect(g); g.connect(BUS.mus); o.start(); drones.push(g) }
 }
 const nz = (dur, fr, q, v, to, type = 'bandpass') => { if (!ac || muted) return; const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), n = ac.currentTime; s.buffer = nb; f.type = type; f.frequency.setValueAtTime(fr, n); f.frequency.exponentialRampToValueAtTime(to || fr, n + dur); f.Q.value = q; g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.001, n + dur); s.connect(f); f.connect(g); g.connect(out()); s.start(n, rnd(.5)); s.stop(n + dur) };
@@ -44,8 +44,8 @@ const tn = (fr, to, dur, v, type = 'sine', dl = 0) => { if (!ac || muted) return
 const sfx = {
   swing: () => nz(.16, 900, 1.2, .3, 3200), hit: () => { nz(.12, 1500, .7, .55, 300); tn(150, 60, .12, .4) }, crit: () => { nz(.2, 2600, .7, .7, 260); tn(200, 45, .22, .6) },
   gun: () => { nz(.5, 3200, .4, 1.1, 90, 'lowpass'); tn(170, 34, .3, .9) }, boom: () => { nz(1.1, 1600, .3, 1.5, 45, 'lowpass'); tn(110, 24, .75, 1.2) }, dash: () => nz(.32, 500, .8, .5, 1900), ouch: () => { tn(190, 80, .18, .35, 'sawtooth'); nz(.1, 500, 1, .4) },
-  bolt: () => tn(720, 250, .4, .13, 'triangle'), die: () => { nz(.5, 700, 1, .35, 90); tn(130, 42, .45, .25, 'sawtooth') }, get: () => { tn(620, 640, .14, .16, 'triangle'); tn(930, 940, .25, .14, 'triangle', .07) }, leg: () => [294, 370, 440, 587, 740].forEach((f, i) => tn(f, f, 1.1, .2, 'triangle', i * .09)), drink: () => { tn(300, 520, .12, .2); tn(360, 640, .14, .2, 'sine', .13) },
-  bell: () => { for (const [k, v] of [[1, .4], [2.02, .2], [2.97, .13], [4.1, .07]]) tn(196 * k, 195 * k, 3.2, v) }, warn: () => tn(66, 50, .7, .5, 'sawtooth'), lvl: () => [294, 311, 370, 440, 587].forEach((f, i) => tn(f, f, .8, .18, 'triangle', i * .07))
+  bolt: () => tn(720, 250, .4, .13, 'triangle'), die: () => { nz(.5, 700, 1, .35, 90); tn(130, 42, .45, .25, 'sawtooth') }, get: () => { nz(.06, 700, .8, .16, 300, 'lowpass'); tn(150, 120, .08, .2) }, leg: () => { tn(110, 78, .4, .35); tn(73, 73, 1.1, .16, 'triangle', .03) }, drink: () => { tn(300, 520, .12, .2); tn(360, 640, .14, .2, 'sine', .13) },
+  bell: () => { tn(82, 52, .7, .5); tn(55, 55, 2.2, .18, 'triangle', .05) }, warn: () => tn(66, 50, .7, .5, 'sawtooth'), lvl: () => { tn(105, 76, .35, .3); tn(100, 70, .5, .35, 'sine', .42); tn(73, 73, 1.6, .14, 'triangle', .44) }
 };
 // αργό ταξίμι στο λαούτο (δρόμος χιτζάζ)
 const HJ = [0, 1, 4, 5, 7, 8, 10, 12]; let nx = 0, dg = 3; const plucks = {};

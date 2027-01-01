@@ -62,8 +62,8 @@ add('prol','plk','cinematic',.95,[lambda: mix((trim(z('gore_bone_4',.5)),1,0),(n
 add('prol','oar','environment',.34,[(lambda i=i: trim(m(f'BOATRow_RowboatOarRowing_OS_0{i}'))) for i in(1,3)],'κουπί')
 fc=lambda: peaks(h('house/floorboard-creaks',.82),4,.6)
 add('prol','crk','environment',.20,[(lambda i=i: flt(fc()[i],120,'high')) for i in range(4)]+[lambda: flt(trim(h('house/creaky-door-3',.6)),110,'high')],'ξύλο που τρίζει')
-add('prol','lap','environment',.50,[lambda: seam(flt(m('AMBLake_LakeShore_LOOP_01',.9),3200),15,1.5)],'νερό που χτυπά στο ξύλο και στην όχθη',1)
-add('prol','vro','environment',.16,[lambda: seam(flt(m('RAINVege_ForestRain_LOOP_01'),[500,7500],'band'),10,1.5)],'ψιχάλα σε καλάμια',1)
+add('prol','lap','environment',.11,[lambda: seam(flt(m('AMBLake_LakeShore_LOOP_01',.9),3200),15,1.5)],'νερό που χτυπά στο ξύλο και στην όχθη',1)
+add('prol','vro','environment',.12,[lambda: seam(flt(m('RAINVege_ForestRain_LOOP_01'),[500,7500],'band'),10,1.5)],'ψιχάλα σε καλάμια',1)
 # ---------- τόποι
 an=lambda: peaks(m('METLImpt_HammerAnvilAmbient_OS_01'),5,.9,.1)
 add('topo','anv','environment',.16,[(lambda i=i: flt(an()[i],2600)) for i in(0,2,4)],'σιδεράς, μακριά')
@@ -81,41 +81,56 @@ add('topo','kam','environment',.13,[lambda: flt(h('weather-bells/church-bell-tol
 add('topo','aly','environment',.17,[(lambda i=i: flt(cut(trim(m(f'CHAINMvmt_ChainsCreepy_OS_0{i}',.85)),0,3.2),3200)) for i in(1,2)],'αλυσίδες')
 add('topo','grt','horror',.11,[(lambda i=i: flt(trim(m(f'METLFric_ScratchCreepy_OS_0{i}',.7)),1900)) for i in(1,2)],'κάτι ξύνει')
 add('topo','pla','horror',.14,[(lambda i=i: flt(trim(m(f'CREAMnstr_CreatureCreepy_OS_0{i}',.62)),700)) for i in(1,2)],'κάτι αναπνέει, πίσω από τοίχο')
-add('topo','das','environment',.50,[lambda: seam(m('AMBForst_Forest_LOOP_01'),14,1.5)],'δάσος της ημέρας',1)
-add('topo','nyx','environment',.50,[lambda: seam(flt(m('AMBForst_Night_LOOP_01'),5200),12,1.5)],'νύχτα στο ύπαιθρο',1)
-# ---------- ήχοι μενού: όλα συντεθειμένα εδώ. Ρε χιτζάζ (Ρε Μιb Φα# Σολ Λα Σιb Ντο), κουδουνάκια χεριού, άρπα σε ρόλο σαντουριού, γυαλί
-NT={'C':0,'D':2,'E':4,'F#':6,'G#':8,'A#':10}
-def note(sm,names,tmpl): # sm σε MIDI, το κοντινότερο δείγμα και λίγη μετατόπιση
-    b=min(names,key=lambda q:abs(q[1]-sm)); return v(tmpl%b[0],2**((sm-b[1])/12))
-HC=[(f'{n}{o}',12*(o+1)+NT[n]) for n,o in(('C',4),('D',4),('E',4),('F#',4),('G#',4),('C',5),('D',5),('E',5),('F#',5),('G#',5),('A#',5),('C',6))]
-HP=[(f'{n}{o}',12*(o+1)+NT[n]) for o in(2,3,4,5) for n in('C','D','E','F#','G#') ]+[('A#2',46),('A#3',58),('A#4',70)]
-def dec(x,T): t=np.arange(len(x))/SR; return x*np.exp(-t/T)
-chi=lambda sm,T=.5: dec(nrm(trim(note(sm,HC,VI+'Hand Chimes/sus_%s_r01_main.wav')))[:int(5*T*SR)],T)
-arp=lambda sm,T=.7,k=2: dec(nrm(trim(note(sm,HP,'Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_%s_v'+str(k)+'_RR1.wav')))[:int(4*T*SR)],T)
-gls=lambda sm,T: (lambda x: nrm(x[:int(T*SR)])*np.hanning(int(T*SR))[:len(x[:int(T*SR)])])(v('Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav',2**((sm-74)/12)))
-bll=lambda i,r=1.: nrm(trim(v(VI+f'Hand Bells, Nepalese/HB_{i}.wav',r)))
-seq=lambda f,L,st,g=1.: [(f(s),g*(.9**0),i*st) for i,s in enumerate(L)]
-D=62; tk=lambda r=1.: nrm(trim(v(VI+'Woodblock/wood_click_pp_rr1.wav',r)))
-U=lambda k,gn,f,note='': add('meno',k,'interface',gn,f if isinstance(f,list) else [f],note)
-U('uMv',.07,[lambda: mix((tk(1.3),.5,0),(chi(D+24,.05),.5,0)),lambda: mix((tk(1.38),.5,0),(chi(D+24,.05),.45,0))],'πέρασμα πάνω από επιλογή')
-U('uOk',.17,lambda: mix((tk(1.),.35,0),(chi(D+12,.22),.8,0),(chi(D+19,.3),.55,.055),(arp(D+12,.25),.3,0)),'επιβεβαίωση')
-U('uNo',.15,lambda: mix((tk(.8),.4,0),(chi(D+15-8,.18),.7,0),(chi(D,.24),.6,.07)),'πίσω, ακύρωση')
-U('uEr',.16,lambda: mix((tk(.62),.8,0),(chi(D+1,.12),.4,0),(chi(D,.12),.4,.01)),'δεν γίνεται')
-U('uOp',.30,lambda: mix((trim(m('OBJBag_KnapsackLeatherOpen_OS_01',1.1)),1,0),(arp(D+12,.3),.14,.05)),'ο ντορβάς ανοίγει')
-U('uCl',.28,lambda: trim(m('OBJBag_KnapsackLeatherClose_OS_01',1.05)),'ο ντορβάς κλείνει')
-U('uEq',.26,lambda: mix((nrm(trim(g('equip_item',.92))),.55,0),(nrm(trim(m('CLOTHMvmt_MovementWithGear_OS_02'))),.5,.03),(steel(2480,.3),.12,.10),(chi(D+12,.3),.25,.1)),'φοράς κάτι')
-U('uGt',.24,[lambda: mix((nrm(trim(m('CLOTHMvmt_ClothingMovement_OS_02'))),.35,0),(chi(D+12,.2),.7,.02),(chi(D+16,.3),.6,.09)),lambda: mix((nrm(trim(m('CLOTHMvmt_ClothingMovement_OS_01'))),.35,0),(chi(D+12,.2),.7,.02),(chi(D+19,.3),.55,.09))],'μαζεύεις κάτι')
-U('uRr',.36,lambda: mix(*seq(lambda s:arp(s,.9,3),[D,D+4,D+7,D+12],.085,.6),(chi(D+16,1.1),.7,.34),(chi(D+19,1.2),.55,.43),(gls(D+12,2.2),.25,.25),(bll(2),.12,.34)),'σπάνιο εύρημα')
-U('uCh',.42,lambda: mix((nrm(flt(trim(h('house/creaky-door-3',.95)),160,'high')),.30,.05),(nrm(trim(m('OBJLug_CaseOpen_OS_01',.8))),.7,0),(nrm(trim(m('DOORWood_FrontDoorClose_OS_01',.9))),.35,.5),(arp(D+12,.6),.22,.55),(arp(D+19,.6),.18,.66)),'σεντούκι')
-U('uHe',.28,lambda: mix(*[(arp(s,.6),.30+.05*i,i*.06) for i,s in enumerate((D,D+5,D+7,D+12,D+17))],(gls(D+12,1.6),.45,.1),(chi(D+24,.6),.25,.36)),'γιατρειά')
-U('uSv',.34,lambda: mix((bll(1),.5,0),(arp(D-12,1.2),.5,.02),(arp(D,1.2),.4,.22),(chi(D+12,1.3),.45,.44),(gls(D+12,2.4),.2,.3)),'εικονοστάσι, σώσιμο')
-U('uLv',.44,lambda: mix(*[(arp(s,1.,3),.55,i*.095) for i,s in enumerate((D,D+1,D+4,D+7,D+12))],*[(chi(s,1.1),.5,.42+i*.02) for i,s in enumerate((D+12,D+16,D+19))],(bll(3),.16,.42),(nrm(trim(v(VC+'Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav'))),.4,.42)),'επίπεδο')
-U('uQa',.34,lambda: mix((nrm(trim(v(VC+'Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav',.9))),.55,0),(arp(D-12,1.2),.5,.02),(chi(D+7,.9),.4,.16),(chi(D+12,1.1),.5,.34)),'νέα αποστολή')
-U('uQd',.44,lambda: mix((nrm(trim(v(VC+'Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav',.85))),.6,0),*[(arp(s,1.1,3),.5,o) for s,o in((D-12,0),(D,.0),(D+5,.16),(D+4,.32),(D+7,.48),(D+12,.72))],(chi(D+12,1.3),.45,.72),(chi(D+19,1.4),.35,.76),(bll(1),.18,.72)),'τέλος αποστολής')
-U('uPg',.34,[(lambda i=i: peaks(m('PAPRHndl_BookPageTurns_OS_01'),3,.5,.2)[i]) for i in(0,2)],'σελίδα')
-U('uCo',.24,lambda: mix((nrm(trim(m('OBJCoin_CoinDrop_OS_01',.9))),1,0),(nrm(cut(m('OBJCoin_CoinsUI_LOOP_01',.86),.4,.75)),.5,.08)),'γρόσια')
-U('uBd',.30,lambda: mix((gls(D+1,1.2),.5,0),(gls(D+1.6,1.2),.5,.03),(chi(D-5,.5),.3,0)),'πάθηση')
-U('uBl',.50,lambda: mix((bll(1,.5),.8,0),(bll(2,.52),.4,.01),(nrm(h('weather-bells/church-bell-toll-4',.8)[:int(3.5*SR)]),.30,0)),'σημαντική στιγμή. Παίρνει τη θέση της παλιάς συνθετικής καμπάνας')
+add('topo','das','environment',.30,[lambda: seam(m('AMBForst_Forest_LOOP_01'),14,1.5)],'δάσος της ημέρας',1)
+add('topo','nyx','environment',.12,[lambda: seam(flt(m('AMBForst_Night_LOOP_01'),5200),12,1.5)],'νύχτα στο ύπαιθρο',1)
+# ---------- ήχοι μενού: μία οικογένεια. Ένα χέρι πάνω σε παλιό ξύλο, δέρμα, ύφασμα και χαρτί.
+# Κανένα κουδούνισμα, καμία άρπα, καμία μελωδία, τίποτα που να λάμπει. Μία μόνο εξαίρεση, το uLv: ένα κουδούνι παιγμένο ανάποδα. Όλοι περνούν από το ίδιο φίλτρο, τον ίδιο μικρό σκοτεινό χώρο και την ίδια ακουστότητα, για να δένουν
+import organa as OG
+def thud(f,T,a=1.): t=np.arange(int(T*7*SR))/SR; return a*np.sin(2*np.pi*f*t*(1+.25*np.exp(-t/.012)/(1+t*40)))*np.exp(-t/T)*np.minimum(1,t/.0025)
+_k=lambda x,T: x*np.exp(-np.arange(len(x))/SR/T)
+ksy=lambda r: nrm(_k(flt(trim(v(VI+'Woodblock/wood_click_pp_rr1.wav',r)),1500),.022)) # κοφτό, σβησμένο ξύλο
+pan_=lambda i,r=.9: nrm(flt(trim(m(f'CLOTHMvmt_ClothingMovement_OS_0{i}',r)),2600))
+derO=lambda r=.95: nrm(flt(trim(m('OBJBag_KnapsackLeatherOpen_OS_01',r)),2800)); derC=lambda r=.95: nrm(flt(trim(m('OBJBag_KnapsackLeatherClose_OS_01',r)),2800))
+def grab(x,T,a=.006): # το πιο γεμάτο κομμάτι ενός μακριού ήχου
+    n=int(T*SR); 
+    if len(x)<=n: return x
+    c=np.cumsum(x**2); i=int(np.argmax(c[n:]-c[:-n])); return fade(x[i:i+n],a,T*.55)
+sel=lambda i: nrm(flt(peaks(m('PAPRHndl_BookPageTurns_OS_01'),3,.5,.2)[i],3000))
+skin=lambda k,r: nrm(flt(trim(v(VC+f'Frame Drum/HDrumL_Hit_v{k}_rr1_Sum.wav',r))[:int(1.1*SR)],650))*np.exp(-np.arange(int(1.1*SR))/SR/.30)[:len(trim(v(VC+f'Frame Drum/HDrumL_Hit_v{k}_rr1_Sum.wav',r))[:int(1.1*SR)])]
+def xordi(midi,T): x=OG.strum(midi)[:int(4*T*SR)]; used.add(('vcsl','Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav')); return nrm(flt(x,820)*np.exp(-np.arange(len(x))/SR/T)*np.minimum(1,np.arange(len(x))/(.006*SR)))
+def iso(T,f=73.42): # χαμηλό ισοκράτημα που φουσκώνει και σβήνει
+    t=np.arange(int(T*SR))/SR; x=sum(np.sin(2*np.pi*f*q*(1+d)*t+q)/q**1.3 for q in range(1,6) for d in(-.0016,.0019)); return nrm(flt(x,420))*np.sin(np.pi*np.clip(t/T,0,1)**.6)**2
+_ir=rng.normal(size=int(.22*SR))*np.exp(-np.arange(int(.22*SR))/SR/.045); _ir=flt(_ir,[140,1700],'band'); _ir=np.r_[_ir]; _ir/=np.sqrt((_ir**2).sum())
+def desk(x,T=None):
+    x=flt(flt(x,75,'high'),3400); y=np.r_[x,np.zeros(len(_ir))]; q=fftconvolve(x,_ir); y[:len(q)]+=.20*q[:len(y)]; k=int(.05*SR); e=np.sqrt(np.convolve(y**2,np.ones(k)/k,'same')).max(); y=y*(.20/e); return np.tanh(y/.8)*.8 if np.abs(y).max()>.7 else y
+def U(k,gn,f,note=''): # ίδια ακουστότητα για όλους, άρα το gn λέει την αλήθεια
+    global used
+    for i,q in enumerate(f if isinstance(f,list) else [f]):
+        used=set(); x=fade(trim(desk(q()),-52),.002,.05); PK.setdefault('meno',[]).append((k,i,x,0)); e=SRC.setdefault(k,dict(pack='meno',category='interface',gain=gn,loop=False,note=note,variations=0,sources=set())); e['variations']+=1; e['sources']|=used
+U('uMv',.11,[lambda r=r: mix((ksy(r),.5,0),(grab(pan_(1),.07),.5,0)) for r in(.52,.56,.49)],'διαλέγεις μέσα στον ντορβά')
+U('uOk',.21,[lambda r=r,f=f: mix((ksy(r),.7,0),(thud(f,.022),.8,.001),(grab(derC(),.06),.25,.004)) for r,f in((.44,168),(.46,172),(.42,163))],'πάτημα: δάχτυλο σε ξύλο')
+U('uNo',.18,[lambda r=r: mix((ksy(r),.5,0),(thud(128,.026),.9,.001),(grab(pan_(2),.09),.25,.01)) for r in(.36,.38)],'πίσω, κλείσιμο')
+U('uEr',.26,lambda: mix((thud(104,.03),1,0),(thud(98,.03),.7,.095)),'δεν γίνεται')
+U('uOp',.34,lambda: grab(derO(),.42,.01),'ο ντορβάς ανοίγει')
+U('uCl',.32,lambda: mix((grab(derC(),.34,.01),1,0),(thud(120,.03),.5,.06)),'ο ντορβάς κλείνει')
+U('uEq',.36,[lambda i=i: mix((grab(nrm(flt(trim(m(f'CLOTHMvmt_MovementWithGear_OS_0{i}',.88)),2400)),.32,.01),.8,0),(grab(derO(.85),.2),.5,.05),(nrm(flt(trim(g('equip_item',.72)),1500)),.22,.10),(thud(132,.03),.7,.12)) for i in(2,3)],'φοράς κάτι: ύφασμα, λουρί, σβησμένο σίδερο')
+U('uGt',.26,[lambda i=i,f=f: mix((grab(pan_(i),.16),.8,0),(thud(f,.028),.9,.05),(grab(derC(.9),.1),.4,.05)) for i,f in((1,150),(2,142),(3,156))],'μαζεύεις κάτι: χούφτα και δέρμα')
+U('uRr',.44,lambda: mix((grab(pan_(1),.2),.35,0),(grab(derC(.85),.14),.25,.05),(skin(2,.80),.9,.08),(xordi(38,.55),.55,.10)),'σπάνιο εύρημα: το ίδιο άγγιγμα, ένα δέρμα από κάτω και μία χαμηλή χορδή')
+U('uCh',.46,lambda: mix((nrm(flt(trim(h('house/creaky-door-3',.80)),[130,1700],'band')),.30,.03),(nrm(flt(trim(m('OBJLug_CaseOpen_OS_01',.72)),1900)),.7,0),(nrm(flt(trim(m('DOORWood_FrontDoorClose_OS_01',.8)),900)),.5,.45)),'σεντούκι: καπάκι και ξύλο')
+U('uHe',.32,lambda: mix((ksy(.66),.35,0),(thud(190,.030),.8,.13),(thud(172,.032),.8,.30),(thud(150,.036),.7,.47),(grab(pan_(3),.3),.30,.5)),'γιατρικό: πώμα, τρεις γουλιές')
+U('uSv',.34,lambda: mix((sel(0),.6,0),(thud(118,.04),.8,.34),(grab(derC(.8),.14),.35,.33)),'σώσιμο: η σελίδα γυρίζει, το τεφτέρι κλείνει')
+def anapoda(): # ανέβασμα επιπέδου: κουδούνι μέσα σε σκοτεινό χώρο, γυρισμένο ανάποδα. Φουσκώνει, φτάνει στο δέρμα και σβήνει
+    b=nrm(trim(v(VI+'Hand Bells, Nepalese/HB_1.wav',.86)))[:int(2.2*SR)]; c=nrm(trim(v(VI+'Hand Chimes/sus_D4_r01_main.wav',1.)))[:int(2.2*SR)]; x=mix((b,.7,0),(c,.8,0)); n=int(2.6*SR); ir=flt(rng.normal(size=n)*np.exp(-np.arange(n)/SR/.62),[160,2300],'band'); ir/=np.sqrt((ir**2).sum()); w=nrm(mix((nrm(x),.55,0),(nrm(fftconvolve(x,ir)),1.,0))); w=flt(w,3200)
+    T=1.25; rv=nrm(w[:int(T*SR)][::-1])*np.linspace(0,1,int(T*SR))**1.7; tl=w[:int(2.0*SR)]*np.exp(-np.arange(int(2.0*SR))/SR/.55)
+    return mix((rv,.85,0),(nrm(tl),.28,T),(skin(3,.70),.8,T-.01),(xordi(38,.9),.30,T),(iso(2.4),.28,.5))
+U('uLv',.62,anapoda,'ανέβασμα επιπέδου: το μόνο κουδούνισμα του παιχνιδιού, ανάποδο, με αντήχηση')
+U('uLe',.40,lambda: mix((sel(1),.4,0),(skin(2,.76),.9,.14),(xordi(38,.6),.4,.15)),'μαθαίνεις κάτι από δάσκαλο')
+U('uQa',.38,lambda: mix((sel(1),.55,0),(skin(2,.78),.9,.20)),'νέα αποστολή: σελίδα και ένα δέρμα')
+U('uQd',.44,lambda: mix((sel(2),.5,0),(skin(2,.78),.8,.16),(skin(2,.70),.9,.55),(xordi(38,.8),.5,.56)),'τέλος αποστολής')
+U('uPg',.28,[(lambda i=i: sel(i)) for i in(0,2)],'σελίδα')
+U('uCo',.24,lambda: mix((grab(nrm(flt(trim(m('OBJCoin_CoinDrop_OS_01',.62)),1900)),.22),.7,0),(grab(derC(.9),.14),.6,.04),(thud(140,.03),.6,.05)),'γρόσια μέσα σε πουγκί')
+U('uBd',.34,lambda: mix((thud(82,.09),1,0),(nrm(flt(air(.5,200,900),800)),.30,.02)),'πάθηση')
+U('uBl',.55,lambda: mix((skin(3,.56),1,0),(nrm(flt(OG.big(.5,.9),260))[:int(1.6*SR)],.7,.004),(iso(2.6,55.0),.40,.12)),'σημαντική στιγμή: βαθύ δέρμα, όχι καμπάνα')
 
 # ---------- πακέτα
 def lic():

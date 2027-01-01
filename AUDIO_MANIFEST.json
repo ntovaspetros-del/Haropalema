@@ -30,8 +30,8 @@
   },
   "meno": {
    "file": "ixos_meno.mp3",
-   "seconds": 35.5,
-   "bytes": 356094
+   "seconds": 30.9,
+   "bytes": 309857
   }
  },
  "sounds": {
@@ -935,7 +935,7 @@
   "lap": {
    "pack": "prol",
    "category": "environment",
-   "gain": 0.5,
+   "gain": 0.11,
    "loop": true,
    "note": "νερό που χτυπά στο ξύλο και στην όχθη",
    "variations": 1,
@@ -952,7 +952,7 @@
   "vro": {
    "pack": "prol",
    "category": "environment",
-   "gain": 0.16,
+   "gain": 0.12,
    "loop": true,
    "note": "ψιχάλα σε καλάμια",
    "variations": 1,
@@ -1276,7 +1276,7 @@
   "das": {
    "pack": "topo",
    "category": "environment",
-   "gain": 0.5,
+   "gain": 0.3,
    "loop": true,
    "note": "δάσος της ημέρας",
    "variations": 1,
@@ -1293,7 +1293,7 @@
   "nyx": {
    "pack": "topo",
    "category": "environment",
-   "gain": 0.5,
+   "gain": 0.12,
    "loop": true,
    "note": "νύχτα στο ύπαιθρο",
    "variations": 1,
@@ -1310,111 +1310,120 @@
   "uMv": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.07,
+   "gain": 0.11,
    "loop": false,
-   "note": "πέρασμα πάνω από επιλογή",
-   "variations": 2,
+   "note": "διαλέγεις μέσα στον ντορβά",
+   "variations": 3,
    "segments": [
     [
      0.06,
-     0.2851
+     0.2481
     ],
     [
-     0.4351,
-     0.2687
+     0.3981,
+     0.2462
+    ],
+    [
+     0.7343,
+     0.2517
     ]
    ],
    "sources": [
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_C6_r01_main.wav",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_01.ogg",
     "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
    ]
   },
   "uOk": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.17,
+   "gain": 0.21,
    "loop": false,
-   "note": "επιβεβαίωση",
-   "variations": 1,
+   "note": "πάτημα: δάχτυλο σε ξύλο",
+   "variations": 3,
    "segments": [
     [
-     0.7937,
-     1.0547
+     1.076,
+     0.2347
+    ],
+    [
+     1.4007,
+     0.2423
+    ],
+    [
+     1.733,
+     0.2515
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
     "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
    ]
   },
   "uNo": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.15,
+   "gain": 0.18,
    "loop": false,
-   "note": "πίσω, ακύρωση",
-   "variations": 1,
+   "note": "πίσω, κλείσιμο",
+   "variations": 2,
    "segments": [
     [
-     1.9384,
-     1.1203
+     2.0745,
+     0.2463
+    ],
+    [
+     2.4109,
+     0.2551
     ]
    ],
    "sources": [
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_02.ogg",
     "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
    ]
   },
   "uEr": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.16,
+   "gain": 0.26,
    "loop": false,
    "note": "δεν γίνεται",
    "variations": 1,
    "segments": [
     [
-     3.1487,
-     0.5907
+     2.7559,
+     0.309
     ]
    ],
-   "sources": [
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
-   ]
+   "sources": []
   },
   "uOp": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.3,
+   "gain": 0.34,
    "loop": false,
    "note": "ο ντορβάς ανοίγει",
    "variations": 1,
    "segments": [
     [
-     3.8294,
-     1.1792
+     3.155,
+     0.5038
     ]
    ],
    "sources": [
-    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherOpen_OS_01.ogg",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav"
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherOpen_OS_01.ogg"
    ]
   },
   "uCl": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.28,
+   "gain": 0.32,
    "loop": false,
    "note": "ο ντορβάς κλείνει",
    "variations": 1,
    "segments": [
     [
-     5.0986,
-     0.7108
+     3.7488,
+     0.4607
     ]
    ],
    "sources": [
@@ -1424,113 +1433,110 @@
   "uEq": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.26,
+   "gain": 0.36,
    "loop": false,
-   "note": "φοράς κάτι",
-   "variations": 1,
+   "note": "φοράς κάτι: ύφασμα, λουρί, σβησμένο σίδερο",
+   "variations": 2,
    "segments": [
     [
-     5.8994,
-     0.8517
+     4.2995,
+     0.5636
+    ],
+    [
+     4.9531,
+     0.5636
     ]
    ],
    "sources": [
     "grim:game/assets/audio/equip_item.ogg",
     "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_02.ogg",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav"
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherOpen_OS_01.ogg"
    ]
   },
   "uGt": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.24,
+   "gain": 0.26,
    "loop": false,
-   "note": "μαζεύεις κάτι",
-   "variations": 2,
+   "note": "μαζεύεις κάτι: χούφτα και δέρμα",
+   "variations": 3,
    "segments": [
     [
-     6.8411,
-     1.1069
+     5.6067,
+     0.3039
     ],
     [
-     8.038,
-     1.0966
+     6.0006,
+     0.3037
+    ],
+    [
+     6.3943,
+     0.3082
     ]
    ],
    "sources": [
     "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_01.ogg",
     "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_02.ogg",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav"
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg"
    ]
   },
   "uRr": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.36,
+   "gain": 0.44,
    "loop": false,
-   "note": "σπάνιο εύρημα",
+   "note": "σπάνιο εύρημα: το ίδιο άγγιγμα, ένα δέρμα από κάτω και μία χαμηλή χορδή",
    "variations": 1,
    "segments": [
     [
-     9.2246,
-     2.4093
+     6.7925,
+     2.3068
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
-    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav"
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
+    "vcsl:Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
    ]
   },
   "uCh": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.42,
+   "gain": 0.46,
    "loop": false,
-   "note": "σεντούκι",
+   "note": "σεντούκι: καπάκι και ξύλο",
    "variations": 1,
    "segments": [
     [
-     11.7239,
-     2.2026
+     9.1893,
+     2.7145
     ]
    ],
    "sources": [
     "hal:src/sounds/sfx/house/creaky-door-3.mp3",
     "meta:corpora/oculus-audio-pack/ogg/DOORWood_FrontDoorClose_OS_01.ogg",
-    "meta:corpora/oculus-audio-pack/ogg/OBJLug_CaseOpen_OS_01.ogg",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#5_v2_RR1.wav"
+    "meta:corpora/oculus-audio-pack/ogg/OBJLug_CaseOpen_OS_01.ogg"
    ]
   },
   "uHe": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.28,
+   "gain": 0.32,
    "loop": false,
-   "note": "γιατρειά",
+   "note": "γιατρικό: πώμα, τρεις γουλιές",
    "variations": 1,
    "segments": [
     [
-     14.0164,
-     1.6184
+     11.9938,
+     0.8483
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v2_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#5_v2_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v2_RR1.wav",
-    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_C6_r01_main.wav"
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_03.ogg",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
    ]
   },
   "uSv": {
@@ -1538,64 +1544,73 @@
    "category": "interface",
    "gain": 0.34,
    "loop": false,
-   "note": "εικονοστάσι, σώσιμο",
+   "note": "σώσιμο: η σελίδα γυρίζει, το τεφτέρι κλείνει",
    "variations": 1,
    "segments": [
     [
-     15.7249,
-     3.4323
+     12.932,
+     0.7354
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav",
-    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav"
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/PAPRHndl_BookPageTurns_OS_01.ogg"
    ]
   },
   "uLv": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.44,
+   "gain": 0.62,
    "loop": false,
-   "note": "επίπεδο",
+   "note": "ανέβασμα επιπέδου: το μόνο κουδούνισμα του παιχνιδιού, ανάποδο, με αντήχηση",
    "variations": 1,
    "segments": [
     [
-     19.2472,
-     2.6376
+     13.7574,
+     4.3059
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_3.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
-    "vcsl:Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav"
+    "vcsl:Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav"
+   ]
+  },
+  "uLe": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.4,
+   "loop": false,
+   "note": "μαθαίνεις κάτι από δάσκαλο",
+   "variations": 1,
+   "segments": [
+    [
+     18.1533,
+     2.4789
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/PAPRHndl_BookPageTurns_OS_01.ogg",
+    "vcsl:Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
    ]
   },
   "uQa": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.34,
+   "gain": 0.38,
    "loop": false,
-   "note": "νέα αποστολή",
+   "note": "νέα αποστολή: σελίδα και ένα δέρμα",
    "variations": 1,
    "segments": [
     [
-     21.9748,
-     3.3025
+     20.7223,
+     1.1783
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav",
+    "meta:corpora/oculus-audio-pack/ogg/PAPRHndl_BookPageTurns_OS_01.ogg",
     "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
    ]
   },
@@ -1608,37 +1623,31 @@
    "variations": 1,
    "segments": [
     [
-     25.3673,
-     2.8678
+     21.9906,
+     3.5769
     ]
    ],
    "sources": [
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
-    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
-    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav"
+    "meta:corpora/oculus-audio-pack/ogg/PAPRHndl_BookPageTurns_OS_01.ogg",
+    "vcsl:Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str1_Main_D2_vl2_rr1.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
    ]
   },
   "uPg": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.34,
+   "gain": 0.28,
    "loop": false,
    "note": "σελίδα",
    "variations": 2,
    "segments": [
     [
-     28.325,
-     0.55
+     25.6575,
+     0.7481
     ],
     [
-     28.965,
-     0.55
+     26.4956,
+     0.6271
     ]
    ],
    "sources": [
@@ -1650,54 +1659,49 @@
    "category": "interface",
    "gain": 0.24,
    "loop": false,
-   "note": "γρόσια",
+   "note": "γρόσια μέσα σε πουγκί",
    "variations": 1,
    "segments": [
     [
-     29.605,
-     0.5426
+     27.2128,
+     0.325
     ]
    ],
    "sources": [
-    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinDrop_OS_01.ogg",
-    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinsUI_LOOP_01.ogg"
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinDrop_OS_01.ogg"
    ]
   },
   "uBd": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.3,
+   "gain": 0.34,
    "loop": false,
    "note": "πάθηση",
    "variations": 1,
    "segments": [
     [
-     30.2377,
-     1.6217
+     27.6278,
+     0.5854
     ]
    ],
-   "sources": [
-    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_C4_r01_main.wav"
-   ]
+   "sources": []
   },
   "uBl": {
    "pack": "meno",
    "category": "interface",
-   "gain": 0.5,
+   "gain": 0.55,
    "loop": false,
-   "note": "σημαντική στιγμή. Παίρνει τη θέση της παλιάς συνθετικής καμπάνας",
+   "note": "σημαντική στιγμή: βαθύ δέρμα, όχι καμπάνα",
    "variations": 1,
    "segments": [
     [
-     31.9494,
-     3.5
+     28.3032,
+     2.5346
     ]
    ],
    "sources": [
-    "hal:src/sounds/sfx/weather-bells/church-bell-toll-4.mp3",
-    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
-    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav"
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav"
    ]
   }
  }
