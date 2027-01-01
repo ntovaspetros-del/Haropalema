@@ -136,7 +136,7 @@ hstB.addEventListener('pointerdown', e => { e.preventDefault(); if (run && !paus
 { const old = extraLoad; extraLoad = s => { old(s); P.mana = 100; P.hst = 0; hstUI() } }
 
 /* ---------- οι ληστές αποκρούουν ---------- */
-{ const old = hurtE; hurtE = (e, d, o = {}) => { if (o.melee && !o.stun && (e.k === 'β' || (e.k === 'σ' && e.st === 'go')) && e.st === 'go' && !e.hold && time > (e.gd7 || 0) && Math.abs(adiff(e.a, angTo(e, P))) < 1 && rnd() < (e.k === 'σ' ? .18 : .22)) { e.gd7 = time + 3; e.cd = Math.min(e.cd, .35); tn(1900, 1500, .12, .22, 'square'); tn(2700, 2300, .18, .12, 'triangle'); spark((e.x + P.x) / 2, 1.35, (e.z + P.z) / 2, 14, '#ffe6b0', { v: 5, up: 2, k: 3, s: .1, l: .3 }); num(e.x, 2.5, e.z, 'Απέκρουσε', '#d8d2c0', 16, .8); e.kx += Math.sin(angTo(P, e)) * 2; e.kz += Math.cos(angTo(P, e)) * 2; return old(e, d * .12, { ...o, kb: .5 }) } old(e, d, o) } }
+{ const old = hurtE; hurtE = (e, d, o = {}) => { if (o.melee && !o.stun && (e.k === 'β' || (e.k === 'σ' && e.st === 'go')) && e.st === 'go' && !e.hold && time > (e.gd7 || 0) && Math.abs(adiff(e.a, angTo(e, P))) < 1 && rnd() < (e.k === 'σ' ? .18 : .22)) { e.gd7 = time + 3; e.cd = Math.min(e.cd, .35); at(e, () => ix('met', { here: 1 })) || (tn(1900, 1500, .12, .22, 'square'), tn(2700, 2300, .18, .12, 'triangle')); spark((e.x + P.x) / 2, 1.35, (e.z + P.z) / 2, 14, '#ffe6b0', { v: 5, up: 2, k: 3, s: .1, l: .3 }); num(e.x, 2.5, e.z, 'Απέκρουσε', '#d8d2c0', 16, .8); e.kx += Math.sin(angTo(P, e)) * 2; e.kz += Math.cos(angTo(P, e)) * 2; return old(e, d * .12, { ...o, kb: .5 }) } old(e, d, o) } }
 
 /* ---------- ο λόγος του Στραβο-Λιά ---------- */
 function liasScene() {

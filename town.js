@@ -53,7 +53,7 @@ const GC = { d: loadT('cobble_d.jpg', 1), n: loadT('cobble_n.jpg') };
   }; m.customProgramCacheKey = () => 'soiltown';
   const pos = [], eg = [], idx = [], S = 160, R = 30; for (let r = 0; r <= R + 2; r++) for (let s = 0; s < S; s++) { const a = s / S * TAU, e = rimAt(SHORE, a) + Math.sin(a * 23) * .25, q = r <= R ? e * r / R : e + (r - R) * 1.1; pos.push(Math.cos(a) * q, r < R ? 0 : r === R ? -.08 : r === R + 1 ? -.55 : -2.2, Math.sin(a) * q); eg.push(Math.min(1.1, r / R)) }
   for (let r = 0; r < R + 2; r++) for (let s = 0; s < S; s++) { const a = r * S + s, b = r * S + (s + 1) % S; idx.push(a, b, a + S, b, b + S, a + S) }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('eg', new T.Float32BufferAttribute(eg, 1)); g.setIndex(idx); g.computeVertexNormals(); add(g, m, TC.x, TC.z).castShadow = false; island(PEL, 5);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('eg', new T.Float32BufferAttribute(eg, 1)); g.setIndex(idx); g.computeVertexNormals(); { const q = add(g, m, TC.x, TC.z); q.castShadow = false; q.renderOrder = .1 } island(PEL, 5);
 }
 
 /* ---------- κτίρια ---------- */

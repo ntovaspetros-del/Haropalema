@@ -4,7 +4,7 @@ const RV = { cellar: [2.1, .5, 1700], store: [.9, .3, 2600], church: [2.6, .42, 
 const setP = (p, x, y, z) => { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z } else p.setPosition(x, y, z) };
 function panner(x, y, z, ref, hr) { const p = ac.createPanner(); p.panningModel = hr ? 'HRTF' : 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref; p.rolloffFactor = 1.3; p.maxDistance = 60; setP(p, x, y, z); return p }
 // έξοδος για τους στιγμιαίους ήχους: από τη θέση του sndAt αν υπάρχει, αλλιώς στο κέντρο
-function out() { if (!sndAt || !wet) return master; const p = panner(sndAt.x, 1, sndAt.z, 5, false); p.connect(master); p.connect(wet.i); return p }
+function out() { const b = BUS.now || BUS.fx; if (!sndAt || !wet) return b; const p = panner(sndAt.x, 1, sndAt.z, 5, false); p.connect(b); p.connect(wet.i); return p }
 const at = (o, f) => { const s = sndAt; sndAt = o; try { return f() } finally { sndAt = s } };
 /* βρόχοι φτιαγμένοι με κώδικα, μία φορά ο καθένας */
 const LOOP = {
@@ -25,11 +25,11 @@ const shoreAt = n => { const L = RINGS[place]; if (!L) return null; return near(
 const cellAt = (n, s, seed0) => { if (inside()) return null; const cx = Math.floor(look.x / s) + n % 2, cz = Math.floor(look.z / s) + (n >> 1), h = q => { const v = Math.sin(cx * 127.1 + cz * 311.7 + q + seed0) * 43758.5453; return v - Math.floor(v) }; return { x: (cx - .5 + h(1)) * s, z: (cz - .5 + h(2)) * s, v: h(3) > .35 ? 1 : 0 } };
 function startAmb() {
   for (const k in RV) { const [T0, , f] = RV[k], n = ac.sampleRate * T0 | 0, b = ac.createBuffer(2, n, ac.sampleRate), c = 1 - Math.exp(-TAU * f / ac.sampleRate); for (let q = 0; q < 2; q++) { const d = b.getChannelData(q); let a = 0; for (let i = 0; i < n; i++) { a += (rnd(-1, 1) - a) * c; d[i] = a * Math.pow(1 - i / n, 3.2) * (i < 400 ? i / 400 : 1) } } irs[k] = b }
-  const i = ac.createGain(), c = ac.createConvolver(), g = ac.createGain(); i.connect(c); c.connect(g); g.connect(master); g.gain.value = 0; wet = { i, c, g }; ambG = ac.createGain(); ambG.connect(master);
-  for (let n = 0; n < 3; n++) emitter('water', .85, 3.2, 5, () => place === 'church' ? (n ? null : { x: CHURCH.x - 7, z: CHURCH.z, v: .55 }) : shoreAt(n));
+  const i = ac.createGain(), c = ac.createConvolver(), g = ac.createGain(); i.connect(c); c.connect(g); g.connect(BUS.rev); g.gain.value = 0; wet = { i, c, g }; ambG = ac.createGain(); ambG.connect(BUS.amb);
+  for (let n = 0; n < 3; n++) emitter('water', .19, 3.2, 5, () => place === 'church' ? (n ? null : { x: CHURCH.x - 7, z: CHURCH.z, v: .55 }) : shoreAt(n));
   for (let n = 0; n < 2; n++) emitter('fire', .6, 1.8, 2.2, () => place === 'isles' ? near([{ x: -3.4, z: -.4 }, ...candles.filter((c, i) => i && c.lit)], n) : inside() ? near(LAMPS.filter(o => o.z > 150), n) : place === 'town' && !n ? LANDMARK.hearth : null);
-  for (let n = 0; n < 4; n++) emitter('cricket', .16, 3, 3, () => { const o = cellAt(n, 15, 1); if (o) o.v *= place === 'isles' ? .8 : .25 + tod * .75; return o });
-  for (let n = 0; n < 2; n++) emitter('frog', .3, 4, 2, () => { const o = shoreAt(n * 2); return o && { ...o, v: place === 'town' ? tod : 1 } });
+  for (let n = 0; n < 4; n++) emitter('cricket', .035, 3, 3, () => { const o = cellAt(n, 15, 1); if (o) o.v *= place === 'isles' ? .8 : .25 + tod * .75; return o });
+  for (let n = 0; n < 2; n++) emitter('frog', .13, 4, 2, () => { const o = shoreAt(n * 2); return o && { ...o, v: place === 'town' ? tod : 1 } });
   emitter('crowd', .75, 3, 6, () => place === 'town' ? { x: 298, z: 0, v: 1 - tod * .55 } : null);
   emitter('pen', .9, 2.4, .1, () => Q2 > 2 ? null : place === 'cellar' && !(boss && boss.k === 'g') ? { x: CEL.x, z: CEL.z - 40, v: 2.2 } : place === 'town' ? { x: LANDMARK.trap.x, z: LANDMARK.trap.z, v: .55 } : null);
 }

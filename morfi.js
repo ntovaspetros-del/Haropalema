@@ -8,6 +8,7 @@ const SKY0 = Object.assign({}, SKY), SKY2 = Object.assign({}, SKY, {
   isles: ['#0b161c', .0215, '#5f8291', '#15171a', .31, '#a9c6d8', 1.18, [-14, 22, -18], .12]
 });
 const LMP7 = 6, CH7 = 14, A7 = Array.from({ length: LMP7 }, () => new T.Vector4(0, -99, 0, 0)), C7 = Array.from({ length: CH7 }, () => new T.Vector4(0, -99, 0, 0));
+const NOI7 = (() => { const a = new Uint8Array(64 * 64 * 4); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 256; const t = new T.DataTexture(a, 64, 64); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t })(); // ο ίδιος θόρυβος έτοιμος σε εικόνα, για κινητό
 /* ---------- αέρας και σκιές επαφής: από το βάθος της εικόνας ---------- */
 class Aeras extends T.Pass {
   constructor() {
@@ -18,17 +19,17 @@ class Aeras extends T.Pass {
       void main(){vec3 p=vp(u);if(-p.z>150.){gl_FragColor=vec4(1.);return;}vec3 r=vp(u+vec2(px.x,0.))-p,l=p-vp(u-vec2(px.x,0.)),t=vp(u+vec2(0.,px.y))-p,b=p-vp(u-vec2(0.,px.y));vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(t.z)<abs(b.z)?t:b;vec3 n=normalize(cross(dx,dy));
       float a=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2831,o=0.;for(int i=0;i<${COARSE ? 6 : 11};i++){float f=(float(i)+.5)/${COARSE ? '6.' : '11.'};a+=2.39996;float R=.95*f;vec2 s=u+vec2(cos(a),sin(a))*R/(pj.zw*-p.z)*.5;vec3 v=vp(s)-p;float d2=dot(v,v);o+=max(0.,dot(v,n)-.02-.0012*-p.z)/(d2+.03)*max(0.,1.-d2/.9)*.62;}
       gl_FragColor=vec4(clamp(1.-o*${COARSE ? '.36' : '.20'},0.,1.),clamp(-p.z/80.,0.,1.),0.,1.);}` }));
-    this.q2 = new T.FullScreenQuad(this.m2 = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tZ, pj, tC: { value: null }, tA: { value: this.ao.texture }, ap: { value: new T.Vector2 }, on: { value: 1 }, cm: { value: new T.Matrix4 }, lk: { value: new T.Vector3 }, t: waterU.t, fc: { value: new T.Color }, kc: { value: new T.Color }, lc: { value: new T.Color('#ff9a4a') }, lp: { value: A7 }, ch: { value: C7 }, fg: { value: 1 }, sn: waterU.sd }, vertexShader: V, fragmentShader: `varying vec2 u;uniform sampler2D tC,tA;uniform vec2 ap;uniform float on,t,fg;uniform mat4 cm;uniform vec3 lk,fc,kc,lc,sn;uniform vec4 lp[${LMP7}],ch[${CH7}];${D}
-      float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+    this.q2 = new T.FullScreenQuad(this.m2 = new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tZ, pj, tC: { value: null }, tA: { value: this.ao.texture }, ap: { value: new T.Vector2 }, on: { value: 1 }, cm: { value: new T.Matrix4 }, lk: { value: new T.Vector3 }, t: waterU.t, fc: { value: new T.Color }, kc: { value: new T.Color }, lc: { value: new T.Color('#ff9a4a') }, lp: { value: A7 }, ch: { value: C7 }, fg: { value: 1 }, sn: waterU.sd, ...(COARSE ? { tN: { value: NOI7 } } : {}) }, vertexShader: V, fragmentShader: `varying vec2 u;uniform sampler2D tC,tA;uniform vec2 ap;uniform float on,t,fg;uniform mat4 cm;uniform vec3 lk,fc,kc,lc,sn;uniform vec4 lp[${LMP7}],ch[${CH7}];${D}
+      ${COARSE ? 'uniform sampler2D tN;float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture2D(tN,(i+f+.5)/64.).r;}' : 'float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}'}
       void main(){vec4 c=texture2D(tC,u);vec3 p=vp(u);float z=-p.z;vec3 rd=mat3(cm)*(p/z),ro=cm[3].xyz;vec3 w=ro+rd*z;float far=step(140.,z);
         float ao=1.;if(on>.5&&far<.5){float s=0.,q=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 a=texture2D(tA,u+vec2(i,j)*ap*1.15).rg;float k=exp(-abs(a.g*80.-z)*2.2)+.0005;s+=a.r*k;q+=k;}ao=s/q;}
-        float cs=1.;if(far<.5)for(int i=0;i<${CH7};i++){vec4 b=ch[i];vec2 d=w.xz-b.xz+sn.xz*-.10;float y=w.y-b.y;if(y>-.25&&y<.45){float r=length(d)/b.w;cs*=1.-.62*exp(-r*r*2.6)*(1.-smoothstep(.05,.45,y));}}
+        float cs=1.;if(far<.5)for(int i=0;i<${COARSE ? 9 : CH7};i++){vec4 b=ch[i];vec2 d=w.xz-b.xz+sn.xz*-.10;float y=w.y-b.y;if(y>-.25&&y<.45){float r=length(d)/b.w;cs*=1.-.62*exp(-r*r*2.6)*(1.-smoothstep(.05,.45,y));}}
         if(far<.5){float cl=ns(w.xz*.085+vec2(t*.012,3.))*.65+ns(w.xz*.19-vec2(1.7,t*.016))*.35;c.rgb*=mix(1.,mix(.70,1.12,smoothstep(.28,.70,cl)),fg);} // σύννεφα που περνούν: φως σε κηλίδες
         c.rgb*=mix(vec3(.13,.17,.22),vec3(1.),ao*ao)*mix(vec3(.10,.13,.17),vec3(1.),cs);
         // χαμηλή ομίχλη: ανοίγει γύρω από τον ήρωα, μαζεύεται στις άκρες και στα χαμηλά, και κινείται
         float d=length(w.xz-lk.xz),n=ns(w.xz*.16+vec2(t*.10,t*.045))*.6+ns(w.xz*.41-vec2(t*.06,t*.11))*.4;float f=far>.5?0.:smoothstep(8.,27.,d)*exp(-max(w.y,0.)*.42)*(.35+.95*n)*.60*fg;f+=far>.5?0.:smoothstep(16.,46.,d)*.30*fg;c.rgb=mix(c.rgb,mix(fc,kc,.16+.22*n),clamp(f,0.,.86));
         // το φως της λάμπας μέσα στον υγρό αέρα
-        float L=z*length(p/z);vec3 dir=normalize(rd);for(int i=0;i<${LMP7};i++){vec4 b=lp[i];if(b.w<=0.)continue;vec3 q=ro-b.xyz;float B=dot(q,dir),D2=sqrt(max(dot(q,q)-B*B,.0004)),I=(atan((L+B)/D2)-atan(B/D2))/D2;c.rgb+=lc*b.w*I*.0105*smoothstep(4.2,.1,D2);}
+        float L=z*length(p/z);vec3 dir=normalize(rd);for(int i=0;i<${COARSE ? 3 : LMP7};i++){vec4 b=lp[i];if(b.w<=0.)continue;vec3 q=ro-b.xyz;float B=dot(q,dir),D2=sqrt(max(dot(q,q)-B*B,.0004)),I=(atan((L+B)/D2)-atan(B/D2))/D2;c.rgb+=lc*b.w*I*.0105*smoothstep(4.2,.1,D2);}
         gl_FragColor=c;}` })); this.on = 1
   }
   setSize(w, h) { const a = Math.max(2, w >> 1), b = Math.max(2, h >> 1); this.ao.setSize(a, b); this.q1.material.uniforms.px.value.set(1 / a, 1 / b); this.m2.uniforms.ap.value.set(1 / a, 1 / b) }
@@ -86,5 +87,5 @@ function env2() { // βραδινός ουρανός με μια φωτεινή 
 function morfi(on, keep = true) {
   gvU.value = on ? 1 : 0; Object.assign(SKY, on ? SKY2 : SKY0); aeras.enabled = !!on; scene.environment = on ? env2() : ENV0; AGORA.userData.on = !!on; lych7(on); skyInit = false; if (keep) try { localStorage.setItem(GK2, on ? '1' : '0') } catch (e) { } tierSet(tier); const b = document.querySelector('#pm [data-a=gfx]'); if (b) b.lastElementChild.textContent = `Γραφικά: ${on ? 'νέα' : 'κλασικά'}`
 }
-{ const old = tierSet; tierSet = k => { old(k); const n = gvU.value; aeras.on = n && tier < (COARSE ? 1 : 3) ? 1 : 0; if (n && !COARSE) coats.forEach(m => { if (m.clearcoat) { m.clearcoat = 0; m.needsUpdate = true } }); if (n && !COARSE && tier === 0 && (devicePixelRatio || 1) > 1.5) resize(2); bloom.strength = n ? .30 : .42; bloom.threshold = n ? 1.0 : .9; moon.shadow.radius = n ? 3 : 2.2 } }
+{ const old = tierSet; tierSet = k => { old(k); const n = gvU.value; aeras.on = n && tier < (COARSE ? 2 : 3) ? 1 : 0; if (n && !COARSE) coats.forEach(m => { if (m.clearcoat) { m.clearcoat = 0; m.needsUpdate = true } }); if (n && !COARSE && tier === 0 && (devicePixelRatio || 1) > 1.5) resize(2); bloom.strength = n ? .30 : .42; bloom.threshold = n ? 1.0 : .9; moon.shadow.radius = n ? 3 : 2.2 } }
 { const old = townWorld; townWorld = (dt, rdt) => { old(dt, rdt); AGORA.visible = !!AGORA.userData.on && place === 'town' && hyp(P.x - TC.x - AGORA.userData.x, P.z - AGORA.userData.z) < 34 } }
