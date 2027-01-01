@@ -38,7 +38,7 @@ const CHESTS = [
 }
 function openChest(c) {
   if (SEN.includes(c.k)) return; let it = null; if (c.rar || c.zoi) { it = c.zoi ? item(P.lv, 1, 'charm') : item(P.lv + (c.rar > 1 ? 1 : 0), c.rar, c.slot); if (c.zoi) it.af[1] = ['loh', 2]; if (P.eq[it.slot] && P.bag.length >= 16) { toast('Ο ντορβάς γέμισε', 'Άδειασε μια θέση και ξαναγύρνα'); return } }
-  SEN.push(c.k); P.a = Math.atan2(c.x - P.x, c.z - P.z); c.t = .001; creak(c, .5); later(.45, () => { sfx.get(); spark(c.x, (c.up || 0) + .7, c.z, 26, '#ffcf70', { v: 1.6, up: 3.4, g: 2, l: 1, s: .14, k: 2 }) });
+  SEN.push(c.k); P.a = Math.atan2(c.x - P.x, c.z - P.z); c.t = .001; ix('uCh') || creak(c, .5); later(.45, () => { IX.has('uCh') || sfx.get(); spark(c.x, (c.up || 0) + .7, c.z, 26, '#ffcf70', { v: 1.6, up: 3.4, g: 2, l: 1, s: .14, k: 2 }) });
   const got = []; let ico = 'pougki'; const k = c.raki ? Math.max(0, Math.min(c.raki, TUNE.raki.max - P.raki)) : 0, n = (c.g ? Math.round(c.g * (1 + P.lv * .12)) : 0) + (c.zoi ? (c.raki - k) * 10 : 0); if (k) { P.raki += k; ico = SKILLPIC.raki; got.push(k > 1 ? k + ' φλασκιά ρακή' : 'ένα φλασκί ρακή') } if (n) { P.gold += n; got.push(n + ' γρόσια') }
   if (it) { if (!P.eq[it.slot]) { P.eq[it.slot] = it; stats() } else P.bag.push(it); ico = picOf(it); got.push(it.name); if (c.rar === 3) later(.45, sfx.leg) }
   const f = picMesh(ico); f.position.set(c.x, (c.up || 0) + .7, c.z); f.visible = false; scene.add(f); c.item = f; toast(it ? it.name : 'Βρήκες ' + got[0], [it ? RAR[it.rar] + (P.bag.includes(it) ? ', στον ντορβά σου' : ', το φοράς ήδη') : '', ...(it ? got.slice(0, -1) : got.slice(1))].filter(Boolean).join('. ')); ui.bag(); goal(); save()

@@ -1,5 +1,5 @@
 # Η μουσική της γκραβούρας στον πρόλογο (prologos.js, AFI0). Πρωτότυπη, γραμμένη πάνω στους χρόνους της αφήγησης: δεν επαναλαμβάνεται, τελειώνει μόνη της.
-# Νταούλια, μεγάλα ντέφια και ξύλα που πλησιάζουν. Κορύφωση στο «Στα δερβένια στέλνει στρατό», απότομη σιωπή, κι ύστερα κάτι που δεν είναι στρατός.
+# Ένα βαθύ, ακίνητο βουητό από κάτω σε όλη τη διάρκεια. Νταούλια, μεγάλα ντέφια και ξύλα που πλησιάζουν, με ηχογραφημένο σώμα (organa.py). Κορύφωση στο «Στα δερβένια στέλνει στρατό», απότομη σιωπή, κι ύστερα κάτι που δεν είναι στρατός.
 # Από τη ρίζα: python3 tools/eisagogi.py
 import numpy as np, subprocess, os
 src=open(os.path.join(os.path.dirname(__file__),'music.py'),encoding='utf8').read(); exec(src[:src.index('# ---------- 1. εξερεύνηση')])
@@ -17,10 +17,17 @@ def doum(v): # νταούλι, χοντρό κόπανο
     x=skin(rng.choice([56.,58.5])*rng.uniform(.985,1.015),.46,v,1.05,1.9,850,.75,.16); t=np.arange(len(x))/SR; return nrm(x+1.1*bp(x,140,420,1)+.3*v*bp(rng.normal(size=len(x)),240,620)*np.exp(-t/.03))
 def verga(v): # το ψηλό δέρμα με τη βέργα
     x=skin(rng.uniform(186,198),.075,v,1.5,.4,2600,.9,.05); t=np.arange(len(x))/SR; return nrm(x+.55*hp(rng.normal(size=len(x)),2300)*np.exp(-t/.013)+.16*hp(rng.normal(size=len(x)),3200)*np.exp(-t/.05))
+def _h(a,b,k): n=max(len(a),len(b)); y=np.zeros(n); y[:len(a)]+=a; y[:len(b)]+=k*b; return nrm(y)
 def defi(v,rim=0): # μεγάλο ντέφι: μέση ή στεφάνι
     return skin(rng.uniform(208,222),.085,v,1.7,.5,3000,.55,.03) if rim else skin(rng.uniform(88,93),.34,v,.95,1.5,1300,.34,.07)
 def xyla(v,k=0): # ξύλο πάνω σε ξύλο
     t=np.arange(int(.22*SR))/SR; f=(880,1190)[k]*rng.uniform(.985,1.015); x=sum(a*np.sin(2*np.pi*f*r*t+rng.uniform(0,1))*np.exp(-t/d) for r,a,d in((1,1,.026),(2.41,.6,.014),(3.9,.35,.008),(5.6,.2,.005)))+.8*bp(rng.normal(size=len(t)),1200,6500)*np.exp(-t/.005); return nrm(x)
+import organa as OG
+_do,_ve,_de,_xy=doum,verga,defi,xyla
+doum=lambda v:_h(OG.doumS(v),_do(v),.55)
+verga=lambda v:_h(OG.vergaS(v),_ve(v),.35)
+defi=lambda v,rim=0:_h(OG.defiS(v,rim),_de(v,rim),.45)
+xyla=lambda v,k=0:_h(OG.xylaS(v,k),_xy(v,k),.30)
 def put(x,t,g,pan,far):
     """far 0 μπροστά σου, 1 πίσω από τα βουνά: χάνει τα ψηλά, χαμηλώνει, έρχεται από τον χώρο"""
     x=x+(.9+2.6*far)*bp(x,170,950,1)
@@ -105,13 +112,32 @@ def LY(k):
     lyra([(0,-5,0),(1.5,-4,1),(2.4,-5,0)],4.2,10.9,.050,.3); lyra([(0,0,0),(1.7,1,0),(2.3,-.15,0),(3.1,-2,0)],5.0,20.6,.055,-.3); lyra([(0,1,0),(1.1,.4,0),(1.9,-4,0)],3.6,30.2,.05,.25,.7)
 for sm,T,g,t,pan,br in((-24,20,.10,6.5,-.2,.25),(-12,12.5,.06,14,.35,.3),(-24,23,.13,25.6,-.15,.4),(-23,9.6,.055,29.8,.4,.35),(-17,13,.07,33,.5,.45),(-12,9.6,.08,39.4,-.5,.6),(-11,6.6,.075,42.6,.45,.7),(-5.5,3.4,.06,45.8,.0,.8)):
     T=min(T,CUT-t) if t+T>CUT-.6 or t>25 and t+T>44 else T; cello(sm,T,g,t,pan,min(3,T*.45),.05 if abs(t+T-CUT)<.01 else 2.,br)
+# ---------- το βουητό: χαμηλό ρε με γείτονα μισό τόνο πιο πάνω που μπαίνει και βγαίνει, δοξάρι σε μέταλλο παιγμένο πολύ αργά, δέρμα που κυλά στο βάθος
+def drone(T0d,T,env,g=1.,dark=0.):
+    n=int(T*SR); t=np.arange(n)/SR; sl=lambda f,p: .5+.5*np.sin(2*np.pi*f*t+p); y=np.zeros((n,2)); e=np.interp(t,[a for a,_ in env],[b for _,b in env])
+    for f,a,q,w in ((36.71,1.,0,.05),(36.95,.8,1,.043),(55.0,.42,2,.037),(73.42,.62,3,.061),(73.9,.5,4,.047),(77.78,.34,5,.029),(110.0,.26,1.5,.053),(146.8,.17,2.5,.041),(155.6,.10,.7,.033),(220.0,.055,3.3,.071)):
+        ph=2*np.pi*np.cumsum(f*(1+.0016*np.sin(2*np.pi*w*1.7*t+q)))/SR; x=sum(np.sin(k*ph+q*k)/k**1.15 for k in range(1,9)); x*=a*(.55+.45*sl(w,q)); pn=.5+.42*np.sin(q*2.1); y[:,0]+=x*np.cos(pn*np.pi/2); y[:,1]+=x*np.sin(pn*np.pi/2)
+    c=560*(1-.45*dark); lo=flt2(y,c*.55); hi=flt2(y,c*2.1)-lo; op=(.18+.82*(e/max(1e-6,e.max()))**1.6)[:,None]; y=lo+.75*hi*op
+    def lay(p,rate,gain,lo_,hi_,pan): # μακρύ δείγμα, αργό, χωρίς αρχή
+        x=load('vcsl',p,rate); x=x[int(.25*SR):]; k=int(1.2*SR); x=x[:len(x)-int(.1*SR)]; z=np.zeros(n); at=0; i=0
+        while at<n: q=x[::-1] if i%2 else x; q=q*np.minimum(1,np.arange(len(q))/k)*np.minimum(1,(len(q)-np.arange(len(q)))/k); m_=min(n-at,len(q)); z[at:at+m_]+=q[:m_]; at+=max(1,len(q)-k); i+=1
+        z=flt(z,[lo_,hi_],'band'); z*=gain/np.sqrt((z**2).mean()); return np.stack([z*np.cos((pan+1)*np.pi/4),z*np.sin((pan+1)*np.pi/4)],1)
+    rm=np.sqrt((y**2).mean()); y/=rm
+    y+=lay(VI+'Vibraphone/Bowed/Vibes_bowed_A2_rr1_Main.wav',.3337,.30,90,900,-.5)*(.4+.6*sl(.031,1))[:,None]*op+lay(VI+'Suspended Cymbal 1/susCymb1_bow_7.wav',.20,.20,160,1500,.6)*(.3+.7*sl(.023,3))[:,None]*op
+    y+=lay(VC+'Bass Drum 2/bassdrum_roll_pp.wav',.62,.34,28,300,.1)*(.35+.65*sl(.047,2))[:,None]
+    air=flt(rng.normal(size=n),[180,620],'band'); air/=np.sqrt((air**2).mean()); y+=.13*(air*(.3+.7*sl(.083,.5)))[:,None]
+    y*=e[:,None]*g*.165; i=int(T0d*SR); m_=min(N-i,n); dry[i:i+m_]+=y[:m_]; wet[i:i+m_]+=.22*y[:m_]
+def flt2(y,f): return np.stack([flt(flt(y[:,c],f),f) for c in(0,1)],1)
+from deigmata import load,flt,VC,VI
+drone(0,CUT+.25,[(0,0),(1.6,.75),(4.5,1.),(7.4,.62),(10.5,.9),(16,.7),(19,.5),(25,.55),(28,1.05),(33,.85),(41,1.15),(CUT-1.2,1.5),(CUT+.05,1.5),(CUT+.25,1.2)])
 LY(0)
 i=int((CUT+.30)*SR); j=int(.34*SR); cut=np.ones(N); cut[i:i+j]=np.linspace(1,0,j)**1.5; cut[i+j:]=0; pre=bus()*cut[:,None]; dry[:]=0; wet[:]=0; hall[:]=0 # η ουρά κόβεται: αληθινή σιωπή
 after()
 # κάτι άλλο: δύο κοντινοί τόνοι που τρίβονται, γυαλί στο δοξάρι
 for sm,g,p in((-24,.085,0),(-22.9,.05,-.5),(1.0,.014,.6),(1.55,.012,-.65),(8.4,.006,.2)): cello(sm,7.0 if sm<0 else 5.4,g,49.5 if sm<0 else 50.2,p,2.2,2.6,.3 if sm<0 else .8,.09)
 cello(-24,10.5,.055,56.2,-.1,3,4,.2)
-LY(1); m=pre+bus(); m*=(10**(np.interp(np.arange(N)/SR,[0,24,26.5,38,41.5,45.6],[0,-1,-4.5,-4,-2.5,1.5])/20))[:,None]; m=hp(m.T,32).T; lo=lp(m.T,120).T; q=np.abs(lo)/np.abs(lo).max(); m=m-lo+np.tanh(lo*1.6)/1.6*.92+.55*lp(hp((np.sign(lo)*q**.55*np.abs(lo).max()*.5).T,210),950).T # αρμονικές του νταουλιού, για μικρά ηχεία
+drone(49.4,17.5,[(0,0),(1.6,.85),(4.6,.95),(6.6,.55),(11,.6),(14,.32),(17.5,0)],1.,.5)
+LY(1); m=pre+bus(); m*=(10**(np.interp(np.arange(N)/SR,[0,24,26.5,38,41.5,45.6],[0,-.5,-2.5,-2.5,-1.5,1.5])/20))[:,None]; m=hp(m.T,32).T; lo=lp(m.T,120).T; q=np.abs(lo)/np.abs(lo).max(); m=m-lo+np.tanh(lo*1.6)/1.6*.92+.55*lp(hp((np.sign(lo)*q**.55*np.abs(lo).max()*.5).T,210),950).T # αρμονικές του νταουλιού, για μικρά ηχεία
 m/=np.abs(m).max(); m=np.tanh(1.5*m)/np.tanh(1.5)*.94; m[-int(2*SR):]*=np.linspace(1,0,int(2*SR))[:,None]
 if os.environ.get('WAV'): import scipy.io.wavfile as W; W.write(os.environ['WAV'],SR,(m*32767).astype('<i2'))
 subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','128k','music_eisagogi.mp3'],input=(m*32767).astype('<i2').tobytes(),check=True)

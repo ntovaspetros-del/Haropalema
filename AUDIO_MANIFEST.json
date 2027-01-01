@@ -1,0 +1,1704 @@
+{
+ "_": "Γράφεται από το tools/ixoi.py. Μην το αλλάζεις με το χέρι.",
+ "preload": {
+  "maxi": "με το πρώτο άγγιγμα",
+  "meno": "με το πρώτο άγγιγμα",
+  "nekr": "με την πρώτη είσοδο σε τόπο",
+  "prol": "πρόλογος, πελάδα, λιμνοθάλασσα",
+  "topo": "με την πρώτη είσοδο σε τόπο"
+ },
+ "packs": {
+  "maxi": {
+   "file": "ixos_maxi.mp3",
+   "seconds": 32.0,
+   "bytes": 320306
+  },
+  "nekr": {
+   "file": "ixos_nekr.mp3",
+   "seconds": 42.8,
+   "bytes": 342770
+  },
+  "prol": {
+   "file": "ixos_prol.mp3",
+   "seconds": 62.2,
+   "bytes": 498460
+  },
+  "topo": {
+   "file": "ixos_topo.mp3",
+   "seconds": 90.5,
+   "bytes": 634192
+  },
+  "meno": {
+   "file": "ixos_meno.mp3",
+   "seconds": 35.5,
+   "bytes": 356094
+  }
+ },
+ "sounds": {
+  "swd": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.5,
+   "loop": false,
+   "note": "σπαθιά στον αέρα, έξι παραλλαγές",
+   "variations": 6,
+   "segments": [
+    [
+     0.06,
+     0.345
+    ],
+    [
+     0.495,
+     0.4245
+    ],
+    [
+     1.0095,
+     0.3771
+    ],
+    [
+     1.4766,
+     0.3271
+    ],
+    [
+     1.8937,
+     0.3639
+    ],
+    [
+     2.3476,
+     0.4031
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_05.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_06.ogg"
+   ]
+  },
+  "swh": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.6,
+   "loop": false,
+   "note": "βαριά σπαθιά",
+   "variations": 3,
+   "segments": [
+    [
+     2.8407,
+     0.4984
+    ],
+    [
+     3.4291,
+     0.4808
+    ],
+    [
+     4.0,
+     0.5438
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_06.ogg"
+   ]
+  },
+  "fls": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.62,
+   "loop": false,
+   "note": "λεπίδα σε σάρκα",
+   "variations": 6,
+   "segments": [
+    [
+     4.6338,
+     0.4731
+    ],
+    [
+     5.1968,
+     0.421
+    ],
+    [
+     5.7078,
+     0.8781
+    ],
+    [
+     6.6759,
+     0.4679
+    ],
+    [
+     7.2338,
+     0.7818
+    ],
+    [
+     8.1056,
+     0.4246
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_05.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_06.ogg",
+    "zom:sounds/real/bite_1.ogg",
+    "zom:sounds/real/bite_2.ogg",
+    "zom:sounds/real/claw_1.ogg",
+    "zom:sounds/real/claw_2.ogg"
+   ]
+  },
+  "flh": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.8,
+   "loop": false,
+   "note": "καίριο: σάρκα και κόκαλο",
+   "variations": 4,
+   "segments": [
+    [
+     8.6202,
+     0.6956
+    ],
+    [
+     9.4058,
+     0.5542
+    ],
+    [
+     10.05,
+     0.7578
+    ],
+    [
+     10.8978,
+     0.5798
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchHarder_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchHarder_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchHarder_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchHarder_OS_04.ogg",
+    "zom:sounds/real/gore_bone_1.ogg",
+    "zom:sounds/real/gore_bone_2.ogg",
+    "zom:sounds/real/gore_bone_4.ogg",
+    "zom:sounds/real/gore_bone_5.ogg"
+   ]
+  },
+  "bon": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.5,
+   "loop": false,
+   "note": "λεπίδα σε ξερό κόκαλο",
+   "variations": 3,
+   "segments": [
+    [
+     11.5676,
+     0.4996
+    ],
+    [
+     12.1572,
+     0.4575
+    ],
+    [
+     12.7047,
+     0.5152
+    ]
+   ],
+   "sources": [
+    "zom:sounds/real/gore_bone_2.ogg",
+    "zom:sounds/real/gore_bone_3.ogg",
+    "zom:sounds/real/gore_bone_5.ogg"
+   ]
+  },
+  "met": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.42,
+   "loop": false,
+   "note": "ατσάλι σε ατσάλι: απόκρουση",
+   "variations": 4,
+   "segments": [
+    [
+     13.3099,
+     0.5044
+    ],
+    [
+     13.9043,
+     0.7973
+    ],
+    [
+     14.7916,
+     1.0064
+    ],
+    [
+     15.888,
+     0.557
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalHitSurface_OS_05.ogg"
+   ]
+  },
+  "stn": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.55,
+   "loop": false,
+   "note": "λεπίδα σε πέτρα",
+   "variations": 2,
+   "segments": [
+    [
+     16.535,
+     0.9451
+    ],
+    [
+     17.5701,
+     0.7546
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteLand_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteLand_OS_02.ogg",
+    "zom:sounds/real/gore_bone_1.ogg",
+    "zom:sounds/real/gore_bone_2.ogg"
+   ]
+  },
+  "air": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.34,
+   "loop": false,
+   "note": "λεπίδα που περνά από ίσκιο",
+   "variations": 2,
+   "segments": [
+    [
+     18.4147,
+     0.506
+    ],
+    [
+     19.0107,
+     0.53
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/SWSH_Swoosh_OS_05.ogg"
+   ]
+  },
+  "wdh": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.6,
+   "loop": false,
+   "note": "λεπίδα ή κλοτσιά σε ξύλο",
+   "variations": 2,
+   "segments": [
+    [
+     19.6307,
+     0.5941
+    ],
+    [
+     20.3147,
+     1.0345
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/DOORWood_FrontDoorClose_OS_01.ogg",
+    "vcsl:Idiophones/Struck Idiophones/Slit Drum/LogDrumHi_MedM_v3_rr1_Sum.wav",
+    "vcsl:Idiophones/Struck Idiophones/Slit Drum/LogDrumLo_MedM_v3_rr1_Sum.wav"
+   ]
+  },
+  "hrt": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.5,
+   "loop": false,
+   "note": "ο ήρωας χτυπιέται",
+   "variations": 3,
+   "segments": [
+    [
+     21.4393,
+     0.3859
+    ],
+    [
+     21.9152,
+     0.4662
+    ],
+    [
+     22.4714,
+     0.3429
+    ]
+   ],
+   "sources": [
+    "grim:game/assets/audio/player_hurt.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FGHTImpt_PunchRegular_OS_05.ogg"
+   ]
+  },
+  "dsh": {
+   "pack": "maxi",
+   "category": "combat",
+   "gain": 0.42,
+   "loop": false,
+   "note": "ελιγμός: ρούχα και ζωνάρι",
+   "variations": 3,
+   "segments": [
+    [
+     22.9043,
+     0.5461
+    ],
+    [
+     23.5404,
+     0.8798
+    ],
+    [
+     24.5102,
+     0.9364
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_03.ogg"
+   ]
+  },
+  "stw": {
+   "pack": "maxi",
+   "category": "footsteps",
+   "gain": 0.3,
+   "loop": false,
+   "note": "σανίδες",
+   "variations": 5,
+   "segments": [
+    [
+     25.5367,
+     0.109
+    ],
+    [
+     25.7357,
+     0.1304
+    ],
+    [
+     25.956,
+     0.1235
+    ],
+    [
+     26.1695,
+     0.1096
+    ],
+    [
+     26.3691,
+     0.0825
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeWoodRun_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeWoodRun_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeWoodRun_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeWoodRun_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeWoodRun_OS_05.ogg"
+   ]
+  },
+  "std": {
+   "pack": "maxi",
+   "category": "footsteps",
+   "gain": 0.34,
+   "loop": false,
+   "note": "χώμα",
+   "variations": 5,
+   "segments": [
+    [
+     26.5417,
+     0.2843
+    ],
+    [
+     26.9159,
+     0.3287
+    ],
+    [
+     27.3346,
+     0.3283
+    ],
+    [
+     27.7529,
+     0.2904
+    ],
+    [
+     28.1334,
+     0.2736
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeDirtRun_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeDirtRun_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeDirtRun_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeDirtRun_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeDirtRun_OS_05.ogg"
+   ]
+  },
+  "sts": {
+   "pack": "maxi",
+   "category": "footsteps",
+   "gain": 0.24,
+   "loop": false,
+   "note": "πλάκα, λιθόστρωτο",
+   "variations": 5,
+   "segments": [
+    [
+     28.497,
+     0.1998
+    ],
+    [
+     28.7868,
+     0.1344
+    ],
+    [
+     29.0112,
+     0.1716
+    ],
+    [
+     29.2728,
+     0.1469
+    ],
+    [
+     29.5098,
+     0.1502
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteRun_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteRun_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteRun_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteRun_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeConcreteRun_OS_05.ogg"
+   ]
+  },
+  "stg": {
+   "pack": "maxi",
+   "category": "footsteps",
+   "gain": 0.3,
+   "loop": false,
+   "note": "χορτάρι",
+   "variations": 5,
+   "segments": [
+    [
+     29.75,
+     0.3698
+    ],
+    [
+     30.2097,
+     0.371
+    ],
+    [
+     30.6707,
+     0.4185
+    ],
+    [
+     31.1793,
+     0.2039
+    ],
+    [
+     31.4732,
+     0.4094
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeGrassRun_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeGrassRun_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeGrassRun_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeGrassRun_OS_04.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeGrassRun_OS_05.ogg"
+   ]
+  },
+  "moa": {
+   "pack": "nekr",
+   "category": "creatures",
+   "gain": 0.34,
+   "loop": false,
+   "note": "βογγητό νεκρού, χαμηλωμένο",
+   "variations": 9,
+   "segments": [
+    [
+     0.06,
+     3.5007
+    ],
+    [
+     3.6507,
+     3.3173
+    ],
+    [
+     7.058,
+     3.042
+    ],
+    [
+     10.19,
+     1.1705
+    ],
+    [
+     11.4504,
+     1.7248
+    ],
+    [
+     13.2652,
+     1.929
+    ],
+    [
+     15.2843,
+     1.3503
+    ],
+    [
+     16.7246,
+     1.3664
+    ],
+    [
+     18.181,
+     1.416
+    ]
+   ],
+   "sources": [
+    "zom:sounds/real/moan_1.ogg",
+    "zom:sounds/real/moan_11.ogg",
+    "zom:sounds/real/moan_13.ogg",
+    "zom:sounds/real/moan_15.ogg",
+    "zom:sounds/real/moan_2.ogg",
+    "zom:sounds/real/moan_3.ogg",
+    "zom:sounds/real/moan_5.ogg",
+    "zom:sounds/real/moan_6.ogg",
+    "zom:sounds/real/moan_7.ogg"
+   ]
+  },
+  "rag": {
+   "pack": "nekr",
+   "category": "creatures",
+   "gain": 0.44,
+   "loop": false,
+   "note": "πριν χτυπήσει",
+   "variations": 4,
+   "segments": [
+    [
+     19.6869,
+     0.9763
+    ],
+    [
+     20.7533,
+     1.0038
+    ],
+    [
+     21.8471,
+     1.2011
+    ],
+    [
+     23.1381,
+     1.167
+    ]
+   ],
+   "sources": [
+    "zom:sounds/real/moan_10.ogg",
+    "zom:sounds/real/moan_9.ogg",
+    "zom:sounds/real/rage_11.ogg",
+    "zom:sounds/real/rage_12.ogg"
+   ]
+  },
+  "zhr": {
+   "pack": "nekr",
+   "category": "creatures",
+   "gain": 0.38,
+   "loop": false,
+   "note": "πονά",
+   "variations": 4,
+   "segments": [
+    [
+     24.3951,
+     0.3824
+    ],
+    [
+     24.8675,
+     0.3881
+    ],
+    [
+     25.3456,
+     0.3617
+    ],
+    [
+     25.7972,
+     0.3409
+    ]
+   ],
+   "sources": [
+    "zom:sounds/real/hurt_2.ogg",
+    "zom:sounds/real/hurt_3.ogg",
+    "zom:sounds/real/hurt_4.ogg",
+    "zom:sounds/real/hurt_6.ogg"
+   ]
+  },
+  "die": {
+   "pack": "nekr",
+   "category": "creatures",
+   "gain": 0.52,
+   "loop": false,
+   "note": "πέφτει",
+   "variations": 4,
+   "segments": [
+    [
+     26.2282,
+     1.5974
+    ],
+    [
+     27.9155,
+     1.5973
+    ],
+    [
+     29.6029,
+     1.5683
+    ],
+    [
+     31.2612,
+     2.6191
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_02.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/FEETHmn_ShoeDirtLand_OS_01.ogg",
+    "zom:sounds/real/die_1.ogg",
+    "zom:sounds/real/die_2.ogg",
+    "zom:sounds/real/die_3.ogg",
+    "zom:sounds/real/die_7.ogg"
+   ]
+  },
+  "rat": {
+   "pack": "nekr",
+   "category": "creatures",
+   "gain": 0.3,
+   "loop": false,
+   "note": "ποντίκια",
+   "variations": 3,
+   "segments": [
+    [
+     33.9704,
+     0.4957
+    ],
+    [
+     34.5561,
+     0.5
+    ],
+    [
+     35.1461,
+     0.5
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/animals/rats-squeaking.mp3"
+   ]
+  },
+  "brt": {
+   "pack": "nekr",
+   "category": "creatures",
+   "gain": 0.16,
+   "loop": false,
+   "note": "ανάσα στο σκοτάδι",
+   "variations": 1,
+   "segments": [
+    [
+     35.7361,
+     6.9419
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/monsters/creature-breathing.mp3"
+   ]
+  },
+  "KNK": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 2.1,
+   "loop": false,
+   "note": "το βίαιο χτύπημα στην πόρτα. Μόνο στον πρόλογο",
+   "variations": 1,
+   "segments": [
+    [
+     0.06,
+     1.9998
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/house/door-slam-2.mp3",
+    "hal:src/sounds/sfx/house/knocking-on-door-2.mp3",
+    "meta:corpora/oculus-audio-pack/ogg/DOORHdwr_FrontDoorLock_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/DOORWood_FrontDoorClose_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalObjDrop_OS_02.ogg"
+   ]
+  },
+  "knk": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.3,
+   "loop": false,
+   "note": "σιγανό χτύπημα",
+   "variations": 2,
+   "segments": [
+    [
+     2.1498,
+     0.4999
+    ],
+    [
+     2.7396,
+     0.4972
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/house/knocking-on-door.mp3"
+   ]
+  },
+  "bre": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.085,
+   "loop": true,
+   "note": "η ανάσα του πατέρα, αδύναμη",
+   "variations": 1,
+   "segments": [
+    [
+     3.4868,
+     10.6
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/HMNBrth_MaleBreathing_OS_01.ogg"
+   ]
+  },
+  "lat": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.34,
+   "loop": false,
+   "note": "ο σύρτης",
+   "variations": 1,
+   "segments": [
+    [
+     14.2468,
+     2.0721
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/DOORHdwr_FrontDoorLock_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/MECHLock_DoorUnlockKey_OS_01.ogg"
+   ]
+  },
+  "clo": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.22,
+   "loop": false,
+   "note": "κουβέρτα, ρούχο",
+   "variations": 3,
+   "segments": [
+    [
+     16.4089,
+     0.6688
+    ],
+    [
+     17.1677,
+     0.9987
+    ],
+    [
+     18.2563,
+     0.8814
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_03.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_04.ogg"
+   ]
+  },
+  "lea": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.3,
+   "loop": false,
+   "note": "δέρμα, θηκάρι",
+   "variations": 1,
+   "segments": [
+    [
+     19.2278,
+     1.4393
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherOpen_OS_01.ogg"
+   ]
+  },
+  "stl": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.14,
+   "loop": false,
+   "note": "η λεπίδα βγαίνει λίγο. Η ίδια υπογραφή με το swd",
+   "variations": 1,
+   "segments": [
+    [
+     20.7571,
+     1.27
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_MetalObjDrop_OS_03.ogg"
+   ]
+  },
+  "plk": {
+   "pack": "prol",
+   "category": "cinematic",
+   "gain": 0.95,
+   "loop": false,
+   "note": "η σάπια σανίδα σπάει",
+   "variations": 1,
+   "segments": [
+    [
+     22.1171,
+     1.586
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/DOORWood_FrontDoorClose_OS_01.ogg",
+    "zom:sounds/real/gore_bone_1.ogg",
+    "zom:sounds/real/gore_bone_4.ogg"
+   ]
+  },
+  "oar": {
+   "pack": "prol",
+   "category": "environment",
+   "gain": 0.34,
+   "loop": false,
+   "note": "κουπί",
+   "variations": 2,
+   "segments": [
+    [
+     23.7931,
+     2.9098
+    ],
+    [
+     26.7928,
+     3.4219
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/BOATRow_RowboatOarRowing_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/BOATRow_RowboatOarRowing_OS_03.ogg"
+   ]
+  },
+  "crk": {
+   "pack": "prol",
+   "category": "environment",
+   "gain": 0.2,
+   "loop": false,
+   "note": "ξύλο που τρίζει",
+   "variations": 5,
+   "segments": [
+    [
+     30.3047,
+     0.6466
+    ],
+    [
+     31.0413,
+     0.65
+    ],
+    [
+     31.7813,
+     0.65
+    ],
+    [
+     32.5213,
+     0.5003
+    ],
+    [
+     33.1116,
+     3.4065
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/house/creaky-door-3.mp3",
+    "hal:src/sounds/sfx/house/floorboard-creaks.mp3"
+   ]
+  },
+  "lap": {
+   "pack": "prol",
+   "category": "environment",
+   "gain": 0.5,
+   "loop": true,
+   "note": "νερό που χτυπά στο ξύλο και στην όχθη",
+   "variations": 1,
+   "segments": [
+    [
+     36.768,
+     15.0
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/AMBLake_LakeShore_LOOP_01.ogg"
+   ]
+  },
+  "vro": {
+   "pack": "prol",
+   "category": "environment",
+   "gain": 0.16,
+   "loop": true,
+   "note": "ψιχάλα σε καλάμια",
+   "variations": 1,
+   "segments": [
+    [
+     52.088,
+     10.0
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/RAINVege_ForestRain_LOOP_01.ogg"
+   ]
+  },
+  "anv": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.16,
+   "loop": false,
+   "note": "σιδεράς, μακριά",
+   "variations": 3,
+   "segments": [
+    [
+     0.06,
+     0.9244
+    ],
+    [
+     1.0744,
+     0.7728
+    ],
+    [
+     1.9372,
+     0.7969
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/METLImpt_HammerAnvilAmbient_OS_01.ogg"
+   ]
+  },
+  "hor": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.13,
+   "loop": false,
+   "note": "άλογο",
+   "variations": 1,
+   "segments": [
+    [
+     2.824,
+     1.2533
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/ANMLHors_HorseNeighAmbient_OS_01.ogg"
+   ]
+  },
+  "hen": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.16,
+   "loop": false,
+   "note": "κότες",
+   "variations": 2,
+   "segments": [
+    [
+     4.1673,
+     1.3
+    ],
+    [
+     5.5573,
+     1.3
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/BIRDFowl_Chicken_OS_01.ogg"
+   ]
+  },
+  "dog": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.15,
+   "loop": false,
+   "note": "σκύλος, μακριά",
+   "variations": 2,
+   "segments": [
+    [
+     6.9473,
+     0.9058
+    ],
+    [
+     7.9431,
+     0.8749
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/ANMLDog_DogBark_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/ANMLDog_DogBark_OS_02.ogg"
+   ]
+  },
+  "pro": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.17,
+   "loop": false,
+   "note": "πρόβατα",
+   "variations": 2,
+   "segments": [
+    [
+     8.908,
+     0.9296
+    ],
+    [
+     9.9277,
+     0.8453
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/ANMLFarm_Sheep_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/ANMLFarm_Sheep_OS_02.ogg"
+   ]
+  },
+  "tro": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.1,
+   "loop": false,
+   "note": "κουδούνια κοπαδιού στο βουνό",
+   "variations": 2,
+   "segments": [
+    [
+     10.863,
+     1.1726
+    ],
+    [
+     12.1256,
+     1.2041
+    ]
+   ],
+   "sources": [
+    "vcsl:Idiophones/Struck Idiophones/Cowbells/Cowbell1_Normal_v2_rr1_Mid.wav",
+    "vcsl:Idiophones/Struck Idiophones/Cowbells/Cowbell2_Normal_v2_rr1_Mid.wav"
+   ]
+  },
+  "pap": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.15,
+   "loop": false,
+   "note": "πάπια στη λιμνοθάλασσα",
+   "variations": 1,
+   "segments": [
+    [
+     13.4197,
+     2.4778
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/BIRDFowl_Duck_OS_01.ogg"
+   ]
+  },
+  "kor": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.13,
+   "loop": false,
+   "note": "κοράκια",
+   "variations": 2,
+   "segments": [
+    [
+     15.9874,
+     1.9
+    ],
+    [
+     17.9774,
+     1.9
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/animals/crows-cawing-2.mp3",
+    "hal:src/sounds/sfx/animals/crows-cawing-3.mp3"
+   ]
+  },
+  "kou": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.15,
+   "loop": false,
+   "note": "κουκουβάγια",
+   "variations": 2,
+   "segments": [
+    [
+     19.9674,
+     3.7995
+    ],
+    [
+     23.857,
+     3.2
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/animals/owl-hoot-2.mp3",
+    "hal:src/sounds/sfx/animals/owl-hoot.mp3"
+   ]
+  },
+  "lyk": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.1,
+   "loop": false,
+   "note": "λύκος, πολύ μακριά",
+   "variations": 1,
+   "segments": [
+    [
+     27.147,
+     6.5
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/werewolves/wolf-howl-3.mp3"
+   ]
+  },
+  "pri": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.1,
+   "loop": false,
+   "note": "πριόνι μαραγκού",
+   "variations": 1,
+   "segments": [
+    [
+     33.737,
+     2.7
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/TOOLHand_WoodCutSaw_OS_01.ogg"
+   ]
+  },
+  "kam": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.13,
+   "loop": false,
+   "note": "καμπάνα από την πόλη",
+   "variations": 1,
+   "segments": [
+    [
+     36.527,
+     5.6994
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/weather-bells/church-bell-toll-4.mp3"
+   ]
+  },
+  "aly": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.17,
+   "loop": false,
+   "note": "αλυσίδες",
+   "variations": 2,
+   "segments": [
+    [
+     42.3164,
+     3.2
+    ],
+    [
+     45.6064,
+     3.1965
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CHAINMvmt_ChainsCreepy_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CHAINMvmt_ChainsCreepy_OS_02.ogg"
+   ]
+  },
+  "grt": {
+   "pack": "topo",
+   "category": "horror",
+   "gain": 0.11,
+   "loop": false,
+   "note": "κάτι ξύνει",
+   "variations": 2,
+   "segments": [
+    [
+     48.8928,
+     3.3607
+    ],
+    [
+     52.3435,
+     2.9415
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/METLFric_ScratchCreepy_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/METLFric_ScratchCreepy_OS_02.ogg"
+   ]
+  },
+  "pla": {
+   "pack": "topo",
+   "category": "horror",
+   "gain": 0.14,
+   "loop": false,
+   "note": "κάτι αναπνέει, πίσω από τοίχο",
+   "variations": 2,
+   "segments": [
+    [
+     55.375,
+     5.2683
+    ],
+    [
+     60.7334,
+     3.0679
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CREAMnstr_CreatureCreepy_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CREAMnstr_CreatureCreepy_OS_02.ogg"
+   ]
+  },
+  "das": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.5,
+   "loop": true,
+   "note": "δάσος της ημέρας",
+   "variations": 1,
+   "segments": [
+    [
+     64.0513,
+     14.0
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/AMBForst_Forest_LOOP_01.ogg"
+   ]
+  },
+  "nyx": {
+   "pack": "topo",
+   "category": "environment",
+   "gain": 0.5,
+   "loop": true,
+   "note": "νύχτα στο ύπαιθρο",
+   "variations": 1,
+   "segments": [
+    [
+     78.3713,
+     12.0
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/AMBForst_Night_LOOP_01.ogg"
+   ]
+  },
+  "uMv": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.07,
+   "loop": false,
+   "note": "πέρασμα πάνω από επιλογή",
+   "variations": 2,
+   "segments": [
+    [
+     0.06,
+     0.2851
+    ],
+    [
+     0.4351,
+     0.2687
+    ]
+   ],
+   "sources": [
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_C6_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
+   ]
+  },
+  "uOk": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.17,
+   "loop": false,
+   "note": "επιβεβαίωση",
+   "variations": 1,
+   "segments": [
+    [
+     0.7937,
+     1.0547
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
+   ]
+  },
+  "uNo": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.15,
+   "loop": false,
+   "note": "πίσω, ακύρωση",
+   "variations": 1,
+   "segments": [
+    [
+     1.9384,
+     1.1203
+    ]
+   ],
+   "sources": [
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
+   ]
+  },
+  "uEr": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.16,
+   "loop": false,
+   "note": "δεν γίνεται",
+   "variations": 1,
+   "segments": [
+    [
+     3.1487,
+     0.5907
+    ]
+   ],
+   "sources": [
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D4_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Woodblock/wood_click_pp_rr1.wav"
+   ]
+  },
+  "uOp": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.3,
+   "loop": false,
+   "note": "ο ντορβάς ανοίγει",
+   "variations": 1,
+   "segments": [
+    [
+     3.8294,
+     1.1792
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherOpen_OS_01.ogg",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav"
+   ]
+  },
+  "uCl": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.28,
+   "loop": false,
+   "note": "ο ντορβάς κλείνει",
+   "variations": 1,
+   "segments": [
+    [
+     5.0986,
+     0.7108
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/OBJBag_KnapsackLeatherClose_OS_01.ogg"
+   ]
+  },
+  "uEq": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.26,
+   "loop": false,
+   "note": "φοράς κάτι",
+   "variations": 1,
+   "segments": [
+    [
+     5.8994,
+     0.8517
+    ]
+   ],
+   "sources": [
+    "grim:game/assets/audio/equip_item.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_MovementWithGear_OS_02.ogg",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav"
+   ]
+  },
+  "uGt": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.24,
+   "loop": false,
+   "note": "μαζεύεις κάτι",
+   "variations": 2,
+   "segments": [
+    [
+     6.8411,
+     1.1069
+    ],
+    [
+     8.038,
+     1.0966
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/CLOTHMvmt_ClothingMovement_OS_02.ogg",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav"
+   ]
+  },
+  "uRr": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.36,
+   "loop": false,
+   "note": "σπάνιο εύρημα",
+   "variations": 1,
+   "segments": [
+    [
+     9.2246,
+     2.4093
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
+    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav"
+   ]
+  },
+  "uCh": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.42,
+   "loop": false,
+   "note": "σεντούκι",
+   "variations": 1,
+   "segments": [
+    [
+     11.7239,
+     2.2026
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/house/creaky-door-3.mp3",
+    "meta:corpora/oculus-audio-pack/ogg/DOORWood_FrontDoorClose_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJLug_CaseOpen_OS_01.ogg",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#5_v2_RR1.wav"
+   ]
+  },
+  "uHe": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.28,
+   "loop": false,
+   "note": "γιατρειά",
+   "variations": 1,
+   "segments": [
+    [
+     14.0164,
+     1.6184
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v2_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#5_v2_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v2_RR1.wav",
+    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_C6_r01_main.wav"
+   ]
+  },
+  "uSv": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.34,
+   "loop": false,
+   "note": "εικονοστάσι, σώσιμο",
+   "variations": 1,
+   "segments": [
+    [
+     15.7249,
+     3.4323
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav",
+    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav"
+   ]
+  },
+  "uLv": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.44,
+   "loop": false,
+   "note": "επίπεδο",
+   "variations": 1,
+   "segments": [
+    [
+     19.2472,
+     2.6376
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_3.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
+    "vcsl:Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav"
+   ]
+  },
+  "uQa": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.34,
+   "loop": false,
+   "note": "νέα αποστολή",
+   "variations": 1,
+   "segments": [
+    [
+     21.9748,
+     3.3025
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v2_RR1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav"
+   ]
+  },
+  "uQd": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.44,
+   "loop": false,
+   "note": "τέλος αποστολής",
+   "variations": 1,
+   "segments": [
+    [
+     25.3673,
+     2.8678
+    ]
+   ],
+   "sources": [
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D3_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v3_RR1.wav",
+    "vcsl:Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_G#4_v3_RR1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_G#5_r01_main.wav",
+    "vcsl:Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav"
+   ]
+  },
+  "uPg": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.34,
+   "loop": false,
+   "note": "σελίδα",
+   "variations": 2,
+   "segments": [
+    [
+     28.325,
+     0.55
+    ],
+    [
+     28.965,
+     0.55
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/PAPRHndl_BookPageTurns_OS_01.ogg"
+   ]
+  },
+  "uCo": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.24,
+   "loop": false,
+   "note": "γρόσια",
+   "variations": 1,
+   "segments": [
+    [
+     29.605,
+     0.5426
+    ]
+   ],
+   "sources": [
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinDrop_OS_01.ogg",
+    "meta:corpora/oculus-audio-pack/ogg/OBJCoin_CoinsUI_LOOP_01.ogg"
+   ]
+  },
+  "uBd": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.3,
+   "loop": false,
+   "note": "πάθηση",
+   "variations": 1,
+   "segments": [
+    [
+     30.2377,
+     1.6217
+    ]
+   ],
+   "sources": [
+    "vcsl:Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass4_D5_Slow_2_Main.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Chimes/sus_C4_r01_main.wav"
+   ]
+  },
+  "uBl": {
+   "pack": "meno",
+   "category": "interface",
+   "gain": 0.5,
+   "loop": false,
+   "note": "σημαντική στιγμή. Παίρνει τη θέση της παλιάς συνθετικής καμπάνας",
+   "variations": 1,
+   "segments": [
+    [
+     31.9494,
+     3.5
+    ]
+   ],
+   "sources": [
+    "hal:src/sounds/sfx/weather-bells/church-bell-toll-4.mp3",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+    "vcsl:Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav"
+   ]
+  }
+ }
+}

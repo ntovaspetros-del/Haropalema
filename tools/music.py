@@ -67,6 +67,18 @@ def stick(v=0): t=np.arange(int(.16*SR))/SR; x=bp(rng.normal(size=len(t)),900+30
 def tek(v=0): t=np.arange(int(.12*SR))/SR; x=hp(rng.normal(size=len(t)),4200)*np.exp(-t/(.012+.012*v)); return x/np.abs(x).max()
 @lru_cache(None)
 def snare(): t=np.arange(int(.3*SR))/SR; x=.8*hp(rng.normal(size=len(t)),900)*np.exp(-t/.07)+.9*np.sin(2*np.pi*(175+70*np.exp(-t/.015))*t)*np.exp(-t/.07); x=np.tanh(1.5*x); return x/np.abs(x).max()
+# ---------- ηχογραφημένα κρουστά και χορδή μέσα στα ίδια κομμάτια (organa.py). Οι νότες, οι χρόνοι και οι εντάσεις δεν αλλάζουν, μόνο το σώμα του ήχου
+import os
+sys.path.insert(0,os.path.join(os.getcwd(),'tools')); import organa as OG
+_d,_s,_t,_n,_p=daouli,stick,tek,snare,pluck
+def _mx(a,ka,b,kb,T): n=max(len(a),len(b)); y=np.zeros(n); y[:len(a)]+=ka*a; y[:len(b)]+=kb*b; y=y[:int(T*SR)]; k=min(len(y),int(.06*SR)); y[-k:]*=np.linspace(1,0,k); return y/np.abs(y).max()
+def daouli(v=0): return _mx(_mx(OG.dec(OG.big(OG.R.uniform(.55,.95),[1.22,1.42,1.10][v]),.26),1.,OG.dec(OG.frame(.8,'L',0,[.72,.84,.66][v]),.16),.55,.9),1.,_d(v),.45,.9)
+def stick(v=0): return _mx(OG.dec(OG.rope(OG.R.uniform(.5,.95),0,1.05+.12*v),.045),1.,_s(v),.35,.2)
+def tek(v=0): return _mx(OG.flt(OG.dec(OG.frame(OG.R.uniform(.3,.9),'S',1,1.9),.03+.02*v),1400,'high'),1.,_t(v),.45,.14)
+def snare(): return _mx(OG.dec(OG.rope(OG.R.uniform(.6,.95),1,1.),.10),1.,_n(),.4,.32)
+def pluck(sm,bright=.5,dur=3.2,var=0):
+    if not -14<=sm<=22: return _p(sm,bright,dur,var)
+    x=OG.strum(50+sm,3 if bright>.5 else 2); x=x*np.exp(-np.arange(len(x))/SR/1.6); x=peak(peak(x,115,3,.4),235,4,.5); n=int(dur*SR); return _mx(x[:n],.62,_p(sm,bright,dur,var),.62,dur)
 @lru_cache(None)
 def bass(sm,dur=.24,op=1.):
     """dark wave μπάσο με chorus"""
