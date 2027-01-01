@@ -219,7 +219,7 @@ function reaper(e, dt, d, a, turn, go, sw, live) {
 }
 
 /* ---------- ήρωας ---------- */
-const hero = rig('k'); hero.g.scale.setScalar(1.24); scene.add(hero.g); // λίγο μεγαλύτερος για να διαβάζεται
+const hero = rig('k'); hero.tx9 = yfes(hero.mat, 'iroas', 2048); hero.g.scale.setScalar(1.24); scene.add(hero.g); // λίγο μεγαλύτερος για να διαβάζεται
 const mouse = { x: 0, y: 0, down: false, right: false, wx: 0, wz: 0, tgt: null, seen: false }, key = {}, stick = { x: 0, y: 0, on: false }; let touch = false, hitHold = false;
 const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0), v2 = new T.Vector2(), v3 = new T.Vector3();
 function aim() { if (touch) { let b = null, q = 9; for (const e of E) if (e.st !== 'dead') { const d = dist(e, P); if (d < q) { q = d; b = e } } mouse.tgt = b; mouse.wx = b ? b.x : P.x + Math.sin(P.a) * 5; mouse.wz = b ? b.z : P.z + Math.cos(P.a) * 5; return } ray.setFromCamera(v2.set(mouse.x / W * 2 - 1, 1 - mouse.y / H * 2), cam); if (ray.ray.intersectPlane(ground, v3)) { mouse.wx = v3.x; mouse.wz = v3.z } let b = null, q = 1e9; for (const e of E) if (e.st !== 'dead') { v3.set(e.x, e.sc * .8, e.z).project(cam); const px = (v3.x + 1) / 2 * W, py = (1 - v3.y) / 2 * H, d = hyp(px - mouse.x, (py - mouse.y) * .7), R = 46 * e.sc * (H / 800) / zoom; if (d < R && d < q) { q = d; b = e } } mouse.tgt = b }

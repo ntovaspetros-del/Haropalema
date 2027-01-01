@@ -70,14 +70,15 @@ const [SKIN, CLOTH, LEATHER, STONE, METAL, FUR, BONE, SCALE, PLASTER, WOOD] = [0
 const loadT = (u, srgb) => { const t = new T.TextureLoader().load(u); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = Math.min(COARSE ? 2 : 16, renderer.capabilities.getMaxAnisotropy()); if (srgb) t.encoding = T.sRGBEncoding; return t };
 const detail = { value: loadT('detail.png') }, leafT = { value: null }, windU = { value: 0 }, stepU = { value: new T.Vector2() };
 function real(m) {
-  m.onBeforeCompile = s => {
+  m.onBeforeCompile = s => { const TX = !!(m.defines && m.defines.TEX7); // χαρακτήρας με δικές του υφές (yfes/): το χρώμα ανά κορυφή και ο γενικός κόκκος δεν μετρούν
     s.uniforms.tD = detail; s.uniforms.gv = gvU; s.uniforms.wt = windU; s.uniforms.tL = leafT;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aM,aO;attribute vec3 aL,aC;uniform float gv,wt;flat varying float vM;varying float vO,vD;varying vec3 vQ,vQN,vW7,vL;').replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvL=vec3(0.,0.,-1.);vD=1.;bool lv7=aM>19.5,st7=gv>.5&&(lv7||(aL.z<-.2&&aL.z>-.4));if(st7){vec3 n7=vec3(aL.xy,1.-abs(aL.x)-abs(aL.y));if(n7.z<0.)n7.xy=(1.-abs(n7.yx))*vec2(n7.x<0.?-1.:1.,n7.y<0.?-1.:1.);n7=normalize(n7);if(lv7){float z7=mod(aL.z,64.),c7=floor(z7/8.);vD=(fract(z7)-.02)/.96;vL=vec3(mod(c7,2.)-.5,floor(c7/2.)*.5-.5,mod(floor(z7),8.));objectNormal=normalize(mix(objectNormal,n7,.82));}else objectNormal=n7;}').replace('#include <project_vertex>', '#include <project_vertex>\nvW7=(modelMatrix*vec4(transformed,1.)).xyz;if(gv>.5?(aL.z<-1.5||(aM>19.5&&fract(aL.z)<.57)):((aL.z<-.5&&aL.z>-1.5)||aL.z>63.9))gl_Position=vec4(0.,0.,-2.,1.);').replace('#include <begin_vertex>', '#include <begin_vertex>\nif(st7)transformed=aC;vQ=position;vQN=normal;vM=aM;vO=aO;if(aM>19.5&&gv>.5){float w7=wt*1.25+position.x*1.3+position.z*1.7;transformed+=vec3(sin(w7),sin(w7*1.7+2.)*.4,cos(w7*.83))*.022+vec3(1.,0.,.6)*sin(wt*.55+position.y*.5)*.018*max(position.y-1.,0.);}');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 uniform sampler2D tD;flat varying float vM;varying float vO;varying vec3 vQ,vQN,vW7,vL;varying float vD;uniform float gv;uniform sampler2D tL;bool lf7=false;float dH;
 const float dK[11]=float[11](2.6,4.5,2.2,.62,2.,3.2,3.,3.6,.34,.75,1.);const float dA[11]=float[11](.30,.34,.45,.62,.5,.75,.45,.5,.55,.8,0.);const float dB[11]=float[11](.004,.007,.010,.055,.003,.02,.006,.012,.03,.045,0.);const float dR[11]=float[11](.52,.92,.55,.86,.34,.8,.6,.3,.93,.8,.16);
 float wv7(vec2 p){float w=fwidth(p.x)+fwidth(p.y);return mix(sin(p.x)*sin(p.y)*.5+.5,.5,smoothstep(1.,2.6,w));}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
+      .replace('#include <color_fragment>', TX ? `#include <color_fragment>
+vec3 or7=texture2D(tO7,vUv).rgb;oc7=or7.r;dH=.5;float aK=0.,bK=0.,rK=.5;int k=int(clamp(vM+.5,0.,10.));if(or7.b>.5)k=4;diffuseColor.rgb=diffuse*sampledDiffuseColor.rgb*mix(.35,1.,oc7);{float l7=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(l7),diffuseColor.rgb,mix(1.,.86,gv));}` : `#include <color_fragment>
 float vm7=vM;vec4 lt7=vec4(1.);
 #ifndef NOLF
 if(vM>19.5){vm7=vM-20.;if(gv>.5){lf7=true;float c7=floor(vL.z+.5);vec2 q7=clamp(vL.xy+.5,.004,.996);lt7=texture2D(tL,(vec2(mod(c7,4.),floor(c7/4.))+q7)*vec2(.25,.5));if((lt7.a-.5)/max(fwidth(lt7.a),.08)+.62<.5)discard;}}
@@ -106,8 +107,8 @@ float mx7=max(o7.r,max(o7.g,o7.b)),ch7=(mx7-min(o7.r,min(o7.g,o7.b)))/max(mx7,.0
 if(k==3||k==8||k==9){float r7=(1.-smoothstep(.0,.95,vW7.y-.55*m7))*step(-.4,vW7.y);diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.55,.50),r7*.8);float st=smoothstep(.50,.80,m7)*smoothstep(3.2,.4,vW7.y);diffuseColor.rgb*=1.-.28*st;}
 if(k==8)diffuseColor.rgb*=mix(vec3(.80,.86,.92),vec3(1.02,1.,.96),smoothstep(.35,.65,g7))*(.80+.35*m7);
 diffuseColor.rgb*=.80+.34*dH;}`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(rK+(.5-dH)*.45,.12,1.);if(gv>.5){roughnessFactor=k==4?clamp(.46+(.5-dH)*.5,.3,.8):k==0?.60:k==2?clamp(.66+(.5-dH)*.4,.45,1.):k==9?clamp(.86+(.5-dH)*.3,.6,1.):max(roughnessFactor,.78);if(lf7)roughnessFactor=.58;}')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=k==4?.82:0.;')
+      .replace('#include <roughnessmap_fragment>', TX ? 'float roughnessFactor=or7.g;' : 'float roughnessFactor=clamp(rK+(.5-dH)*.45,.12,1.);if(gv>.5){roughnessFactor=k==4?clamp(.46+(.5-dH)*.5,.3,.8):k==0?.60:k==2?clamp(.66+(.5-dH)*.4,.45,1.):k==9?clamp(.86+(.5-dH)*.3,.6,1.):max(roughnessFactor,.78);if(lf7)roughnessFactor=.58;}')
+      .replace('#include <metalnessmap_fragment>', TX ? 'float metalnessFactor=or7.b;' : 'float metalnessFactor=k==4?.82:0.;')
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(lf7)normal*=faceDirection;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 if(!lf7){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*bK,hy=dFdy(dH)*bK;vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dd=dot(sx,r1);vec3 gr=sign(dd)*(hx*r1+hy*r2);normal=normalize(max(abs(dd),1e-9)*normal-gr);}`)
       .replace('#include <lights_fragment_maps>', COARSE ? T.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance(', 'if(k==4||k==10||k==7)radiance += getIBLRadiance(').replace('#ifdef USE_CLEARCOAT', 'if(k!=4&&k!=10&&k!=7)radiance+=iblIrradiance*RECIPROCAL_PI*.8;\n\t#ifdef USE_CLEARCOAT') : '#include <lights_fragment_maps>')
@@ -116,6 +117,7 @@ if(!lf7){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hx=dFdx(dH)*
 material.clearcoat=saturate(k==4?.75:k==2?.5:k==7?.9:k==6?.35:k==9?.14:k==0?.1:k==10?1.:0.)*vO*(.55+.9*dH);material.clearcoat*=1.-gv;material.clearcoatRoughness=k==4?.12:k==10?.05:k==7?.1:k==2?.24:.34;
 #endif`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nif(lf7){float b7=saturate(-dot(geometry.normal,directionalLights[0].direction)*.7+.3);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.10,.125,.15)*(.5+vD);reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.2,1.12,.55)*directionalLights[0].color*b7*.075*vD;}\nreflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=vO*vO;reflectedLight.directSpecular*=vO*mix(1.,k==4?1.1:k==0?.55:.42,gv);if(lf7){reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.35;reflectedLight.directDiffuse*=.88;}\n#ifdef SKN\n{float fr=1.-saturate(dot(geometry.normal,geometry.viewDir));fr*=fr*fr;reflectedLight.indirectDiffuse+=diffuseColor.rgb*(k==0?vec3(.60,.34,.26):vec3(.30,.33,.38))*fr*vO*.55;if(k==0)reflectedLight.directDiffuse*=vec3(1.05,.99,.95);}\n#endif');
+    if (TX) { s.uniforms.tO7 = { value: m.userData.tO7 }; s.fragmentShader = s.fragmentShader.replace(/\bvO\b/g, 'oc7').replace('varying float oc7;', 'varying float vO;uniform sampler2D tO7;float oc7;') }
   }; m.customProgramCacheKey = () => 'real'; return m;
 }
 // νυχτερινός ουρανός για αντανακλάσεις
@@ -516,7 +518,7 @@ for (const k in MODELS) {
   const u16 = L => { const v = new Uint16Array(L); let q = 0; for (let i = 0; i < L; i++) { const z = b[at + i] | b[at + L + i] << 8; q += z >> 1 ^ -(z & 1); v[i] = q } at += L * 2; return v }, u8 = () => { const v = new Uint8Array(n); let q = 0; for (let i = 0; i < n; i++) v[i] = q = q + b[at + i] & 255; at += n; return v };
   const Q = [u16(n), u16(n), u16(n)], O = Array.from({ length: 12 }, u8), X = u16(ni), Y = u16(nj), p = new Float32Array(n * 3), nr = new Int8Array(n * 4), c = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4), m = new Float32Array(n);
   for (let i = 0; i < n; i++) { for (let j = 0; j < 3; j++) { p[i * 3 + j] = B[j] + Q[j][i] / 16383 * (B[j + 3] - B[j]); nr[i * 4 + j] = O[j][i]; c[i * 3 + j] = LIN[O[4 + j][i]] } m[i] = O[7][i]; si[i * 4] = O[8][i]; si[i * 4 + 1] = O[9][i]; sw[i * 4] = O[10][i]; sw[i * 4 + 1] = 255 - O[10][i] }
-  const g = new T.BufferGeometry(), A = (k, a, s, z) => g.setAttribute(k, new T.BufferAttribute(a, s, z)); A('position', p, 3); g.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(nr, 4), 3, 0, true)); A('color', c, 3); A('aM', m, 1); A('aO', O[3], 1, true); A('skinIndex', si, 4); A('skinWeight', sw, 4, true); g.setIndex(new T.BufferAttribute(X, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 3); G['m_' + k] = g;
+  const g = new T.BufferGeometry(), A = (k, a, s, z) => g.setAttribute(k, new T.BufferAttribute(a, s, z)); A('position', p, 3); g.setAttribute('normal', new T.InterleavedBufferAttribute(new T.InterleavedBuffer(nr, 4), 3, 0, true)); A('color', c, 3); A('aM', m, 1); A('aO', O[3], 1, true); A('skinIndex', si, 4); A('skinWeight', sw, 4, true); g.setIndex(new T.BufferAttribute(X, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, 1, 0), 3); G['m_' + k] = g; if (at < b.length) { const U = u16(n), W = u16(n), t = new Float32Array(n * 2); for (let i = 0; i < n; i++) { t[i * 2] = U[i] / 16383; t[i * 2 + 1] = W[i] / 16383 } A('uv', t, 2) } // ξεδίπλωμα, σε όσους έχουν υφές
   const l = new T.BufferGeometry(); for (const a of ['position', 'skinIndex', 'skinWeight']) l.setAttribute(a, g.attributes[a]); l.setIndex(new T.BufferAttribute(Y, 1)); l.boundingSphere = g.boundingSphere; G['l_' + k] = l; // για τη σκιά
 }
 delete window.MODELS;
@@ -556,6 +558,11 @@ function rig(kind) {
   if (kind === 's') { o.J = J; gear(o) }
   if (kind === 'x') hold('sc', G.scythe, 'eR', .02, -.45, .02, -.25);
   o.J = J; return o;
+}
+// Υφές χαρακτήρα: albedo, normal, και AO-τραχύτητα-μέταλλο σε μία εικόνα. Ψήνονται με το tools/psisimo.sh. Ώσπου να κατέβουν φαίνονται τα παλιά χρώματα ανά κορυφή
+function yfes(mat, name, big) {
+  const q = COARSE ? 512 : big, get = (k, srgb) => new Promise((ok, no) => new T.TextureLoader().load(`yfes/${name}_${k}${q}.webp`, t => { t.flipY = false; if (srgb) t.encoding = T.sRGBEncoding; t.anisotropy = Math.min(COARSE ? 2 : 8, renderer.capabilities.getMaxAnisotropy()); ok(t) }, undefined, no));
+  return Promise.all([get('a', 1), get('n'), get('o')]).then(([a, n, o]) => { mat.map = a; mat.normalMap = n; mat.userData.tO7 = o; mat.defines.TEX7 = 1; mat.needsUpdate = true }).catch(() => { })
 }
 // ό,τι δεν ορίζει η στάση στο game.js: γόνατα, αγκώνες, ουρά, ελάχιστο άνοιγμα χεριών
 function flex(o, t) {

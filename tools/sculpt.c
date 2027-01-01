@@ -14,7 +14,10 @@ return mix(mix(mix(H(0,0,0),H(1,0,0),a),mix(H(0,1,0),H(1,1,0),a),b),mix(mix(H(0,
 static inline float N(V p,float s){return ns(v(p.x*s+50,p.y*s+50,p.z*s+50));}
 enum{SKIN,CLOTH,LEATHER,STONE,METAL,FUR,BONE,SCALE,EYE=10};
 enum{HIP,BODY,HEAD,AL,AR,EL,ER,LL,LR,KL,KR,X1,X2,X3,X4};
-static float D;static int rec,np,npt;static struct{float d;int b,c,m;float e;}L[200],PT[60];static float skirtT;
+#ifndef TL
+#define TL
+#endif // στο ψήσιμο κάθε νήμα έχει τα δικά του (psisimo.h)
+static TL float D;static TL int rec,np,npt;static TL struct{float d;int b,c,m;float e;}L[200],PT[60];static TL float skirtT;
 static inline float smin(float a,float b,float k){if(k<=0)return mn(a,b);float h=mx(k-fabsf(a-b),0)/k;return mn(a,b)-h*h*k*.25f;}
 static void U(float d,int b,int c,int m,float k){if(rec){L[np].d=d;L[np].b=b;L[np].c=c;L[np].m=m;np++;}D=smin(D,d,k);}
 static void CUT(float d,float k){D=-smin(-D,d,k);}
