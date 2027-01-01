@@ -1,0 +1,1 @@
+[{"n":"z","noshot":1,"js":"()=>{const o=[];for(const p of ['vasiladi','dexameni','simios'])dress9(p);toVas();spawn('θ',P.x+2,P.z+2);spawn('ζ',P.x+3,P.z+2);for(const k in KITG){const N=KITG[k].attributes.normal;let z=0;for(let i=0;i<N.count;i++)if(Math.abs(N.getX(i))+Math.abs(N.getY(i))+Math.abs(N.getZ(i))<.05)z++;o.push(k+':'+z+'/'+N.count)}clearFoes();return o}"}]
