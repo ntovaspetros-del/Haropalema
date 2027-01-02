@@ -8,7 +8,7 @@ def cb(w,n,e):
 cbf=CB(cb); SR=lib.espeak_Initialize(1,0,os.path.dirname(L.get_data_path()).encode() if not os.path.exists(L.get_data_path()+'/phontab') else L.get_data_path().encode(),0); print('ρυθμός',SR); lib.espeak_SetSynthCallback(cbf); print('φωνή',lib.espeak_SetVoiceByName(b'el'))
 def say(t,pitch,rate,rng):
     buf.clear(); lib.espeak_SetParameter(1,rate,0); lib.espeak_SetParameter(3,pitch,0); lib.espeak_SetParameter(4,rng,0); s=t.encode()+b'\0'; lib.espeak_Synth(s,len(s),0,0,0,1,None,None); lib.espeak_Synchronize(); x=np.concatenate(buf).astype(float); a=np.where(np.abs(x)>200)[0]; x=x[a[0]:a[-1]]; return x/np.abs(x).max()
-T='Ποιον απ τους δυό μας, θα σκοτώσεις, Ρωμιέ;'
+T='Δύο είμαστε, εδώ μέσα. Κι εσύ, ένας.'
 bpf=lambda x,a,b,o=2: sosfilt(butter(o,[a,b],'band',fs=SR,output='sos'),x); lpf=lambda x,f,o=2: sosfilt(butter(o,f,fs=SR,output='sos'),x); hpf=lambda x,f,o=2: sosfilt(butter(o,f,'high',fs=SR,output='sos'),x)
 a=say(T,34,128,42); b=say(T,8,122,20); n=int(len(a)*1.02); A=resample(a,n); 
 def low(x,k): y=resample(x,int(len(x)*k)); return y
