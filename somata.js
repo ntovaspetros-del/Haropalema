@@ -7,7 +7,7 @@ const SOM = {
 };
 const gaOf = {}; for (const k in SOM) { const s = SPEC[k]; gaOf[k] = { a: s.leg[1] - s.kn[1], b: s.kn[1] - XB.f, h: s.leg[1] - XB.f } }
 function soma7(e, dt, w) { // μετά τη στάση: τα πόδια από την πραγματική κίνηση, ο κορμός μοιρασμένος σε μέση και θώρακα
-  const J = e.J, o = SOM[e.k], B = J.body.rotation, k = 1 / e.sc; if (e.ph7 === undefined) Object.assign(e, { ph7: rnd(1), gt7: 0, br7: 0, vx7: 0, vz7: 0, ox7: e.x, oz7: e.z, ax7: 0, az7: 0, sd7: 1 });
+  const J = e.J, o = e.som9 || SOM[e.k], B = J.body.rotation, k = 1 / e.sc; if (e.ph7 === undefined) Object.assign(e, { ph7: rnd(1), gt7: 0, br7: 0, vx7: 0, vz7: 0, ox7: e.x, oz7: e.z, ax7: 0, az7: 0, sd7: 1 });
   if (dt > 0) { let vx = (e.x - e.ox7) / dt, vz = (e.z - e.oz7) / dt; const v = hyp(vx, vz); if (v > 11) { vx = e.vx7; vz = e.vz7 } const q = 1 - Math.exp(-dt * 11), nx = lerp(e.vx7, vx, q), nz0 = lerp(e.vz7, vz, q), a = 1 - Math.exp(-dt * 10); e.ax7 = lerp(e.ax7, (nx - e.vx7) / dt, a); e.az7 = lerp(e.az7, (nz0 - e.vz7) / dt, a); e.vx7 = nx; e.vz7 = nz0 } e.ox7 = e.x; e.oz7 = e.z;
   const s = Math.sin(e.a), c = Math.cos(e.a), f = (e.vx7 * s + e.vz7 * c) * k, r = (e.vx7 * c - e.vz7 * s) * k, n = Math.min(1, hyp(f, r) / 3.9), af = e.ax7 * s + e.az7 * c, ar = e.ax7 * c - e.az7 * s;
   const G9 = gait7(J, dt, f, r, n, { s: e, g: gaOf[e.k], zs: o.zs, xs: o.xs, cr: o.cr + (e.crb7 || 0), lim: o.lim, wd: o.wd, brake: f > .4 ? -af / 40 : 0 }), sw = G9.sw * o.sw, br = Math.sin(time * 1.6 + e.max), low = Math.sin(e.ph7 * TAU) * G9.g;
