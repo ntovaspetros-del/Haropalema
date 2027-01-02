@@ -102,7 +102,7 @@ SYL.ppr = { n: PAPA.n, run: 1, L: [
 ].map(e => [e[0], e[1], e[2], e[3], { run: n => syPapa(e) }]) };
 function syPapa(e) { startCine({}); const L = e[3](); run9(L, () => { S9({})(); sySet('ppr', e[0]); const m = syNext('ppr'); say(FILIKOS, 'Αρκετά για απόψε. Κάθε φορά που έρχεσαι, λέω πως θα μιλήσω λιγότερο.', [...(m ? [['Πες μου κι άλλα', () => syPapa(m)]] : []), ['Να σε αφήσω', bye]]) }) }
 { const e0 = ['rot', 'Όσα δεν σε ρώτησα', () => MEL9() && askLeft().length > 0 && SYL.ppr.L.slice(0, -1).every(q => syHas('ppr', q[0])), () => [page('Κάθισε μια στιγμή. Εκείνο το βράδυ μιλούσα μονάχα εγώ, κι εσένα δε σε ρώτησα σχεδόν τίποτα.', S9({ gest: 1 })), ...askLeft().map(i => askPage(i, ASK[i].q, S9({})))]]; e0[4] = { run: () => syPapa(e0) }; SYL.ppr.L.push(e0) }
-const papaHot = () => !isFilikos() || (!ZYG.st && zygReady()) || ZYG.st === 9 || (ZYG.st > 9 && (!FILO.vs || FILO.dx === 4 || FILO.dx === 5));
+const papaHot = () => !isFilikos() || (!ZYG.st && zygReady()) || ZYG.st === 9 || (ZYG.st > 9 && (!FILO.vs || FILO.dx === 4 || FILO.dx === 5 || FILO.vs > 3 && FILO.sy < 2));
 { const om = FILIKOS.mark, ot = FILIKOS.talk; FILIKOS.mark = () => om() || (papaHot() ? (isFilikos() ? '!' : '') : syNext('ppr') ? '…' : ''); FILIKOS.talk = n => { const e = !papaHot() && syNext('ppr'); e ? syPapa(e) : ot(n) } }
 
 /* ---------- Ημερολόγιο: κουβέντες ---------- */
