@@ -16,7 +16,7 @@ function wall7(dt, x, z) { if (dt <= 0) return; const ax = (P.x - x) / dt, az = 
 function cut7(ma) { P.lag7 = P.atk; P.gap = -P.atk; P.atk = 0; P.rc7 = time; const v = S.ms * KIN.kick; P.vx = Math.sin(ma) * v; P.vz = Math.cos(ma) * v }
 
 // χωρίς κίνδυνο περπατά, με εχθρό κοντά τρέχει. walk: πόσο από την πλήρη ταχύτητα. Στη μάχη δεν αλλάζει τίποτα
-KIN.walk = .66; let wk9 = KIN.walk; function calm9(dt) { const hot = !!boss || P.hst > 0 || P.atk > 0 || P.shoot > 0 || time - (P.at7 || -9) < 2.5 || !!H8.r || E.some(e => e.st !== 'dead' && dist(e, P) < 12); wk9 = lerp(wk9, hot ? 1 : KIN.walk, 1 - Math.exp(-dt * (hot ? 9 : 2.2))); return hot && wk9 > .985 ? 1 : wk9 }
+KIN.walk = .74; let wk9 = KIN.walk; function calm9(dt) { const hot = !!boss || P.hst > 0 || P.atk > 0 || P.shoot > 0 || time - (P.at7 || -9) < 2.5 || !!H8.r || E.some(e => e.st !== 'dead' && dist(e, P) < 12); wk9 = lerp(wk9, hot ? 1 : KIN.walk, 1 - Math.exp(-dt * (hot ? 9 : 2.2))); return hot && wk9 > .985 ? 1 : wk9 }
 /* ---------- βηματισμός ---------- */
 let GA = { a: .44, b: .425, h: .865 }; // μηρός, κνήμη, ύψος γοφού πάνω από τον αστράγαλο
 function leg7(J, q, x, y, z, toe) { // πού πάει ο αστράγαλος ως προς τον γοφό, και πόσο δείχνουν κάτω τα δάχτυλα

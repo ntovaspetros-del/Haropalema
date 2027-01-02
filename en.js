@@ -3093,4 +3093,7 @@ const EN = {
   "Τα καντήλια στα νησάκια είχαν σβήσει, κι από τότε οι νεκροί δεν ησυχάζουν.": "The lamps on the islets had gone out, and since then the dead find no rest.",
   "Καμία ανοιχτή αποστολή.": "No open quest.",
   "Ο βαρκάρης αργεί": "The boatman is late",
+  "Το εικόνισμα": "The icon",
+  "Προσευχήσου:": "Pray at:",
+  "Προσευχήσου": "Pray",
 };
