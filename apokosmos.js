@@ -85,6 +85,8 @@ const grav9 = () => place === 'zygos' && Math.min(hyp(P.x - ZDI.tafoi.x, P.z - Z
 const eri7 = () => !!ZYG.andr && !ZYG.eri && ZYG.st < 10 && (place === 'zygos' || place === 'spilia') && !!songs.nekroi;
 { const old = song7; song7 = () => eri7() ? 'nekroi' : old() }
 let battle7 = () => eri7() ? 'nekroi' : battle9();
+// τρία θέματα μάχης στην ίδια κλίμακα. Κάθε καινούργια μάχη παίζει άλλο από την προηγούμενη
+const BTL9 = { L: ['battle', 'battle2', 'battle3'], k: rnd(3) | 0, t: -99 }; { const old = battle7; battle7 = () => { const s = old(); if (s !== 'battle') return s; if (time - BTL9.t > 2) BTL9.k = (BTL9.k + 1 + (rnd() < .5 ? 1 : 0)) % 3; BTL9.t = time; return BTL9.L[BTL9.k] } }
 // πόσο κοντά στη σπηλιά: 0 στους τάφους και πιο κάτω, 1 στο στόμα της και μέσα. Αφού σωθεί ο Νικόλας, μισή
 let eriV = () => 0; // το Βασιλάδι βάζει κι αυτό το δεύτερο στρώμα (retzep.js)
 let eriK = () => { const m = ZDI.spilia, k = place === 'spilia' ? 1 : clamp(1 - (hyp(P.x - m.x, P.z - m.z) - 4) / (hyp(ZDI.tafoi.x - m.x, ZDI.tafoi.z - m.z) + 4), 0, 1); return ZYG.st > 8 ? k * .45 : k };

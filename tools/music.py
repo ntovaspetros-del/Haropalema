@@ -421,10 +421,56 @@ def telos():
     for t0,sm,g in((0,0,.16),(.9,7,.12),(2.0,3,.14),(3.2,-5,.14),(3.9,2,.12),(5.0,7,.13),(6.2,8,.11),(6.9,3,.14),(8.1,0,.14),(9.3,-4,.12),(10.0,2,.12),(10.7,7,.12),(11.3,0,.12)): S.put(santouri(sm),t0*B,g,.35,.8)
     for t0 in(0,4,8): S.put(bell(-7,7),t0*B,.10,-.6,1.4)
     return S.mix(4.2,3600,1.,.085),S.n
+# ---------- 16. μάχη Β: βαρύ τσάμικο, έξι όγδοα. Δύο νταούλια που απαντούν, κόρνα, αντρικές φωνές, λύρα στο δεύτερο μισό
+def battle2():
+    e=.212; B=6*e; S=Song(40*B); root=[0,0,1,0,5,0,-2,0]; ac=(0,3,4)
+    for bar in range(40):
+        t=bar*B; r=root[bar//2%8]; br=bar in(16,17); hot=bar>=18
+        S.put(daouli(0),t,.95,0,.22); S.put(daouli(2),t+.012,.55,0,.2)
+        if br: S.put(daouli(1),t+3*e,.40,.3,.5); S.put(horn(-24+r,B*1.1),t,.34,0,.7); continue
+        S.put(daouli(1),t+3*e,.70,-.25,.2); S.put(daouli(1),t+4*e,.56,.25,.2); hot and S.put(daouli(2),t+2*e,.34,.1,.2)
+        bar>=4 and S.put(snare(),t+3*e,.36,0,.12,.65); hot and S.put(snare(),t+5.5*e,.17,.2,.1,.4)
+        for q in range(12): S.put(stick(q%2),t+q*e/2,(.20 if q in(0,6,8) else .09 if q%2==0 else .055),.3,.22)
+        for q in range(6): S.put(bass(-24+r,e*.86,1.05 if q in ac else .6),t+q*e,.44 if q in ac else .28,0,.05); hot and q%2 and S.put(bass(-12+r,e*.4,.9),t+q*e,.12,.15,.1)
+        if bar%8==7: [S.put(daouli(k%3),t+(3+k*.5)*e,.42+.07*k,(-1)**k*.35,.2) for k in range(6)]
+        if bar%8==3: [S.put(snare(),t+(4.5+k*.25)*e,.14+.03*k,.1,.1,.4) for k in range(6)]
+    M=[[(0,0),(1,1),(1.5,4),(3,5),(4,4),(5,1)],[(0,7),(1.5,8),(2,7),(3,5),(4,7),(5,4)],[(0,12),(1,10),(2,8),(3,7),(4,8),(5,5)],[(0,4),(1,5),(1.5,4),(3,1),(4,0)],[(0,12),(1,13),(2,12),(3,10),(4,8),(5,7)],[(0,5),(1,7),(1.5,5),(3,4),(4,1),(5,-2)]]
+    for bar,m in zip([b for b in range(2,40) if b not in(16,17)],[0,3,0,1,3,5,0,1,2,1,3,5,2,3]+[4,1,2,3,4,2,1,5]*3):
+        t=bar*B
+        for q,n in M[m]: S.put(pluck(n,.72,1.1),t+q*e+rng.normal()*.004,.46 if q in ac else .33,-.3,.16); S.put(pluck(n-12,.55,1.),t+q*e+.006,.24,-.12,.12); bar>=18 and S.put(pluck(n+12,.75,.8),t+q*e+.012,.15,.42,.25)
+    for i,c in enumerate([(-12,-5,0),(-11,-4,1),(-7,0,5),(-14,-7,-2),(-12,-5,0),(-12,-5,4),(-11,-4,1),(-7,0,5),(-14,-7,-2),(-12,-5,0)]): S.put(voices(c,4*B+.7,'o' if i<4 else 'a',.3),i*4*B-.1,.20+.022*i if i<8 else .36,0,.6); S.put(pad(tuple(x+12 for x in c),4*B+1.2,1000 if i<4 else 1500),i*4*B-.5,.12,(-1)**i*.15,.5)
+    for bar,sm,T in((0,-24,2.4),(8,-24,2.),(12,-19,1.8),(18,-24,2.6),(22,-23,2.),(26,-19,2.),(30,-26,2.),(34,-24,2.6),(38,-17,1.6)): S.put(horn(sm,T*B),bar*B,.40,-.2,.5); S.put(horn(sm+7,T*B*.9),bar*B+.03,.20,.25,.5)
+    for bar,ns in((20,[(0,12,1),(3,13,0),(4,12,0),(6,10,1),(9,8,0),(10,7,0),(12,8,1),(15,10,0),(16,8,0),(18,7,1),(21,5,0),(22,4,0),(24,5,0),(27,4,1),(28,1,0),(30,0,0)]),(30,[(0,19,1),(3,20,0),(4,19,0),(6,17,0),(9,16,1),(12,17,0),(15,16,0),(16,13,0),(18,12,1),(24,13,1),(27,12,0),(28,10,0),(30,8,1),(33,7,0),(36,5,0),(39,4,0),(42,1,1),(46,0,0)])): L=ns[-1][0]+7; S.put(bowed([(a*e,n,o) for a,n,o in ns],L*e,1.15),bar*B,.30,.33,.4); S.put(bowed([(a*e,n-12,0) for a,n,o in ns],L*e,.8),bar*B+.02,.13,.5,.4)
+    for bar in(0,18): S.put(bell(-12,6),bar*B,.20,.5,.9)
+    return S.mix(2.2,5600,.95,.152),S.n
+# ---------- 17. μάχη Γ: γρήγορα δύο τέταρτα, καλπασμός. Ζουρνάδες πάνω σε ρολάρισμα, το λαούτο δεν σταματά ποτέ
+def battle3():
+    e=.110; B=8*e; S=Song(64*B); root=[0,0,0,1,0,0,5,1]; ac=(0,3,6)
+    def zur(ns,T):
+        x=bowed(ns,T,1.6,.016); x=np.tanh(2.6*(.5*x+.9*bp(x,900,1500,1)+.7*bp(x,2400,3600,1))); return x/np.abs(x).max()
+    for bar in range(64):
+        t=bar*B; r=root[bar//2%8]; br=32<=bar<36; hot=bar>=16; top=bar>=36
+        if br:
+            S.put(daouli(0),t,.60,0,.5); [S.put(snare(),t+q*e,.07+.10*((bar-32)*8+q)/32,(-1)**q*.15,.1,.3) for q in range(8)]; S.put(bass(-24+r,B*.9,.5),t,.30,0,.1); continue
+        for a,g,v in((0,.90,0),(3,.58,1),(6,.66,1)): S.put(daouli(v),t+a*e,g,(0,-.2,.2)[v if a!=6 else 2],.16)
+        top and S.put(daouli(2),t+4*e,.40,0,.16)
+        hot and S.put(snare(),t+4*e,.40,0,.1,.6)
+        for q in range(8): S.put(stick(q%2),t+q*e,.18 if q in ac else .085,.3,.2); S.put(bass(-24+r+(12 if q==7 else 0),e*.8,1.1 if q in ac else .6),t+q*e,.42 if q in ac else .25,0,.05); hot and S.put(tek(q%4==2),t+(q+.5)*e,.05,-.4,.1)
+        if bar%8==7: [S.put(daouli(k%3),t+(4+k*.5)*e,.36+.06*k,(-1)**k*.4,.2) for k in range(8)]
+    M=[[(0,0),(1,0),(2,1),(3,4),(4,5),(5,4),(6,1),(7,0)],[(0,7),(1,7),(2,8),(3,7),(4,5),(5,4),(6,5),(7,7)],[(0,12),(1,12),(2,10),(3,8),(4,10),(5,8),(6,7),(7,5)],[(0,4),(1,5),(2,4),(3,1),(4,0),(5,1),(6,4),(7,1)],[(0,12),(1,13),(2,12),(3,10),(4,8),(5,7),(6,8),(7,7)],[(0,5),(1,4),(2,1),(3,0),(4,-2),(5,0),(6,1),(7,0)]]
+    order=[0,0,3,5,0,0,1,3, 1,2,1,3,1,2,3,5, 0,1,2,1,4,2,1,5, 1,4,2,3,1,4,3,5]; 
+    for bar in range(64):
+        if 32<=bar<36: tremolo(S,[0,1,4,1][bar-32],bar*B,B,.40,-.2,e/2,.3); continue
+        for q,n in M[order[bar%32]]: S.put(pluck(n,.74,.8),bar*B+q*e+rng.normal()*.003,.40 if q in ac else .28,-.3,.15); bar>=36 and S.put(pluck(n+12,.78,.6),bar*B+q*e+.008,.15,.4,.2)
+    for i in range(8):
+        c=[(-12,-5,0),(-12,-5,1),(-11,-4,1),(-7,0,5)][i%4]; S.put(pad(tuple(x+12 for x in c),8*B+1.,1200+120*i),i*8*B-.5,.12,(-1)**i*.2,.5); i in(2,3,5,6,7) and S.put(voices(c,8*B+.5,'a',.3),i*8*B,.22+.02*i,0,.6)
+    for bar,ns in((16,[(0,12,1),(6,13,0),(8,12,0),(14,10,0),(16,8,1),(22,10,0),(24,8,0),(28,7,1),(32,8,0),(38,7,0),(40,5,0),(44,4,1),(48,5,0),(52,4,0),(56,1,1),(60,0,0)]),(36,[(0,19,1),(6,20,0),(8,19,0),(12,17,0),(16,19,1),(24,16,0),(28,17,0),(32,16,1),(38,13,0),(40,12,0),(48,13,1),(54,12,0),(56,10,0),(60,8,0),(64,7,1),(72,8,0),(76,10,0),(80,12,1),(88,13,0),(92,12,0),(96,10,1),(102,8,0),(104,7,0),(112,5,0),(116,4,1),(120,1,0),(124,0,0)]),(54,[(0,12,1),(8,13,0),(12,12,0),(16,16,1),(24,13,0),(28,12,0),(32,10,1),(40,8,0),(44,7,0),(48,4,1),(56,1,0),(60,0,0)])): L=ns[-1][0]+8; S.put(zur([(a*e,n,o) for a,n,o in ns],L*e),bar*B,.20,.28,.4); S.put(zur([(a*e,n-.06,0) for a,n,o in ns],L*e),bar*B+.018,.12,-.35,.4)
+    for bar,sm in((0,-24),(16,-24),(24,-23),(36,-24),(44,-19),(52,-23),(60,-24)): S.put(horn(sm,2.2*B),bar*B,.38,-.15,.5)
+    S.put(bell(-12,5),36*B,.18,.5,.8); return S.mix(1.9,5800,.9,.152),S.n
 if __name__=='__main__':
     pre=int(.5*SR)
     pick=sys.argv[1:]
-    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi),('omichli',omichli),('tzini',tzini),('telos',telos)):
+    for name,fn in(('town',town),('explore',explore),('battle',battle),('boss',boss),('scholi',scholi),('lias',lias),('orkos',orkos),('teleti',teleti),('tafoi',tafoi),('nekroi',nekroi),('vasmaxi',vasmaxi),('anavasi',anavasi),('omichli',omichli),('tzini',tzini),('telos',telos),('battle2',battle2),('battle3',battle3)):
         if pick and name not in pick: continue
         m,n=fn(); x=np.concatenate([m[-pre:],m,m[:pre]]); p=(np.clip(x,-1,1)*32767).astype('<i2')
         subprocess.run(['ffmpeg','-y','-loglevel','error','-f','s16le','-ar',str(SR),'-ac','2','-i','-','-c:a','libmp3lame','-b:a','112k',f'music_{name}.mp3'],input=p.tobytes(),check=True); print(name,'loop',n/SR)
