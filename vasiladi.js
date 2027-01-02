@@ -1,7 +1,7 @@
 // Το Βασιλάδι, η δεξαμενή κάτω από το Παλιόκαστρο και ο Άη-Συμιός. Τα σενάρια και οι δεσμοί με την υπόλοιπη ιστορία: istoria/senaria.md
 // FILO.vs: το Βασιλάδι (0 ως 4). vw: πού έμεινε το νησί. dx: η δεξαμενή (0 ως 6). dw: πόσα χωρίσματα άδειασαν. dl: διάβασε τον κατάλογο. se: το μήνυμα του Σελίμ. sm: πήγε στον Άη-Συμιό. ky: το δώρο της Κυρα-Ρήνης
 // Ανοίγουν μετά τον όρκο και μετά την αποστολή του Ζυγού. Ο Χορός του Πεθαμένου περιμένει το FILO.patra, που θα το ανάψει το κεφάλαιο της Πάτρας.
-Object.assign(FILO0, { vs: 0, vw: 0, dx: 0, dw: 0, dl: 0, se: 0, sm: 0, ky: 0, patra: 0, sf: 0, pg: 0, ly: 0, tp: '', mt: '', wr: 0, rf: 0, ki: 0, ko: 0, kc: 0, kv: 0, ks: 0, kg: 0, kl: 0, kt: 0, pn: 0, zs: 0, kk: 0 }); for (const k in FILO0) if (FILO[k] === undefined) FILO[k] = FILO0[k];
+Object.assign(FILO0, { vs: 0, vw: 0, dx: 0, dw: 0, dl: 0, se: 0, sm: 0, ky: 0, patra: 0, sf: 0, pg: 0, ly: 0, tp: '', mt: '', wr: 0, rf: 0, ki: 0, ko: 0, kc: 0, kv: 0, ks: 0, kg: 0, kl: 0, kt: 0, kn: 0, pn: 0, zs: 0, kk: 0 }); for (const k in FILO0) if (FILO[k] === undefined) FILO[k] = FILO0[k];
 const VS = { x: 2000, z: 400 }, DX = { x: 1700, z: 400 }, SM = { x: 2300, z: 400 };
 const open8 = () => FILO.filikiMember && ZYG.st > 9;
 

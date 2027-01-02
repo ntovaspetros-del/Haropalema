@@ -8,7 +8,7 @@ const zy7 = s => s.zyg || {}, MILE = [
   { k: 't', on: s => zy7(s).st > 4, x: () => 'Οι νεκροί του κοιμητηρίου ξαναπέσαν' }, { k: 'n', on: s => zy7(s).st > 7, x: () => 'Το γράμμα κάηκε. Ο Νικόλας ζει' }, { k: 'r', on: s => zy7(s).st > 9, x: () => 'Κάποιος σκάβει τους τάφους μας' }
 ];
 const CHAP = [['Κεφάλαιο Α\u0374', 'Οι νεκροί δεν μένουν κάτω', () => 1], ['Κεφάλαιο Β\u0374', 'Τα γράμματα του Ζυγού', s => s.fil && s.fil.filikiMember], ['Κεφάλαιο Γ\u0374', 'Οι ανοιγμένοι τάφοι', s => zy7(s).st > 9]];
-const chap7 = s => CHAP.filter(c => c[2](s)).pop(), note7 = s => { const done = MILE.filter(m => m.on(s)), last = [...(s.ms || '')].reverse().map(k => done.find(m => m.k === k)).find(Boolean) || done[done.length - 1]; return last ? last.x(s) : 'Μόλις έφτασες στο Μισολόγγι' };
+const pro7 = s => s.fil && s.fil.pro > 0 && s.fil.pro < 9, chap7 = s => pro7(s) ? [CHAP[0][0], 'Η δανεική πελάδα'] : CHAP.filter(c => c[2](s)).pop(), note7 = s => { if (pro7(s)) return 'Ο βαρκάρης αργεί'; const done = MILE.filter(m => m.on(s)), last = [...(s.ms || '')].reverse().map(k => done.find(m => m.k === k)).find(Boolean) || done[done.length - 1]; return last ? last.x(s) : 'Μόλις έφτασες στο Μισολόγγι' };
 let playT = 0, MS7 = '', due7 = 0, dueT = 0;
 /* ---------- αποθήκη ---------- */
 const SK7 = 'haropalema_s', OK7 = 'haropalema_old', NS7 = 20, rd7 = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d } catch (e) { return d } }, wr7 = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch (e) { return false } };
