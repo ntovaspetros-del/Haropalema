@@ -14,7 +14,7 @@ const TUNE = {
   h: { hp: 68, dmg: 12, speed: 2.4, r: .5, xp: 12, name: 'Ίσκιος αλατά' },
   q: { hp: 740, dmg: 14, speed: 3.5, r: .8, xp: 60, name: 'Ποντικομάνα', title: 'Η Ποντικομάνα' },
   g: { hp: 2550, dmg: 19, speed: 2.5, r: .5, xp: 130, name: 'Σίμος', title: 'Σίμος ο Γραμματικός' },
-  waves: { 1: ['vvv', 'cccccc', 'vvvvcccc'], 2: ['cccccc', 'llvvv', 'Vllcccc'], 3: ['vvvvvc', 'lllvvcccc', 'LVcccccc'] }
+  waves: { 1: ['vvc', 'vvcccc'], 2: ['lvvccc', 'Vlccc'], 3: ['vvv', 'llvcc'] }
 };
 const ELITE = ['ο Άταφος', 'του Βάλτου', 'ο Αιμοβόρος', 'της Νύχτας', 'ο Τρισκατάρατος', 'της Πανούκλας'];
 
@@ -195,7 +195,7 @@ function enemy(e, dt) {
   if (e.st !== 'leap' && d < e.r + P.r && d > .01 && !e.boss) { const s = (e.r + P.r - d) / d; e.x += (e.x - P.x) * s; e.z += (e.z - P.z) * s }
   e.stk = (e.stk || 0) - dt; if (!(e.boss && (e.st === 'rush' || e.st === 'sky'))) { const x = e.x, z = e.z; clampPos(e, e.r); if (e.st === 'go' && mv > .3 && !e.boss && hyp(e.x - x, e.z - z) > e.sp * dt * .5) { if (!e.sd || e.stk < -1) e.sd = Math.random() < .5 ? -1 : 1; e.stk = .9 } }
   // στάση
-  e.mv = lerp(e.mv || 0, mv, Math.min(1, dt * 10)); e.walk += dt * (e.k === 'c' ? 15 : 7.5) * e.mv; const w = Math.sin(e.walk) * e.mv; g.position.set(e.x, lift, e.z); g.rotation.set(0, e.a, 0); e.sw = lerp(e.sw || 0, swing, Math.min(1, dt * 20)); const s = e.sw;
+  e.mv = lerp(e.mv || 0, Math.min(mv, 1.35), Math.min(1, dt * 10)); /* η όρμηση δεν γυρίζει τα πόδια σαν ρόδα */ e.walk += dt * (e.k === 'c' ? 15 : 7.5) * e.mv; const w = Math.sin(e.walk) * e.mv; g.position.set(e.x, lift, e.z); g.rotation.set(0, e.a, 0); e.sw = lerp(e.sw || 0, swing, Math.min(1, dt * 20)); const s = e.sw;
   if (e.k === 'r' || e.k === 'q') poseRat(e, s, w); react7(e, dt);
   if (e.k === 'v' || e.k === 'h') { J.lL.rotation.x = w * .7; J.lR.rotation.x = -w * .7; J.aL.rotation.set(-1.05 + s * .9 + w * .15, 0, .15); J.aR.rotation.set(-.8 - Math.max(0, -s) * 1.9 + Math.max(0, s) * .3 - w * .15, 0, -.15 - s * .5); J.body.rotation.set(s * .3, s * .5, w * .08); J.head.rotation.z = Math.sin(time * 1.3 + e.max) * .2 }
   if (e.k === 'c') { J.lL.rotation.x = w * 1.1; J.lR.rotation.x = -w * 1.1; J.aL.rotation.set(-.5 + (s < 0 ? s : -s * 2) * 1.1 - w * .5, 0, .5); J.aR.rotation.set(-.5 + (s < 0 ? s : -s * 2) * 1.1 + w * .5, 0, -.5); J.hip.position.y = .42 + Math.abs(w) * .13 + Math.min(0, s) * .16; J.body.rotation.x = .25 + s * .35; J.head.rotation.z = Math.sin(time * 5 + e.max) * .16 }

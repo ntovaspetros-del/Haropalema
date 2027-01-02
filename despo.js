@@ -143,21 +143,19 @@ function liasScene() {
   const Q = ZDI.limeri, R = { l: zrole('σ', Q.x - ZY.x - 5.5, Q.z - ZY.z - 4.5, { a: .8, face: P, pose: proud }), m: zrole('φ', Q.x - ZY.x - 7.4, Q.z - ZY.z - 3.4, { a: .8, face: P, pose: meek }) }, L = 'Στραβο-Λιάς', B = 'Μπίλιας'; R.m.r.g.scale.setScalar(1.12); let end7 = 0;
   function proud(J, t, o, w) { const b = R.l.b || 0; J.body.rotation.set(-.08 + b * .3, Math.sin(t * .8) * .10, w * .05); J.head.rotation.set((isTalk(L) ? Math.sin(t * 8.5) * .06 : 0) + b * .4 - .05, R.l.wrong ? .9 : 0, .06); if (b > .5) { hand(J, 'R', [-.18, 1.0, .25], .1); hand(J, 'L', [.10, 1.62, .20], .6) } else { const g = isTalk(L) ? Math.sin(t * 3.1) : 0; hand(J, 'R', [-.44, 1.35 + g * .22, .28], .1); hand(J, 'L', [.40, 1.10 - g * .12, .10], .2) } J.blade7.rotation.set(.3, -PI / 2, 0); J.pis7.visible = false }
   function meek(J, t, o, w) { J.body.rotation.set(.14, 0, w * .08); mouth(J, t, isTalk(B)); J.gun7.position.set(.02, .12, -.2); J.gun7.rotation.set(0, 0, 1.1); if (R.m.clap) { const c = Math.abs(Math.sin(t * 8)) * .10; hand(J, 'R', [-.04 - c, 1.28, .36], -.3); hand(J, 'L', [.04 + c, 1.28, .36], .3) } else { hand(J, 'R', [-.10, 1.04, .22], -.4); hand(J, 'L', [.10, 1.04, .22], .4) } }
-  stage({ roles: R, vol: 1, song: 'lias', hx: clamp(P.x, Q.x - 1, Q.x + 5), hz: clamp(P.z, Q.z + 1, Q.z + 5), ha: PI * .8, tick(dt, c) { c.ha = Math.atan2(R.l.x - P.x, R.l.z - P.z); R.l.b = lerp(R.l.b || 0, R.l.sad ? 1 : 0, Math.min(1, dt * 3)); c.vol = R.l.sad ? .55 : 1; if (R.m.clap && rnd() < .12) nz(.04, 1600, 1.5, .25, 900) },
+  stage({ roles: R, vol: 1, song: 'lias', hx: clamp(P.x, Q.x - 1, Q.x + 5), hz: clamp(P.z, Q.z + 1, Q.z + 5), ha: PI * .8, tick(dt, c) { c.ha = Math.atan2(R.l.x - P.x, R.l.z - P.z); R.l.b = lerp(R.l.b || 0, R.l.sad ? 1 : 0, Math.min(1, dt * 3)); c.vol = R.l.quiet ? 0 : R.l.sad ? .55 : 1; if (R.m.clap && rnd() < .12) nz(.04, 1600, 1.5, .25, 900) },
     script: [
-      [1.5, () => { R.l.tx = Q.x - 1.6; R.l.tz = Q.z - 1.6; R.l.sp = 2.2; R.m.tx = Q.x - 3.4; R.m.tz = Q.z - .9; R.m.sp = 2.5 }, [L, 'Στάσου! Μη χτυπάς ακόμα!\n\nΠρώτα βγάζω λόγο. Πάντα βγάζω λόγο.']],
-      [.5, () => { R.l.wrong = 1; R.l.tx = undefined; R.l.face = { x: Q.x + 6, z: Q.z - 6 } }, [L, '(Ξεροβήχει. Σημαδεύει με το σπαθί ένα πουρνάρι.)\n\nΕσύ! Που ήρθες στο λημέρι μου και με κοιτάς κατάματα!']],
-      [0, null, [B, 'Καπετάνιε… από δω είναι ο άνθρωπος.']],
-      [.3, () => { R.l.wrong = 0; R.l.face = P }, [L, 'Το πουρνάρι φοβέριζα, για να πάρει μάθημα! Εμένα με τρέμουν επτά βουνά!']],
-      [0, null, [B, 'Τρία, καπετάνιε. Και το ένα είναι λόφος.']],
+      [1.5, () => { R.l.tx = Q.x - 1.6; R.l.tz = Q.z - 1.6; R.l.sp = 2.2; R.m.tx = Q.x - 3.4; R.m.tz = Q.z - .9; R.m.sp = 2.5 }, [L, 'Στάσου. Μη χτυπάς ακόμα.\n\nΠρώτα θα σου πω γιατί, κι ύστερα ας γίνει ό,τι είναι να γίνει.']],
       [.9, () => { R.l.sad = 1 }, [L, '(Η φωνή του χαμηλώνει.)\n\nΔυο αγόρια είχα. Τα πήρε η θέρμη, σε μια βδομάδα. Κι ήρθε ένας από τα Γιάννενα και μου λέει: «Άνοιγέ μου τάφους, Λια, κι εγώ θα σου φέρω πίσω τα παιδιά».']],
       [0, null, [L, 'Εκατό τάφους τού άνοιξα. Τον κράτησε τον λόγο του. Μου έφερε τον μικρό. Περπατούσε, είχε και τη φωνή του.\n\nΚαι μ’ έλεγε «κύριε».']],
-            [.6, () => { R.l.sad = 0 }, [L, '(Σκουπίζεται με το ζωνάρι.)\n\nΔεν κλαίω. Το μάτι μου φταίει, το χαλασμένο.\n\nΠού είχα μείνει; Α, ναι. ΘΑ ΣΕ ΣΦΑΞΩ!', [['Χειροκρότησέ τον', () => { end7 = 1 }], ['Τράβα το σπαθί']]]],
-      [.1, () => { if (end7) { R.m.clap = 1; for (let i = 0; i < 5; i++) later(.01, () => nz(.05, 1500, 1.5, .3, 900)) } }, null],
+      [3.8, c => { c.vol = 0; R.l.quiet = 1 }, null],
+      [.1, () => { R.l.quiet = 0 }, [L, '(Σκουπίζεται με το ζωνάρι.)\n\nΔεν κλαίω. Το μάτι μου φταίει, το χαλασμένο.\n\nΕλά. Τελειώνουμε.', [['Κατέβασε για λίγο το σπαθί σου', () => { end7 = 1 }], ['Τράβα το σπαθί']]]],
+      [.1, () => { R.l.sad = end7 ? 1 : 0 }, null],
+      [.1, null, null],
       [.2, c => { if (!end7) c.wait = 0 }, null],
       [.1, null, null]
-    ].map(q => q), end() { const x = R.l.x, z = R.l.z, mx = R.m.x, mz = R.m.z; Object.values(R).forEach(zdrop); ZYG.lsc = 1; save(); const b = spawn('σ', x, z, { fast: 1 }); b.x = x; b.z = z; b.st = 'go'; b.tm = 0; b.cd = 1; b.a = angTo(b, P); $('#boss').hidden = false; $('#boss h2').textContent = b.t.title; num(mx, 2.8, mz, '«Εγώ λέω να πηγαίνω, καπετάνιε!»', '#ffd0a0', 17, 2.6); spark(mx, .3, mz, 18, '#8a7a5a', { v: 3, up: 1.5, k: .5, s: .3 });
-      if (end7) { b.st = 'rec'; b.tm = 2.6; b.cd = 1.2; num(b.x, 3.1, b.z, '«Τον συγκίνησα!»', '#ffe0b0', 18, 2.4); toast('Ο Στραβο-Λιάς συγκινήθηκε', 'Για μια στιγμή μονάχα') } else { toast('Ο Στραβο-Λιάς', 'Από το ζερβί του μάτι δε βλέπει'); horn() } } })
+    ].map(q => q), end() { const x = R.l.x, z = R.l.z, mx = R.m.x, mz = R.m.z; Object.values(R).forEach(zdrop); ZYG.lsc = 1; save(); const b = spawn('σ', x, z, { fast: 1 }); b.x = x; b.z = z; b.st = 'go'; b.tm = 0; b.cd = 1; b.a = angTo(b, P); $('#boss').hidden = false; $('#boss h2').textContent = b.t.title; spark(mx, .3, mz, 18, '#8a7a5a', { v: 3, up: 1.5, k: .5, s: .3 });
+      if (end7) { b.st = 'rec'; b.tm = 2.6; b.cd = 1.2; toast('Ο Στραβο-Λιάς διστάζει', 'Για μια στιγμή μονάχα') } else { toast('Ο Στραβο-Λιάς', 'Από το ζερβί του μάτι δε βλέπει'); horn() } } })
 }
 
 /* ---------- η σκιά του ράφτη στο κοιμητήρι ---------- */
@@ -166,7 +164,7 @@ function andrStep(dt) {
   const g = ANDR.r.g, J = ANDR.r.J, d = hyp(P.x - ANDR.x, P.z - ANDR.z), want = !ZYG.andr && ZYG.st > 1 && ZYG.st < 5 && place === 'zygos' && !E.length; if (want && d < 15 && !ANDR.st) { ANDR.st = 1; nz(1.6, 300, .8, .2, 900) } if (ANDR.st === 1 && (d < 5.6 || (ZYG.tafoi.length > 1))) { ANDR.st = 2; ZYG.andr = 1; for (let i = 0; i < 2; i++) { nz(.05, 5200, 3, .3, 2600); later(.18 * i, () => nz(.06, 4800, 3, .35, 2200)) } toast('Κάποιος στεκόταν ανάμεσα στους τάφους', 'Ακούστηκε ψαλίδι. Ύστερα τίποτα'); save() }
   ANDR.o = lerp(ANDR.o, ANDR.st === 1 ? 1 : 0, Math.min(1, dt * (ANDR.st === 2 ? 1.6 : 1.2))); g.visible = ANDR.o > .03 && place === 'zygos'; if (!g.visible) return; ANDR.r.mat.opacity = ANDR.o; if (ANDR.st === 1) ANDR.a += adiff(ANDR.a, Math.atan2(P.x - ANDR.x, P.z - ANDR.z)) * Math.min(1, dt * .8); g.position.set(ANDR.x, -(1 - ANDR.o) * .5, ANDR.z); g.rotation.y = ANDR.a; J.hip.position.y = .98; zlegs(J, 0); J.body.rotation.set(.10, 0, .03); J.head.rotation.set(.12, 0, .16 + Math.sin(time * .6) * .05); const s = Math.sin(time * 1.7); hand(J, 'L', [.10, 1.12, .30], .5); hand(J, 'R', [-.06 - Math.max(0, s) * .22, 1.15 + Math.max(0, s) * .20, .32], -.3); if (rnd() < .12) spark(ANDR.x, 1.3, ANDR.z, 1, '#d01c1c', { v: .4, up: .3, g: .2, l: 1, s: .07, k: 2 })
 }
-ZN.klosti = [-18.4, -99.2]; zspot('klosti', 'Κόκκινη κλωστή', { on: () => !!ZYG.andr && ZYG.tafoi.length > 0, talk: n => once(n, 'Μια βελόνα με κόκκινη κλωστή, καρφωμένη στο χώμα. Έτσι την αφήνει ο ράφτης, για να τη βρει μετά.\n\nΟ άνθρωπος με το μισό πρόσωπο που στεκόταν εδώ ήταν ο Αντρέας.') });
+ZN.klosti = [-18.4, -99.2]; zspot('klosti', 'Κόκκινη κλωστή', { on: () => !!ZYG.andr && ZYG.tafoi.length > 0, talk: n => once(n, 'Μια βελόνα με κόκκινη κλωστή, καρφωμένη στο χώμα. Έτσι την αφήνει όποιος ράβει, για να τη βρει μετά.\n\nΑυτός με το μισό πρόσωπο στεκόταν ακριβώς εδώ.') });
 
 { const old = townWorld; townWorld = (dt, rdt) => { old(dt, rdt); if (place !== 'zygos') { DSP.r.g.visible = false; return } const r = paused ? 0 : dt; despDraw(); ZY.manti.visible = ZYG.desp === 3 && !!ZYG.desb; if (r) andrStep(r); else if (ANDR.r.g.visible && !ZYG.andr) andrStep(0);
   if (DSP.go && !going && !paused) { DSP.go = 0; if (ZYG.desp < 2) DSP.seen ? ambushFight() : ambushScene() }

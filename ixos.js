@@ -73,7 +73,7 @@ function topos0(dt) {
 }
 
 /* ---------- ανησυχία: σπάνια, μόνο σε σκοτεινούς τόπους, ποτέ μέσα σε μάχη ή κουβέντα. Δεν εξηγείται και δεν ονομάζεται ---------- */
-const eerie0 = () => here0() && PRO.f > 2 && PRO.f < 5 || ['cellar', 'dexameni', 'spilia'].includes(place) || place === 'isles' && !lit.every(Boolean) || place === 'vasiladi' && FILO.vs < 4; let AN0 = 24;
+const eerie0 = () => here0() && PRO.f > 3 && PRO.f < 5 || ['cellar', 'dexameni', 'spilia'].includes(place) || place === 'isles' && !lit.every(Boolean) || place === 'vasiladi' && FILO.vs < 4; let AN0 = 24;
 const beh0 = (r, s = 0) => ({ x: P.x - Math.sin(P.a + s) * r, z: P.z - Math.cos(P.a + s) * r });
 function anx0(dt) {
   if (!eerie0() || cine || paused || P.dead || boss || E.some(e => e.st !== 'dead' && dist(e, P) < 14)) { AN0 = Math.max(AN0, 9); return } if ((AN0 -= dt) > 0) return; AN0 = rnd(22, 58); voLoad0(); const w = Math.random(), s = rnd(-.7, .7);

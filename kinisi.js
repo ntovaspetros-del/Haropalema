@@ -11,7 +11,7 @@ function vel7(dt, ma, s) {
   P.x += P.vx * dt; P.z += P.vz * dt; return Math.min(1.2, hyp(P.vx, P.vz) / M)
 }
 // πάνω σε τοίχο η ταχύτητα χάνεται, αλλιώς θα έμενε μαζεμένη
-function wall7(dt, x, z) { if (dt <= 0) return; const ax = (P.x - x) / dt, az = (P.z - z) / dt, a = hyp(ax, az), v = hyp(P.vx, P.vz); if (a < v - .05) { P.vx = ax; P.vz = az } }
+function wall7(dt, x, z) { if (dt <= 0) return; const ax = (P.x - x) / dt, az = (P.z - z) / dt, a = hyp(ax, az), v = hyp(P.vx, P.vz); if (a < v - .05) { P.vx = lerp(P.vx, ax, .45); P.vz = lerp(P.vz, az, .45); P.wl7 = time } } // λίγο λίγο: γύρω από κολόνα η ταχύτητα πηδούσε κάθε καρέ και το σώμα έτρεμε
 // η κατεύθυνση κόβει τη σπαθιά αφού έχει βρει. Ο ρυθμός της σειράς και το πότε μπορεί να ξαναχτυπήσει μένουν ίδια (lag7), άρα δεν δίνει περισσότερη ζημιά
 function cut7(ma) { P.lag7 = P.atk; P.gap = -P.atk; P.atk = 0; P.rc7 = time; const v = S.ms * KIN.kick; P.vx = Math.sin(ma) * v; P.vz = Math.cos(ma) * v }
 
@@ -36,7 +36,7 @@ function gait7(J, dt, f, r, n, o = {}) {
 // ολόκληρο το σώμα: γέρνει εκεί που επιταχύνει, στρίβει κόντρα στα πόδια, το κεφάλι κοιτά πρώτο
 function loco7(J, dt, ma) {
   const c = Math.cos(P.va === undefined ? P.a : P.va), s = Math.sin(P.va === undefined ? P.a : P.va), k = 1 / 1.24, f = (P.vx * s + P.vz * c) * k, r = (P.vx * c - P.vz * s) * k, n = hyp(P.vx, P.vz) / Math.max(S.ms, .1), D = P.dash > 0;
-  if (dt > 0) { const q = 1 - Math.exp(-dt * 15), ax = (P.vx - (P.lx7 || 0)) / dt, az = (P.vz - (P.lz7 || 0)) / dt; P.ax7 = lerp(P.ax7, clamp(ax, -60, 60), q); P.az7 = lerp(P.az7, clamp(az, -60, 60), q) } P.lx7 = P.vx; P.lz7 = P.vz;
+  if (dt > 0) { const wl = time - (P.wl7 === undefined ? -9 : P.wl7) < .15, q = 1 - Math.exp(-dt * (wl ? 2.5 : 15)), ax = (P.vx - (P.lx7 || 0)) / dt, az = (P.vz - (P.lz7 || 0)) / dt; P.ax7 = lerp(P.ax7, clamp(ax, -60, 60), q); P.az7 = lerp(P.az7, clamp(az, -60, 60), q) } P.lx7 = P.vx; P.lz7 = P.vz;
   const af = P.ax7 * s + P.az7 * c, ar = P.ax7 * c - P.az7 * s, w = gait7(J, dt, D ? 0 : f, D ? 0 : r, D ? 0 : n, { brake: f > .4 ? -af / 48 : 0 }), sw = w.sw, br = Math.sin(time * 1.7), fw = Math.sign(f || 1);
   hero.g.position.y = P.y - w.dip * 1.24 + (1 - w.g) * br * .004;
   const pit = clamp(.13 * n * fw + af * .0062, -.24, .36), rol = clamp(-ar * .0060, -.24, .24); J.hip.rotation.set(pit * .55, -sw * .13, rol * .6 + (1 - w.g) * Math.sin(time * .8) * .018);

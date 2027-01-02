@@ -385,7 +385,7 @@ let waterMesh;
     float dep=clamp(D+(patch7-.5)*1.3*smoothstep(.5,1.5,D),.03,2.8);vec3 Q=refract(-V,N,.75);float way=dep/max(-Q.y,.35);vec2 bp=p+Q.xz*way;vec3 ab=vec3(1.5,.62,.8);
     vec3 bed=texture2D(mud,bp/4.6).rgb*mix(vec3(.5,.62,.42),vec3(1.05,1.,.85),texture2D(tW,bp*.031).b);float cs=.25;if(dep<1.7)cs=mix(caus(bp*.62)*${COARSE ? '1.2' : '.7+caus(bp*.41+3.)*.5'},.25,smoothstep(1.1,1.7,dep));
     bed*=(sk*.9+sc*max(sd.y,.2)*exp(-ab*dep/max(sd.y,.35))*(.3+cs*1.5))*(1.-.8*sh7);vec3 under=bed*exp(-ab*way)+(sk*.5+sc*.12)*mix(vec3(.018,.046,.044),vec3(.016,.040,.052),patch7)*(1.-exp(-ab*way*.8))*(1.-.7*sh7);
-    float F=clamp(fr*1.25+.085,0.,1.);if(mirK>0.){vec4 q=mirM*vec4(w.x+N.x*1.6,w.y,w.z+N.z*1.6,1.);vec4 r=texture2D(mir,q.xy/q.w);r.rgb*=1.05/(1.+2.6*dot(r.rgb,vec3(.3,.59,.11)));sky=mix(sky,r.rgb,r.a*mirK);F=mix(F,min(F+.22,1.),r.a*mirK);}else F*=1.-.75*sh7;
+    float F=clamp(fr*1.25+.085,0.,1.);if(mirK>0.){vec4 q=mirM*vec4(w.x+N.x*1.6,w.y,w.z+N.z*1.6,1.);vec4 r=texture2D(mir,q.xy/q.w);r.rgb*=1.05/(1.+2.6*dot(r.rgb,vec3(.3,.59,.11)));sky=mix(sky,r.rgb,r.a*mirK);F=mix(F,min(F+.09,1.),r.a*mirK);}else F*=1.-.75*sh7;
     // φεγγάρι και φανάρια: σπασμένες αντανακλάσεις, μόνο όσο τις αφήνει το κύμα
     float gl=max(dot(R,sd),0.);vec3 hot=sc*(pow(gl,210.)*.13*(.2+.8*live)+pow(gl,40.)*.007)*(1.-sh7);
     for(int i=0;i<4;i++){vec3 q=LQ[i].xyz-w;float l=length(q);if(l<LQ[i].w){float a=1.-l/LQ[i].w;a*=a;q/=l;vec3 R2=normalize(vec3(R.x*.75,R.y,R.z*.75));hot+=LC[i]*a*(pow(max(dot(R,q),0.),70.)*.55+pow(max(dot(R2,q),0.),14.)*.045+max(dot(N,q),0.)*.010);}}
@@ -547,6 +547,7 @@ house(23, -75, 5.6, 4.6); house(42, -73, 5, 5.2); house(41.5, -59, 5.4, 4.2); ho
 scatter(2, 3, 1, 1.2, putTree); scatter(2, 9, .7, .5, (x, z) => putRock(x, z));
 for (const [x, z] of [[26, -73], [38.5, -62], [31, -57]]) { add(BAR, PROP, x, z); COL.push({ x, z, r: .35 }) }
 // 3: κοιμητήρι — σταυροί, κυπαρίσσια, ξωκλήσι
+let TOMB9 = []; // οι οκτώ τάφοι, τους ξαναχρησιμοποιεί το koimitirio.js
 {
   // τέσσερις σταυροί: πέτρινος απλός, πέτρινος με τριφυλλωτές άκρες, ξύλινος με στεγάκι, σιδερένιος
   const M0 = ['#b9b29c', '#a8a18c', '#c4bda8'], cross = [f => { f.kind(STONE); f(Box(.62, .2, .42), '#8f8976', [0, .1, 0]); f(Box(.44, .16, .32), '#9a937f', [0, .28, 0]); f(Box(.19, 1.25, .14), M0[0], [0, .95, 0]); f(Box(.72, .19, .14), M0[0], [0, 1.14, 0]) },
@@ -556,6 +557,7 @@ for (const [x, z] of [[26, -73], [38.5, -62], [31, -57]]) { add(BAR, PROP, x, z)
   // τάφος: πέτρινο πλαίσιο, μέσα πλάκα ή φροντισμένο χώμα με λουλούδια, καντηλάκι στα πόδια του σταυρού
   const tomb = (j, slab) => { const f = build(); cross[j](f); f.kind(STONE); for (const q of [-1, 1]) f(Box(.13, .24, 1.75), M0[(j + 1) % 3], [q * .5, .1, 1.08]); f(Box(1.13, .24, .13), M0[(j + 1) % 3], [0, .1, 1.95]); if (slab) { f(Box(.88, .1, 1.66), M0[j % 3], [0, .19, 1.08]); f(Box(.05, .012, .5), '#7d7765', [0, .245, .95]); f(Box(.28, .012, .05), '#7d7765', [0, .245, .85]) } else { f.kind(FUR); f(Box(.88, .1, 1.66), '#33291b', [0, .1, 1.08]); for (let i = 0; i < 34; i++) { const x = sr(-.36, .36), z = sr(.42, 1.8), h = sr(.08, .2); f(Cone(.035, h, 4), pick(['#4c5a2c', '#5b6a35']), [x, .14 + h / 2, z], [sr(-.3, .3), 0, sr(-.3, .3)]); if (i % 2) f(Sph(.032, 7, 5), pick(['#d8d2c4', '#b9566a', '#d8d2c4', '#a88ac0']), [x + sr(-.03, .03), .15 + h, z]) } }
     f.kind(METAL); f(Box(.15, .19, .15), '#5b4a2a', [.3, .3 - (slab ? .0 : .04), .42]); f(Cone(.12, .09, 4), '#5b4a2a', [.3, .44 - (slab ? .0 : .04), .42], [0, PI / 4, 0]); return f.geo() }, TOMB = [0, 1, 2, 3].flatMap(j => [tomb(j, true), tomb(j, false)]);
+  TOMB9 = TOMB;
   YARD.graves.forEach(([x, z], i) => { const t = [0, 5, 2, 7, 1, 4, 3, 6][(i * 5 + (i / 6 | 0)) % 8]; add(TOMB[t], PROP, x, z, sr(-.02, .02)); COL.push({ x, z: z + .1, r: .42 }); if (i % 3 === 0) flame(x + .3, .24, z + .42, .16) });
   { // μονοπάτι από πλάκες, και μικρή στρογγυλή αυλή γύρω από το προσκυνητάρι
     const f = build().kind(STONE), st = (x, z, a, s) => f(pick(ASH), pick(['#8d8672', '#7c7563', '#9a937e', '#857e6b']), [x, .0, z], [0, a, 0], [.36 * s, .055, .27 * s], .1), P0 = YARD.path; const laid = []; for (let t = 0; t < 2600; t++) { const i = 1 + (sr(0, P0.length - 1) | 0), [ax, az] = P0[i - 1], [bx, bz] = P0[i], k = sr(0, 1), L = hyp(bx - ax, bz - az), u = sr(-1.02, 1.02), x = lerp(ax, bx, k) + (bz - az) / L * u, z = lerp(az, bz, k) - (bx - ax) / L * u, r = sr(.24, .4); if (hyp(x - ISL[3].x, z - ISL[3].z) > ISL[3].r - 1.5 || laid.some(q => hyp(q[0] - x, q[1] - z) < (q[2] + r) * .93)) continue; laid.push([x, z, r]); f(pick(ASH), pick(['#8d8672', '#7c7563', '#9a937e', '#857e6b']), [x, 0, z], [0, sr(0, PI), 0], [r, .055, r * sr(.78, .98)], .1) }

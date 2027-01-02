@@ -30,7 +30,7 @@ function drawMap() {
   if (nm7 && place === 'zygos') for (const [n, id] of zMapN()) word(n, ZDI[id].x, ZDI[id].z, '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
   if (nm7 && NAM8[place]) for (const n of NAM8[place]) word(n[0], n[1], n[2], '#1c1008', mapEl.clientWidth < 200 ? 15 : 12.5);
   if (place === 'isles') for (let i = 1; i < 4; i++) dot(candles[i], 3.6, lit[i] ? '#d08a34' : '#6f6753');
-  for (const n of NPCS) if (n.place === place && zKnown(n)) dot(n, 2.6, '#3a2616'); for (const n of targets()) if (n.mark && n.mark() && zKnown(n)) word(n.mark(), n.x, n.z, '#701518', 21, -4);
+  for (const n of NPCS) if (n.place === place && zKnown(n)) dot(n, 2.6, '#3a2616'); for (const n of targets()) if (n.mark && n.mark() && n.mark() !== '…' && zKnown(n)) word(n.mark(), n.x, n.z, '#701518', 21, -4);
   for (const e of E) if (e.st !== 'dead') dot(e, e.boss ? 5 : 2.6, '#8a1a1c');
   const t = questTarget(); if (t) { mx.beginPath(); mx.arc(...mapPt(t.x, t.z), (6 + Math.sin(time * 4) * 1.5) * k, 0, TAU); mx.strokeStyle = '#701518'; mx.lineWidth = 2.4 * k; mx.stroke() }
   const [u, v] = mapPt(P.x, P.z), [a, b] = mapTurn(Math.sin(P.a), Math.cos(P.a)); mx.save(); mx.translate(u, v); mx.rotate(Math.atan2(b, a)); mx.beginPath(); mx.moveTo(9 * k, 0); mx.lineTo(-6 * k, 5.5 * k); mx.lineTo(-3 * k, 0); mx.lineTo(-6 * k, -5.5 * k); mx.closePath(); mx.fillStyle = '#7a1c1c'; mx.fill(); mx.strokeStyle = '#d9c49a'; mx.lineWidth = 1.8 * k; mx.stroke(); mx.restore()

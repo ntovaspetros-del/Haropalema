@@ -94,4 +94,4 @@ POSE7.ξ = (e, s, w, dt) => {
 // πού βγαίνουν. Στον Ζυγό όπου υπάρχουν νεκροί, αλλού αραιά
 { const W = { tafoi: ['υξ', 'δδξ', 'φδδυυξ'], perasma: ['υξ'], kastro: ['υξξ', 'δδυυ'], dasos2: ['δδφ', 'γγδξ', 'Δδβ'], tsioulka: ['βββφ', 'δδξφφ'] }; for (const e of ZENC) if (W[e.id]) e.w = W[e.id] }
 { const V = ZAMB.find(q => q.id === 'e'); if (V) V.w = ['δξφ'] }
-TUNE.waves[2] = ['cccccc', 'llvvξ', 'Vllcccc']; TUNE.waves[3] = ['vvvvξc', 'lllvvcccc', 'LVcccccc']; NIW[1] = ['vvcccξ']; NIW[3] = ['Vlccξ']; RETW[2] = ['clξc']; WAVES.cellar[1] = ['hhξr', 'hhhrrr'];
+TUNE.waves[2] = ['lvvξcc', 'Vlccc']; NIW[1] = ['vvcccξ']; NIW[3] = ['Vlccξ']; RETW[2] = ['clξc']; WAVES.cellar[1] = ['hhξr', 'hhhrrr'];
