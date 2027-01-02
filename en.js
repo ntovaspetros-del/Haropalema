@@ -3166,4 +3166,6 @@ const EN = {
   "Περπάτα προς το ξωκλήσι": "Walk towards the chapel",
   "Πριν από τον Αντρέα": "Before Andreas",
   "Πήγαινε στο κοιμητήρι": "Go to the graveyard",
+  "Πήγαινε στο κοιμητήρι, από το βορεινό δρομάκι": "Go to the graveyard, by the northern lane",
+  "Με στέλνει στον τάφο του Αντρέα του ράφτη, βόρεια από την πόλη.": "He sends me to the grave of Andreas the tailor, north of the town.",
 };
