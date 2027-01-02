@@ -6,7 +6,7 @@ const ez8 = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x) }, env8 = (u, 
 const spr8 = (o, n, to, k, c, dt) => { let x = o[n] || 0, v = o[n + 'v'] || 0; for (let i = 0, h = Math.min(dt, .05) / 2; i < 2; i++) { v += ((to - x) * k - v * c) * h; x += v * h } o[n] = x; o[n + 'v'] = v; return x };
 
 /* ---------- ποια σημεία του ρούχου κουνιούνται ---------- */
-const SKT8 = 'kjβφσδgdψmeaptρκ', ROBE8 = 'meaptκψ'; // φουστανέλα ή μακρύ ρούχο. Οι υπόλοιποι φορούν βράκα
+const SKT8 = 'kjβφσδgdψmeaptρκю', ROBE8 = 'meaptκψ'; // φουστανέλα ή μακρύ ρούχο. Οι υπόλοιποι φορούν βράκα
 const B8 = Object.fromEntries(BK.map((n, i) => [n, i])), LOW8 = new Set([B8.hip, B8.lL, B8.lR]), CAP8 = new Set([B8.x1, B8.c2, B8.c3]), ARM8 = new Set([B8.aL, B8.aR, B8.eL, B8.eR]);
 function clothK(g, kind) { // aK: 0 ως 1 φούστα από τη μέση προς τον ποδόγυρο, 0 ως -1 κάπα, 2 ως 3 μανίκι
   const P0 = g.attributes.position, n = P0.count, I = g.attributes.skinIndex, W = g.attributes.skinWeight, M = g.attributes.aM, K = new Float32Array(n), sk = SKT8.includes(kind); let lo = 9; const wt = (i, S) => { let w = 0; for (let k = 0; k < 4; k++) { const q = W.getComponent ? W.getComponent(i, k) : W.array[i * 4 + k] / 255; if (S.has(I.array[i * 4 + k])) w += W.array[i * 4 + k] / 255 } return w };
